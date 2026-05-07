@@ -1,0 +1,15 @@
+[package]
+name = "common-sinclair-zx-spectrum-48k-class"
+description = "Shared composition for 48K-class Spectrum variants (16K, 48K, Spectrum+)"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+common-sinclair-zx-spectrum = { path = "../common-sinclair-zx-spectrum" }
+ferranti-ula-6c001e = { path = "../ferranti-ula-6c001e" }
+serde = { workspace = true }
+zilog-z80 = { path = "../zilog-z80" }
+
+[lints]
+workspace = true

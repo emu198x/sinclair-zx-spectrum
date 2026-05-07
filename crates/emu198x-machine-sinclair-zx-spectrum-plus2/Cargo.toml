@@ -1,0 +1,13 @@
+[package]
+name = "machine-sinclair-zx-spectrum-plus2"
+description = "Sinclair-branded Amstrad-built grey ZX Spectrum +2 — thin wrapper over the 128K-class core"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+common-sinclair-zx-spectrum = { path = "../common-sinclair-zx-spectrum" }
+common-sinclair-zx-spectrum-128k-class = { path = "../common-sinclair-zx-spectrum-128k-class" }
+
+[lints]
+workspace = true
