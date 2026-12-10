@@ -1,10 +1,10 @@
-use common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_runtime_sinclair_zx_spectrum::{Spectrum128kRuntime, SpectrumPlus2Runtime};
 use emu198x_shell::{
     MachineCore,
     cycle_profile::{CycleCounts, ProfileMemory},
     debug_info::DebugSymbols,
 };
-use runtime_sinclair_zx_spectrum::{Spectrum128kRuntime, SpectrumPlus2Runtime};
 
 fn symbols() -> DebugSymbols {
     DebugSymbols::from_ndjson(concat!(
@@ -82,7 +82,7 @@ fn paging_instruction_keeps_its_original_bank_and_same_pc_stays_distinct() {
     emu198x_shell::mcp_tools::register_tools_for_profiles(
         &mut registry,
         &session,
-        &runtime_sinclair_zx_spectrum::profiles(),
+        &emu198x_runtime_sinclair_zx_spectrum::profiles(),
     );
     let response = registry
         .get("profile_cycles")

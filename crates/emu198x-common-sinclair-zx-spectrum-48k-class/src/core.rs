@@ -2,25 +2,29 @@
 //! The independently serialized board tag is validated before runtime restore;
 //! memory buffers must also match the selected RAM population.
 
-use common_sinclair_zx_spectrum::SpectrumTapePlayer;
-use common_sinclair_zx_spectrum::io_trace::{IoEvent, IoTrace};
+use emu198x_common_sinclair_zx_spectrum::SpectrumTapePlayer;
+use emu198x_common_sinclair_zx_spectrum::io_trace::{IoEvent, IoTrace};
 use std::marker::PhantomData;
 
-use common_sinclair_zx_spectrum::audio::{
+use emu198x_common_sinclair_zx_spectrum::audio::{
     AudioControls, BeeperAudio, SpeakerChannel, SpeakerMixer,
 };
-use common_sinclair_zx_spectrum::driver::SpectrumDriver;
-use common_sinclair_zx_spectrum::error::RomImageError;
-use common_sinclair_zx_spectrum::keyboard::{KeyboardMatrix, ghosted_rows};
-use common_sinclair_zx_spectrum::memory::{MemoryBus, Spectrum16kMemory, Spectrum48kMemory};
-use common_sinclair_zx_spectrum::peripheral::{MemoryIntercept, Peripheral};
-use common_sinclair_zx_spectrum::snapshot::{Snapshot, apply_48k_pages, apply_z80_registers};
-use common_sinclair_zx_spectrum::tape::{StopRelease, TapeBlock, TapePlayer, TapeSpan};
-use common_sinclair_zx_spectrum::tape_recorder::TapeRecorder;
-use common_sinclair_zx_spectrum::timing::{
+use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_common_sinclair_zx_spectrum::keyboard::{KeyboardMatrix, ghosted_rows};
+use emu198x_common_sinclair_zx_spectrum::memory::{
+    MemoryBus, Spectrum16kMemory, Spectrum48kMemory,
+};
+use emu198x_common_sinclair_zx_spectrum::peripheral::{MemoryIntercept, Peripheral};
+use emu198x_common_sinclair_zx_spectrum::snapshot::{
+    Snapshot, apply_48k_pages, apply_z80_registers,
+};
+use emu198x_common_sinclair_zx_spectrum::tape::{StopRelease, TapeBlock, TapePlayer, TapeSpan};
+use emu198x_common_sinclair_zx_spectrum::tape_recorder::TapeRecorder;
+use emu198x_common_sinclair_zx_spectrum::timing::{
     FramePosition, FrameTiming, SCREEN_HEIGHT, SCREEN_WIDTH, TIMING_48K,
 };
-use common_sinclair_zx_spectrum::ula::Ula;
+use emu198x_common_sinclair_zx_spectrum::ula::Ula;
 use emu198x_ferranti_ula_6c001e::{FerrantiUla, UlaRevision};
 use emu198x_peripheral_kempston_sinclair_zx_spectrum_joystick::KempstonJoystick;
 use emu198x_peripheral_kempston_sinclair_zx_spectrum_mouse::KempstonMouse;
@@ -50,7 +54,7 @@ fn make_audio() -> BeeperAudio {
 /// `M`, the shared keyboard matrix, the tape player + EAR line, and the
 /// beeper / speaker mixer feeding a single `audio_frame`. The half-cycle
 /// counter `hc` and the `framebuffer` are owned here; everything else is
-/// re-used from `common-sinclair-zx-spectrum`. The phantom `V` marker
+/// re-used from `emu198x-common-sinclair-zx-spectrum`. The phantom `V` marker
 /// distinguishes variants that share a memory map (48K vs Spectrum+) at
 /// the type level.
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -104,7 +108,7 @@ pub struct SpectrumMachineCore<M: MemoryBus, V: Variant48kClass> {
     /// [`Self::start_memory_write_watch`] and
     /// [`Self::memory_write_watch_records`].
     #[serde(default)]
-    write_watch: Option<common_sinclair_zx_spectrum::MemoryWriteWatch>,
+    write_watch: Option<emu198x_common_sinclair_zx_spectrum::MemoryWriteWatch>,
 
     #[serde(skip)]
     _variant: PhantomData<V>,
@@ -172,7 +176,7 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
     /// Begin tracing every Z80 memory write whose target falls
     /// inside `[addr, addr + len)`. Replaces any prior watch.
     pub fn start_memory_write_watch(&mut self, addr: u16, len: u16) {
-        self.write_watch = Some(common_sinclair_zx_spectrum::MemoryWriteWatch::new(
+        self.write_watch = Some(emu198x_common_sinclair_zx_spectrum::MemoryWriteWatch::new(
             addr, len,
         ));
     }
@@ -189,7 +193,7 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
     #[must_use]
     pub fn memory_write_watch_records(
         &self,
-    ) -> Option<&[common_sinclair_zx_spectrum::MemoryWriteRecord]> {
+    ) -> Option<&[emu198x_common_sinclair_zx_spectrum::MemoryWriteRecord]> {
         self.write_watch.as_ref().map(|w| w.records())
     }
 
@@ -489,7 +493,10 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
     }
 
     /// Moves the tape to the previous or next block; returns whether it moved.
-    pub fn seek_tape_block(&mut self, direction: common_sinclair_zx_spectrum::BlockSeek) -> bool {
+    pub fn seek_tape_block(
+        &mut self,
+        direction: emu198x_common_sinclair_zx_spectrum::BlockSeek,
+    ) -> bool {
         let moved = self.tape.seek_spectrum_block(direction);
         self.sync_ear_level();
         moved
@@ -837,7 +844,7 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumDriver for SpectrumMachineCore<M,
     }
 
     #[inline(always)]
-    fn on_tstate(&mut self, _position: common_sinclair_zx_spectrum::timing::FramePosition) {
+    fn on_tstate(&mut self, _position: emu198x_common_sinclair_zx_spectrum::timing::FramePosition) {
         let release_after = TIMING_48K.tstates_per_frame;
         self.tape_release.advance(&mut self.tape, 1, release_after);
         self.recorder.advance(1);

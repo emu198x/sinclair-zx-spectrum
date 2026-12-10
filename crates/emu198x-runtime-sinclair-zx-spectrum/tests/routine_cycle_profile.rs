@@ -1,6 +1,6 @@
-use common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_runtime_sinclair_zx_spectrum::SpectrumIssue3Ram48kRuntime;
 use emu198x_shell::{HeadlessSession, ScriptObservation, ScriptStep, debug_info::DebugSymbols};
-use runtime_sinclair_zx_spectrum::SpectrumIssue3Ram48kRuntime;
 
 fn session() -> HeadlessSession<SpectrumIssue3Ram48kRuntime> {
     let mut runtime = SpectrumIssue3Ram48kRuntime::new_board([0; 16384]);
@@ -91,7 +91,7 @@ fn declared_routines_exclude_callee_costs_and_match_mcp() {
     emu198x_shell::mcp_tools::register_tools_for_profiles(
         &mut registry,
         &automated,
-        &runtime_sinclair_zx_spectrum::profiles(),
+        &emu198x_runtime_sinclair_zx_spectrum::profiles(),
     );
     let response = registry
         .get("profile_cycles")
@@ -215,7 +215,7 @@ fn call_at_capture_end_does_not_invent_a_callee_duration() {
 
 #[test]
 fn interrupt_inside_a_call_suspends_its_cost_without_changing_execution() {
-    use common_sinclair_zx_spectrum::driver::SpectrumDriver;
+    use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
     use emu198x_shell::{MachineCore, call_profile::CallProfiler};
     fn runtime() -> SpectrumIssue3Ram48kRuntime {
         let mut rom = [0; 16384];
@@ -347,7 +347,7 @@ fn asm_listing_compares_execution_weighted_exclusive_costs_in_script_and_mcp() {
     emu198x_shell::mcp_tools::register_tools_for_profiles(
         &mut registry,
         &automated,
-        &runtime_sinclair_zx_spectrum::profiles(),
+        &emu198x_runtime_sinclair_zx_spectrum::profiles(),
     );
     let response = registry
         .get("profile_cycles")

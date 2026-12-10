@@ -21,23 +21,23 @@
 //! See `docs/brainstorms/2026-05-08-spectrum-format-matrix-brainstorm.md`
 //! for the brainstormed design.
 
-use common_sinclair_zx_spectrum::sna::parse_sna;
-use common_sinclair_zx_spectrum::snapshot::SnapshotModel;
-use common_sinclair_zx_spectrum::szx::parse_szx;
-use common_sinclair_zx_spectrum::z80::parse_z80;
-use emu198x_shell::{MachineCore, MediaImage, MediaKind, MediaSet};
-use machine_sinclair_zx_spectrum_128k::Spectrum128K;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With16k;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
-use machine_sinclair_zx_spectrum_plus2::SpectrumPlus2;
-use machine_sinclair_zx_spectrum_plus2a::SpectrumPlus2A;
-use machine_sinclair_zx_spectrum_plus2b::SpectrumPlus2B;
-use machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
-use runtime_sinclair_zx_spectrum::{
+use emu198x_common_sinclair_zx_spectrum::sna::parse_sna;
+use emu198x_common_sinclair_zx_spectrum::snapshot::SnapshotModel;
+use emu198x_common_sinclair_zx_spectrum::szx::parse_szx;
+use emu198x_common_sinclair_zx_spectrum::z80::parse_z80;
+use emu198x_machine_sinclair_zx_spectrum_128k::Spectrum128K;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With16k;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+use emu198x_machine_sinclair_zx_spectrum_plus2::SpectrumPlus2;
+use emu198x_machine_sinclair_zx_spectrum_plus2a::SpectrumPlus2A;
+use emu198x_machine_sinclair_zx_spectrum_plus2b::SpectrumPlus2B;
+use emu198x_machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
+use emu198x_runtime_sinclair_zx_spectrum::{
     Model, Spectrum128kRuntime, SpectrumIssue3Ram16kRuntime, SpectrumIssue3Ram48kRuntime,
     SpectrumMachine, SpectrumPlus2ARuntime, SpectrumPlus2BRuntime, SpectrumPlus2Runtime,
     SpectrumPlus3Runtime,
 };
+use emu198x_shell::{MachineCore, MediaImage, MediaKind, MediaSet};
 
 // ─── Synthetic fixture builders ────────────────────────────────────
 
@@ -179,7 +179,7 @@ fn minimal_dsk() -> Vec<u8> {
 // ─── Assertion helpers ─────────────────────────────────────────────
 
 fn load_tape_into<M: SpectrumMachine>(
-    runtime: &mut runtime_sinclair_zx_spectrum::SpectrumRuntime<M>,
+    runtime: &mut emu198x_runtime_sinclair_zx_spectrum::SpectrumRuntime<M>,
     bytes: &[u8],
 ) {
     let mut media = MediaSet::new();
@@ -194,7 +194,7 @@ fn load_tape_into<M: SpectrumMachine>(
 }
 
 fn load_disk_into<M: SpectrumMachine>(
-    runtime: &mut runtime_sinclair_zx_spectrum::SpectrumRuntime<M>,
+    runtime: &mut emu198x_runtime_sinclair_zx_spectrum::SpectrumRuntime<M>,
     bytes: &[u8],
 ) {
     let mut media = MediaSet::new();
@@ -216,7 +216,7 @@ fn spectrum_16k_loads_tap() {
 /// A minimal 128K `.szx`: header, `Z80R`, `SPCR`, and eight uncompressed
 /// RAM pages.
 ///
-/// Uncompressed on purpose — `common_sinclair_zx_spectrum::szx` covers the
+/// Uncompressed on purpose — `emu198x_common_sinclair_zx_spectrum::szx` covers the
 /// zlib path in its own unit tests, and this matrix is about the runtime
 /// accepting what the parser produces, not about the codec.
 fn minimal_szx_128k() -> Vec<u8> {

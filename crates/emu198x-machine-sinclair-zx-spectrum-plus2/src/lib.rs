@@ -6,10 +6,10 @@
 //! built-in cassette and Sinclair Interface 2-style joystick ports.
 //!
 //! The hardware composition lives in
-//! [`common_sinclair_zx_spectrum_128k_class::Spectrum128kClassCore`] and
+//! [`emu198x_common_sinclair_zx_spectrum_128k_class::Spectrum128kClassCore`] and
 //! is shared with the 128K via a phantom variant marker.
 
-pub use common_sinclair_zx_spectrum_128k_class::{
+pub use emu198x_common_sinclair_zx_spectrum_128k_class::{
     AmstradPlus2Marker, Memory128K, Spectrum128kClassCore,
 };
 
@@ -19,8 +19,8 @@ pub type SpectrumPlus2 = Spectrum128kClassCore<AmstradPlus2Marker>;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use common_sinclair_zx_spectrum::memory::MemoryBus;
-    use common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH, TIMING_128K};
+    use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+    use emu198x_common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH, TIMING_128K};
 
     #[test]
     fn machine_reports_plus2_model_id() {

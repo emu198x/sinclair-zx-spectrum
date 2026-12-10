@@ -1,5 +1,5 @@
-use common_sinclair_zx_spectrum::memory::{Bank16K, MemoryBus};
-use common_sinclair_zx_spectrum::snapshot::Paged128kMemory;
+use emu198x_common_sinclair_zx_spectrum::memory::{Bank16K, MemoryBus};
+use emu198x_common_sinclair_zx_spectrum::snapshot::Paged128kMemory;
 use std::path::Path;
 
 /// Scorpion ZS-256 memory: 4 × 16K ROM + 16 × 16K RAM banks.

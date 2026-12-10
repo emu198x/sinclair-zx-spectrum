@@ -1,6 +1,6 @@
 //! An envelope label must not be able to change the saved physical board.
+use emu198x_runtime_sinclair_zx_spectrum::{Model, SpectrumLiveAccess, SpectrumRuntimeKind};
 use emu198x_shell::{FamilyRuntime, FirmwareImage, FirmwareSet, MachineCore};
-use runtime_sinclair_zx_spectrum::{Model, SpectrumLiveAccess, SpectrumRuntimeKind};
 
 fn runtime(model: Model) -> SpectrumRuntimeKind {
     let mut rom = [0_u8; 16384];

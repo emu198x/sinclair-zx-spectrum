@@ -1,7 +1,7 @@
 //! IRQ edges from the pinned SpecIde grey +2 trace and validated early
 //! Toastrack profile. Native ULA edges: two per CPU T-state.
-use common_sinclair_zx_spectrum::ula::Ula;
-use common_sinclair_zx_spectrum_128k_class::{
+use emu198x_common_sinclair_zx_spectrum::ula::Ula;
+use emu198x_common_sinclair_zx_spectrum_128k_class::{
     AmstradPlus2Marker, Class128kVariant, Sinclair128KMarker, Spectrum128kClassCore,
 };
 

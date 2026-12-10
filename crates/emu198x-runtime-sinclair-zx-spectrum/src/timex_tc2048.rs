@@ -2,9 +2,9 @@
 //!
 //! TC2048 ships a single 16 KiB ROM — `timex-tc2048-rom`.
 
-use common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_machine_timex_tc2048::TimexTC2048;
 use emu198x_shell::{FirmwareSet, MachineError};
-use machine_timex_tc2048::TimexTC2048;
 
 use crate::runtime::SpectrumRuntime;
 use crate::{Model, profile_for};

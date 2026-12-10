@@ -3,7 +3,7 @@
 //! Source references:
 //! - `knowledge/systems/spectrum/overview.md`
 //! - `knowledge/systems/spectrum/contention.md`
-//! - Adapted from `../Emu198x-Older/crates/common-sinclair-zx-spectrum/src/memory.rs`
+//! - Adapted from `../Emu198x-Older/crates/emu198x-common-sinclair-zx-spectrum/src/memory.rs`
 //! - Adapted from `../Emu198x-Older/crates/machine-sinclair-zx-spectrum-48k/src/memory.rs`
 //!
 //! The fresh implementation keeps only the 48K memory map and removes all file

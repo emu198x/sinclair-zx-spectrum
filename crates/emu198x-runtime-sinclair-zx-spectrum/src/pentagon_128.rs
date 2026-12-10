@@ -7,9 +7,9 @@
 //! - `pentagon-128-rom-1` — 48 BASIC sub-ROM
 //! - `pentagon-trdos-rom` — optional 16 KiB Beta 128 disk firmware
 
-use common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_machine_pentagon_128::Pentagon128;
 use emu198x_shell::{FirmwareSet, MachineError};
-use machine_pentagon_128::Pentagon128;
 
 use crate::runtime::SpectrumRuntime;
 use crate::{Model, profile_for};

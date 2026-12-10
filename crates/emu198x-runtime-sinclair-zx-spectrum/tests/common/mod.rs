@@ -16,7 +16,7 @@
 //! some of it.
 #![allow(dead_code)]
 
-use common_sinclair_zx_spectrum::keyboard::SpectrumKey;
+use emu198x_common_sinclair_zx_spectrum::keyboard::SpectrumKey;
 use std::collections::BTreeMap;
 use std::path::Path;
 

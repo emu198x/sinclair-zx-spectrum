@@ -2,9 +2,9 @@
 
 use std::error::Error;
 
-use common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
 use emu198x_nec_upd765a::dsk;
-use machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
 
 fn send(machine: &mut SpectrumPlus3, bytes: &[u8]) {
     assert_eq!(machine.fdc.read_status(), 0x80);

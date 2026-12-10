@@ -20,14 +20,14 @@
 //! carries — so the latches are cross-checked rather than assumed.
 //!
 //! ```sh
-//! cargo test -p runtime-sinclair-zx-spectrum --test legacy_spectrum_48k_ula_gate_vs_hdl \
+//! cargo test -p emu198x-runtime-sinclair-zx-spectrum --test legacy_spectrum_48k_ula_gate_vs_hdl \
 //!     --release -- --ignored --nocapture
 //! ```
 
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum::ula_engine::HDL_HC_LEAD_PIXELS;
-use common_sinclair_zx_spectrum_48k_class::hdl_model::{HdlGate, Pins};
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::ula_engine::HDL_HC_LEAD_PIXELS;
+use emu198x_common_sinclair_zx_spectrum_48k_class::hdl_model::{HdlGate, Pins};
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
 
 const ROM_PATH_ENV: &str = "EMU198X_SPECTRUM_48K_ROM";
 const CODE_BASE: u16 = 0x4000;
@@ -93,7 +93,9 @@ fn hdl_hc(pixel: u16) -> u16 {
 }
 
 /// Replay a recording through the model and return where they differ.
-fn replay(trace: &[common_sinclair_zx_spectrum_48k_class::UlaTick]) -> (Vec<Divergence>, usize) {
+fn replay(
+    trace: &[emu198x_common_sinclair_zx_spectrum_48k_class::UlaTick],
+) -> (Vec<Divergence>, usize) {
     let first = trace.first().expect("recording should not be empty");
     let mut gate = HdlGate::with_clock(hdl_hc(first.pixel), first.clock_high_before);
     let mut out = Vec::new();

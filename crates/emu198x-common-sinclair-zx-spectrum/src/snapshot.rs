@@ -28,7 +28,7 @@
 //! to plumb a new trait impl for every variant. The pattern is:
 //!
 //! ```ignore
-//! use common_sinclair_zx_spectrum::snapshot::{
+//! use emu198x_common_sinclair_zx_spectrum::snapshot::{
 //!     apply_z80_registers, apply_128k_bank_pages, apply_ay_registers,
 //! };
 //!

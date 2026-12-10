@@ -1,4 +1,4 @@
-use common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
 use serde_big_array::BigArray;
 use std::path::Path;
 

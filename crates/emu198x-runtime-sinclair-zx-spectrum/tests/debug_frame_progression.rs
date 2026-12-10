@@ -1,10 +1,10 @@
 //! Debug stepping must preserve the same frame boundaries as normal execution.
 //! A synthetic ROM makes this regression independent of firmware availability.
 
-use emu198x_shell::{DebugTarget, HeadlessSession, MachineCore};
-use runtime_sinclair_zx_spectrum::{
+use emu198x_runtime_sinclair_zx_spectrum::{
     SpectrumIssue3Ram48kRuntime, SpectrumLiveAccess, SpectrumMachine, SpectrumRuntimeKind,
 };
+use emu198x_shell::{DebugTarget, HeadlessSession, MachineCore};
 
 fn runtime() -> SpectrumIssue3Ram48kRuntime {
     let mut rom = [0; 16 * 1024];

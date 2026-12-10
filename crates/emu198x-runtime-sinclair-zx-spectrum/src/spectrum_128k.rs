@@ -4,9 +4,9 @@
 //! - `sinclair-zx-spectrum-128k-rom-0` — 128 BASIC editor / menu
 //! - `sinclair-zx-spectrum-128k-rom-1` — 48 BASIC sub-ROM
 
-use common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_machine_sinclair_zx_spectrum_128k::Spectrum128K;
 use emu198x_shell::{FirmwareSet, MachineError};
-use machine_sinclair_zx_spectrum_128k::Spectrum128K;
 
 use crate::runtime::SpectrumRuntime;
 use crate::{Model, profile_for};

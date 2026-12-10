@@ -4,7 +4,7 @@
 //! entries after the disk-loading fix landed — copy the printed hashes
 //! into `manifest/spectrum.toml` and let the catalogue runner verify.
 //!
-//!     cargo test -p runtime-sinclair-zx-spectrum \
+//!     cargo test -p emu198x-runtime-sinclair-zx-spectrum \
 //!         --test plus3_disk_survey -- --ignored --nocapture
 
 use std::env;
@@ -17,10 +17,12 @@ use emu198x_shell::{
 
 use std::hash::Hasher;
 
-use common_sinclair_zx_spectrum::SPECTRUM_PALETTE;
-use common_sinclair_zx_spectrum::timing::TIMING_PLUS2A;
-use machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
-use runtime_sinclair_zx_spectrum::{Model, SpectrumPlus3Runtime, SpectrumSessionQueryProvider};
+use emu198x_common_sinclair_zx_spectrum::SPECTRUM_PALETTE;
+use emu198x_common_sinclair_zx_spectrum::timing::TIMING_PLUS2A;
+use emu198x_machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
+use emu198x_runtime_sinclair_zx_spectrum::{
+    Model, SpectrumPlus3Runtime, SpectrumSessionQueryProvider,
+};
 use twox_hash::XxHash64;
 
 /// Mirror of `emu198x_catalogue::hash_xxh64` so the printed values can

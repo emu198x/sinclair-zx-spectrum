@@ -17,16 +17,16 @@ use std::borrow::Cow;
 use std::error::Error;
 use std::path::PathBuf;
 
-use common_sinclair_zx_spectrum::ula::Ula;
-use emu198x_shell::{
-    HostIo, InputEvent, MachineCore, MachineTime, NullAudioSink, NullFrameSink, NullTraceSink,
-};
-use machine_pentagon_128::Pentagon128;
-use machine_sinclair_zx_spectrum_128k::Spectrum128K;
-use machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
-use runtime_sinclair_zx_spectrum::{
+use emu198x_common_sinclair_zx_spectrum::ula::Ula;
+use emu198x_machine_pentagon_128::Pentagon128;
+use emu198x_machine_sinclair_zx_spectrum_128k::Spectrum128K;
+use emu198x_machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
+use emu198x_runtime_sinclair_zx_spectrum::{
     Model, Pentagon128Runtime, Spectrum128kRuntime, SpectrumIssue3Ram48kRuntime, SpectrumMachine,
     SpectrumPlus3Runtime,
+};
+use emu198x_shell::{
+    HostIo, InputEvent, MachineCore, MachineTime, NullAudioSink, NullFrameSink, NullTraceSink,
 };
 
 fn null_host() -> HostIo<'static> {
@@ -250,7 +250,7 @@ fn int_asserts_at_canonical_t_state_pentagon() {
 /// Hardware tape probes separately validate the instruction-visible timing.
 #[test]
 fn display_fetches_match_the_physical_counter() {
-    use common_sinclair_zx_spectrum::ula_engine::{CONFIG_48K, MEM_TABLE};
+    use emu198x_common_sinclair_zx_spectrum::ula_engine::{CONFIG_48K, MEM_TABLE};
     assert_eq!(CONFIG_48K.fetch_start, 8);
     assert_eq!(CONFIG_48K.fetch_end, 264);
     let fetch_phases: Vec<usize> = (0..16).filter(|&i| !MEM_TABLE[i]).collect();
@@ -385,7 +385,7 @@ fn the_nmi_key_runs_the_multiface_48k() -> Result<(), Box<dyn Error>> {
     runtime.run_until(MachineTime::new(10_000), &mut null_host())?;
 
     let events = [InputEvent::Key {
-        name: Cow::Borrowed(runtime_sinclair_zx_spectrum::NMI_KEY),
+        name: Cow::Borrowed(emu198x_runtime_sinclair_zx_spectrum::NMI_KEY),
         pressed: true,
     }];
     let mut host = HostIo {
@@ -445,8 +445,8 @@ fn microdrive_cartridges_load_export_and_survive_a_snapshot_48k() -> Result<(), 
 /// than carrying it in the snapshot. The EEPROM is a synthetic stand-in.
 #[test]
 fn the_sd_card_loads_exports_and_stays_across_a_state_load_48k() -> Result<(), Box<dyn Error>> {
+    use emu198x_runtime_sinclair_zx_spectrum::SD_CARD_SLOT;
     use emu198x_shell::{MediaImage, MediaKind, MediaSet};
-    use runtime_sinclair_zx_spectrum::SD_CARD_SLOT;
 
     let card: Vec<u8> = (0..512 * 1024).map(|i| (i / 512) as u8).collect();
     let load = |runtime: &mut SpectrumIssue3Ram48kRuntime| {
@@ -483,7 +483,7 @@ fn the_sd_card_loads_exports_and_stays_across_a_state_load_48k() -> Result<(), B
 /// Kempston mouse, 13 → 14 for the Multiface, 14 → 15 for the
 /// Interface 1 and 15 → 16 for the DivMMC. Any further breaking change to
 /// the envelope must update [`SNAPSHOT_VERSION`] and document the upgrade
-/// path in `crates/runtime-sinclair-zx-spectrum/src/snapshot.rs`. This
+/// path in `crates/emu198x-runtime-sinclair-zx-spectrum/src/snapshot.rs`. This
 /// waypoint locks the current version so a drive-by bump fails.
 ///
 /// Catches regression: silent envelope drift that would break
@@ -500,7 +500,7 @@ fn physical_board_snapshot_envelope_version_is_v20() -> Result<(), Box<dyn Error
     assert_eq!(
         bytes[0], 20,
         "snapshot envelope must be at version 20 (independent physical board identity); \
-         see crates/runtime-sinclair-zx-spectrum/src/snapshot.rs"
+         see crates/emu198x-runtime-sinclair-zx-spectrum/src/snapshot.rs"
     );
     Ok(())
 }
@@ -513,7 +513,7 @@ fn physical_board_snapshot_envelope_version_is_v20() -> Result<(), Box<dyn Error
 /// Sinclair 128 Service Manual §1.3; Fuse `spec128_common_reset`.
 #[test]
 fn reset_unlocks_128k_paging_and_preserves_memory() {
-    use common_sinclair_zx_spectrum::memory::MemoryBus;
+    use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
     use emu198x_shell::{HeadlessSession, ResetKind, ScriptStep};
 
     for kind in [ResetKind::Soft, ResetKind::Hard] {
@@ -557,7 +557,7 @@ fn reset_unlocks_128k_paging_and_preserves_memory() {
 /// Fuse 1.7.0 `specplus3_plus2a_common_reset`.
 #[test]
 fn reset_unlocks_plus3_paging_and_preserves_memory() {
-    use common_sinclair_zx_spectrum::memory::MemoryBus;
+    use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
     use emu198x_shell::{HeadlessSession, ResetKind, ScriptStep};
 
     for kind in [ResetKind::Soft, ResetKind::Hard] {
@@ -665,7 +665,7 @@ fn kempston_attaches_on_first_gamepad_event_128k() -> Result<(), Box<dyn Error>>
 /// structural check — no machine stepping required.
 #[test]
 fn contention_table_matches_canonical_for_known_window() {
-    use common_sinclair_zx_spectrum::ula_engine::{DELAY_TABLE_48K, DELAY_TABLE_PLUS2A};
+    use emu198x_common_sinclair_zx_spectrum::ula_engine::{DELAY_TABLE_48K, DELAY_TABLE_PLUS2A};
 
     // Raw counter mask: C2|C3. Wrappers account for the control-edge phase.
     let expected_48k: [bool; 16] = [
@@ -681,7 +681,7 @@ fn contention_table_matches_canonical_for_known_window() {
 
     // +2A/+3: eleven contiguous asserted half-cycles from pixel 4,
     // free over 15 and 0-3. Measured against FUSE by
-    // `machine-sinclair-zx-spectrum-plus2a`'s arrival-resolved
+    // `emu198x-machine-sinclair-zx-spectrum-plus2a`'s arrival-resolved
     // differential, not derived — see the constant's own comment for
     // the sweep that isolates it and why FUSE's per-T-state
     // `[1, 0, 7, 6, 5, 4, 3, 2]` does not map onto it by a simple count.

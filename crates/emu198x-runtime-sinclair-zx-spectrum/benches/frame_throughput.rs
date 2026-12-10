@@ -20,18 +20,18 @@
 //! Run with:
 //!
 //! ```sh
-//! cargo bench -p runtime-sinclair-zx-spectrum --bench frame_throughput
+//! cargo bench -p emu198x-runtime-sinclair-zx-spectrum --bench frame_throughput
 //! ```
 
 use std::path::PathBuf;
 use std::time::Duration;
 
-use common_sinclair_zx_spectrum::timing::{
+use criterion::{Criterion, Throughput, criterion_group, criterion_main};
+use emu198x_common_sinclair_zx_spectrum::timing::{
     CPU_HZ_48K, CPU_HZ_128K, TSTATES_PER_FRAME_48K, TSTATES_PER_FRAME_128K,
 };
-use criterion::{Criterion, Throughput, criterion_group, criterion_main};
-use machine_sinclair_zx_spectrum_128k::Spectrum128K;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+use emu198x_machine_sinclair_zx_spectrum_128k::Spectrum128K;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
 
 /// Frames to run before measurement so the machine is past its boot
 /// settle and into the BASIC editor's quiescent key-poll loop.

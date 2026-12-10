@@ -3,11 +3,11 @@
 //! 1987 Amstrad-built grey case with the 40077 gate array, 4 ROMs,
 //! `$7FFD`/`$1FFD` paging, AY-3-8912, and AY-route audio. **No floppy
 //! drive.** The hardware composition lives in
-//! [`common_sinclair_zx_spectrum_amstrad_class::SpectrumAmstradClassCore`]
+//! [`emu198x_common_sinclair_zx_spectrum_amstrad_class::SpectrumAmstradClassCore`]
 //! and is shared with the +2B (ROM revision) and +3 (built-in 3" floppy
 //! drive); the phantom variant marker keeps the three as distinct types.
 
-pub use common_sinclair_zx_spectrum_amstrad_class::{
+pub use emu198x_common_sinclair_zx_spectrum_amstrad_class::{
     MemoryPlus, Plus2AMarker, SpectrumAmstradClassCore,
 };
 
@@ -17,8 +17,8 @@ pub type SpectrumPlus2A = SpectrumAmstradClassCore<Plus2AMarker>;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use common_sinclair_zx_spectrum::memory::MemoryBus;
-    use common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
+    use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+    use emu198x_common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
 
     #[test]
     fn machine_reports_plus2a_model_id() {

@@ -2,7 +2,7 @@
 // no ROM-loader, firmware or mechanical timing qualification is claimed.
 #[test]
 fn programmed_motion_and_fractional_boundaries_survive_native_restore() {
-    use common_sinclair_zx_spectrum::timing::CPU_HZ_128K;
+    use emu198x_common_sinclair_zx_spectrum::timing::CPU_HZ_128K;
     for srt in [1u8, 15] {
         let interval = 2_000 * u64::from(16 - srt) * CPU_HZ_128K;
         let one = interval.div_ceil(1_000_000);

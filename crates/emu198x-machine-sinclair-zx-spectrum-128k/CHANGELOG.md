@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- First release under the `emu198x-machine-sinclair-zx-spectrum-128k` name. Until now the crate was
+  `machine-sinclair-zx-spectrum-128k`, versioned with the Emu198x suite and unpublished.
+
 ### Fixed
 
 - require HALT2INT128's complete source-defined `HALT: Early` classification instead of the obsolete self-golden

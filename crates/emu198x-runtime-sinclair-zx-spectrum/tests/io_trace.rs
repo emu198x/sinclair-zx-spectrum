@@ -8,15 +8,15 @@
 //! and tape all arrive at `$FE` and its even mirrors — that difference
 //! is the whole question of which device a write was aimed at.
 
-use emu198x_shell::DebugPrimitives;
-use machine_sinclair_zx_spectrum_128k::Spectrum128K;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
-use machine_sinclair_zx_spectrum_plus2a::SpectrumPlus2A;
-use runtime_sinclair_zx_spectrum::{
+use emu198x_machine_sinclair_zx_spectrum_128k::Spectrum128K;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+use emu198x_machine_sinclair_zx_spectrum_plus2a::SpectrumPlus2A;
+use emu198x_runtime_sinclair_zx_spectrum::{
     Model, Pentagon128Runtime, ScorpionZS256Runtime, Spectrum128kRuntime,
     SpectrumIssue3Ram48kRuntime, SpectrumLiveAccess, SpectrumPlus2ARuntime, SpectrumRuntimeKind,
     TimexTC2048Runtime,
 };
+use emu198x_shell::DebugPrimitives;
 
 fn sinclair_and_amstrad() -> Vec<(&'static str, SpectrumRuntimeKind)> {
     vec![

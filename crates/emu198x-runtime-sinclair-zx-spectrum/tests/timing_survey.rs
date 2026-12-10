@@ -27,7 +27,7 @@
 //! ```text
 //! EMU198X_SPECTRUM_48K_ROM=<48.rom> \
 //! EMU198X_SPECTRUM_TIMING_SUITE=<dir> \
-//!   cargo test --release -p runtime-sinclair-zx-spectrum \
+//!   cargo test --release -p emu198x-runtime-sinclair-zx-spectrum \
 //!   --test timing_survey -- --ignored --nocapture
 //! ```
 //!
@@ -43,11 +43,11 @@ use common::{
 };
 use std::path::PathBuf;
 
-use common_sinclair_zx_spectrum::MemoryBus;
-use common_sinclair_zx_spectrum::keyboard::SpectrumKey;
-use common_sinclair_zx_spectrum::screen_text::decode_screen_text;
-use common_sinclair_zx_spectrum::sna::parse_sna;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+use emu198x_common_sinclair_zx_spectrum::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::keyboard::SpectrumKey;
+use emu198x_common_sinclair_zx_spectrum::screen_text::decode_screen_text;
+use emu198x_common_sinclair_zx_spectrum::sna::parse_sna;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
 
 /// Directory holding `timingTests48k.sna`.
 const SUITE_DIR_ENV: &str = "EMU198X_SPECTRUM_TIMING_SUITE";

@@ -1,7 +1,7 @@
 //! Shared host adapters exercise the physical keyboard and Kempston inputs.
+use emu198x_machine_sinclair_zx_spectrum_issue3::{KempstonButton, SpectrumIssue3With48k};
+use emu198x_runtime_sinclair_zx_spectrum::{ApplyInputEvent, ApplyKempstonEvent};
 use emu198x_shell::InputEvent;
-use machine_sinclair_zx_spectrum_issue3::{KempstonButton, SpectrumIssue3With48k};
-use runtime_sinclair_zx_spectrum::{ApplyInputEvent, ApplyKempstonEvent};
 #[test]
 fn machine_applies_host_key_events() {
     let mut machine = SpectrumIssue3With48k::new();

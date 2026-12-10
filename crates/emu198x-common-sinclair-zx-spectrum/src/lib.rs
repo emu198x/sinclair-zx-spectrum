@@ -43,7 +43,7 @@ pub use emu198x_sinclair_zx_spectrum_ula as ula_engine;
 pub use audio::{AudioControls, BeeperAudio, SpeakerChannel, SpeakerMixer};
 // Relocated into the shared AY chip crate so the whole AY fleet captures
 // register writes through one tracer; re-exported here for the Spectrum
-// code that already names `common_sinclair_zx_spectrum::AyWriteWatch`.
+// code that already names `emu198x_common_sinclair_zx_spectrum::AyWriteWatch`.
 pub use driver::SpectrumDriver;
 pub use emu198x_gi_ay_3_8912::{AyWriteRecord, AyWriteWatch, DEFAULT_AY_WATCH_CAP};
 pub use error::RomImageError;

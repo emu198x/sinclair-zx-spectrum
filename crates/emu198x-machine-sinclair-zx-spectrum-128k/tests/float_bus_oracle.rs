@@ -6,12 +6,12 @@
 //! consume the live bus at their latch edge. Float128K and Floatspy
 //! independently validate the integrated interrupt/read timing.
 
-use common_sinclair_zx_spectrum::driver::SpectrumDriver;
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum::timing::TIMING_128K;
-use common_sinclair_zx_spectrum::ula::Ula;
-use common_sinclair_zx_spectrum::ula_engine::{UlaEngine, floating_bus_byte};
-use machine_sinclair_zx_spectrum_128k::{Memory128K, Spectrum128K};
+use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::timing::TIMING_128K;
+use emu198x_common_sinclair_zx_spectrum::ula::Ula;
+use emu198x_common_sinclair_zx_spectrum::ula_engine::{UlaEngine, floating_bus_byte};
+use emu198x_machine_sinclair_zx_spectrum_128k::{Memory128K, Spectrum128K};
 
 const ROM0_PATH_ENV: &str = "EMU198X_SPECTRUM_128K_ROM0";
 const ROM1_PATH_ENV: &str = "EMU198X_SPECTRUM_128K_ROM1";

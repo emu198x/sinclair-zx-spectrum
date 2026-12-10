@@ -70,7 +70,7 @@ const EXPECTED_SERDE_SKIPS: &[SerdeSkipAudit] = &[
                         sequence identity and opcode.",
     },
     SerdeSkipAudit {
-        path: "crates/common-timex-2068/src/lib.rs",
+        path: "crates/emu198x-common-timex-2068/src/lib.rs",
         expected: 3,
         justification: "Two views of the host-only IoTrace buffer, in the \
                         fixed core and its checked decoder, plus the \
@@ -78,7 +78,7 @@ const EXPECTED_SERDE_SKIPS: &[SerdeSkipAudit] = &[
                         state remains serialized by ULA 0.2.0.",
     },
     SerdeSkipAudit {
-        path: "crates/common-sinclair-zx-spectrum-48k-class/src/core.rs",
+        path: "crates/emu198x-common-sinclair-zx-spectrum-48k-class/src/core.rs",
         expected: 2,
         justification: "An `IoTrace` capture buffer. Case 1: the default is \
                         not-tracing, which is the honest state for a \
@@ -88,7 +88,7 @@ const EXPECTED_SERDE_SKIPS: &[SerdeSkipAudit] = &[
                         full state; serde skip has no observable effect.",
     },
     SerdeSkipAudit {
-        path: "crates/common-sinclair-zx-spectrum-128k-class/src/core.rs",
+        path: "crates/emu198x-common-sinclair-zx-spectrum-128k-class/src/core.rs",
         expected: 3,
         justification: "An `IoTrace` capture buffer. Case 1: the default is \
                         not-tracing, which is the honest state for a \
@@ -98,7 +98,7 @@ const EXPECTED_SERDE_SKIPS: &[SerdeSkipAudit] = &[
                         UlaConfig` (reattached by `restore_volatile_refs`).",
     },
     SerdeSkipAudit {
-        path: "crates/common-sinclair-zx-spectrum-amstrad-class/src/core.rs",
+        path: "crates/emu198x-common-sinclair-zx-spectrum-amstrad-class/src/core.rs",
         expected: 3,
         justification: "An `IoTrace` capture buffer. Case 1: the default is \
                         not-tracing, which is the honest state for a \
@@ -119,7 +119,7 @@ mod tests {
     /// only runs in-tree, never from a published artifact, so this
     /// is safe.
     fn workspace_root() -> PathBuf {
-        // CARGO_MANIFEST_DIR = .../crates/common-sinclair-zx-spectrum
+        // CARGO_MANIFEST_DIR = .../crates/emu198x-common-sinclair-zx-spectrum
         // Workspace root = parent of `crates/`.
         Path::new(env!("CARGO_MANIFEST_DIR"))
             .parent()
@@ -239,7 +239,7 @@ mod tests {
              A new #[serde(skip)] on a Spectrum-stack struct is a deliberate\n\
              decision: either the default value produces correct behaviour, or\n\
              a typed `after_restore` rehydrates the field. Update the entry in\n\
-             crates/common-sinclair-zx-spectrum/src/serde_skip_audit.rs and\n\
+             crates/emu198x-common-sinclair-zx-spectrum/src/serde_skip_audit.rs and\n\
              document the chosen mechanism in its `justification`. See Seam 3\n\
              of decisions/spectrum-architecture-review.md.",
             mismatches.join("\n")

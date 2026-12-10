@@ -4,9 +4,9 @@
 //! - `sinclair-zx-spectrum-plus2-rom-0` — +2 editor / menu
 //! - `sinclair-zx-spectrum-plus2-rom-1` — 48 BASIC sub-ROM
 
-use common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_machine_sinclair_zx_spectrum_plus2::SpectrumPlus2;
 use emu198x_shell::{FirmwareSet, MachineError};
-use machine_sinclair_zx_spectrum_plus2::SpectrumPlus2;
 
 use crate::runtime::SpectrumRuntime;
 use crate::{Model, profile_for};

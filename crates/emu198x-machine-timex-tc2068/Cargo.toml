@@ -1,14 +1,16 @@
 [package]
-name = "machine-timex-tc2068"
+name = "emu198x-machine-timex-tc2068"
 description = "Fixed Timex TC2068 PAL board"
 edition.workspace = true
-version.workspace = true
-publish = false
+# Published, and versioned on its own, since 2026-12-10, when its family
+# moved to its own repository
+# (decisions/workspace-shape.md, § Amendment 2026-11-02).
+version = "0.53.3"
 license.workspace = true
 repository.workspace = true
 
 [dependencies]
-common-timex-2068 = { path = "../common-timex-2068", version = "0.53.0" }
+emu198x-common-timex-2068 = { path = "../emu198x-common-timex-2068", version = "0.53.0" }
 
 [lints]
 workspace = true

@@ -29,7 +29,7 @@
 //!
 //! Run with:
 //!
-//!     cargo test -p runtime-sinclair-zx-spectrum \
+//!     cargo test -p emu198x-runtime-sinclair-zx-spectrum \
 //!         --test rainbow_islands_speedlock_watchpoint \
 //!         -- --ignored --nocapture
 
@@ -37,13 +37,13 @@ use std::collections::VecDeque;
 use std::env;
 use std::path::PathBuf;
 
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum::timing::TIMING_128K;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::timing::TIMING_128K;
+use emu198x_runtime_sinclair_zx_spectrum::{Spectrum128kRuntime, SpectrumSessionQueryProvider};
 use emu198x_shell::{
     ControlCommand, FirmwareImage, FirmwareSet, HeadlessSession, InputEvent, MediaImage, MediaKind,
     MediaSet, MediaTransportAction, MediaTransportCommand, read_firmware_asset, read_media_asset,
 };
-use runtime_sinclair_zx_spectrum::{Spectrum128kRuntime, SpectrumSessionQueryProvider};
 
 const WATCH_LO: u16 = 0x74A4;
 const WATCH_HI: u16 = 0x74A5;

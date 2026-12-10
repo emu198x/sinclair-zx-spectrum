@@ -6,11 +6,13 @@
 //! Amstrad v20 adds physical WAIT state and rejects v19: its old byte-preservation
 //! assertion is replaced by that approved boundary, while every frozen native
 //! output comparison and exact current continuation remains enforced.
+use emu198x_runtime_sinclair_zx_spectrum::{
+    Model, SpectrumLiveAccess, SpectrumRuntimeKind, profile_for,
+};
 use emu198x_shell::{
     AudioCapture, FamilyRuntime, FirmwareImage, FirmwareSet, HostIo, LatestFrameCapture,
     MachineCore, NullTraceSink,
 };
-use runtime_sinclair_zx_spectrum::{Model, SpectrumLiveAccess, SpectrumRuntimeKind, profile_for};
 
 fn runtime(model: Model) -> SpectrumRuntimeKind {
     let mut rom = [0; 16384];
@@ -129,9 +131,10 @@ fn legacy_metadata(
         postcard::take_from_bytes::<Prefix>(bytes).expect("current envelope prefix");
     assert_eq!(version, 20);
     assert_eq!(profile, model.profile_id());
-    let (board, old_body) =
-        postcard::take_from_bytes::<common_sinclair_zx_spectrum_48k_class::PhysicalBoard>(body)
-            .expect("independent physical board tag");
+    let (board, old_body) = postcard::take_from_bytes::<
+        emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard,
+    >(body)
+    .expect("independent physical board tag");
     assert_eq!(Some(board), model.physical_board());
     let mut legacy =
         postcard::to_allocvec(&(19_u32, old_profile, time, keys)).expect("old metadata");
@@ -186,22 +189,22 @@ fn original_profiles_keep_frozen_native_output_and_exact_continuation() {
                     "sinclair-zx-spectrum-16k-pal" => {
                         model.physical_board().is_some_and(|b| {
                             b.ula_family()
-                                == common_sinclair_zx_spectrum_48k_class::UlaRevision::Ferranti6C
+                                == emu198x_common_sinclair_zx_spectrum_48k_class::UlaRevision::Ferranti6C
                         }) && model.ram_kib() == Some(16)
                     }
                     "sinclair-zx-spectrum-48k-pal" | "sinclair-zx-spectrum-plus-pal" => {
                         model.physical_board().is_some_and(|b| {
                             b.ula_family()
-                                == common_sinclair_zx_spectrum_48k_class::UlaRevision::Ferranti6C
+                                == emu198x_common_sinclair_zx_spectrum_48k_class::UlaRevision::Ferranti6C
                         }) && model.ram_kib() == Some(48)
                     }
                     "sinclair-zx-spectrum-48k-issue1-pal" => {
                         model.physical_board()
-                            == Some(common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue1)
+                            == Some(emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue1)
                     }
                     "sinclair-zx-spectrum-48k-issue2-pal" => {
                         model.physical_board()
-                            == Some(common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue2)
+                            == Some(emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue2)
                     }
                     profile => model.profile_id() == profile,
                 })
@@ -238,7 +241,7 @@ fn original_profiles_keep_frozen_native_output_and_exact_continuation() {
                 let matching_old_population = !(model.ram_kib() == Some(16)
                     && model.physical_board().is_some_and(|b| {
                         b.ula_family()
-                            == common_sinclair_zx_spectrum_48k_class::UlaRevision::Ferranti5C
+                            == emu198x_common_sinclair_zx_spectrum_48k_class::UlaRevision::Ferranti5C
                     }));
                 let amstrad_wait_boundary = matches!(
                     model,

@@ -37,13 +37,13 @@
 //! frame totals as the result and the phase table as a diagnostic.
 //!
 //! ```sh
-//! cargo test --release -p runtime-sinclair-zx-spectrum \
+//! cargo test --release -p emu198x-runtime-sinclair-zx-spectrum \
 //!     --test legacy_spectrum_48k_contention_oracle -- --ignored --nocapture
 //! ```
 
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum::ula::Ula;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::ula::Ula;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
 
 const ROM_PATH_ENV: &str = "EMU198X_SPECTRUM_48K_ROM";
 
@@ -687,7 +687,7 @@ fn mismatches(samples: &[(u32, u32)], mcycles: &[u32], offset: i32) -> usize {
 #[test]
 #[ignore = "FIXTURE: needs EMU198X_SPECTRUM_48K_ROM"]
 fn the_interrupt_pin_is_pinned_in_master_ticks() {
-    use common_sinclair_zx_spectrum::ula::Ula;
+    use emu198x_common_sinclair_zx_spectrum::ula::Ula;
     let mut machine = SpectrumIssue3With48k::new();
     let mut edges = Vec::new();
     let mut previous = false;

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- First release under the `emu198x-common-sinclair-zx-spectrum-128k-class` name. Until now the crate was
+  `common-sinclair-zx-spectrum-128k-class`, versioned with the Emu198x suite and unpublished.
+
 ### Fixed
 
 - snow, through the Sinclair 7K010E ULA 0.3: a snowed fetch keeps its column and takes the refresh's row, and only the fetch pair a refresh lands on is hit

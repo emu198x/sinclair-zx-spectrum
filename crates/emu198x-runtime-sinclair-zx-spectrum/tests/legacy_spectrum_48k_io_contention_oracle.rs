@@ -68,12 +68,12 @@
 //!   bit. See the closing table.
 //!
 //! ```sh
-//! cargo test --release -p runtime-sinclair-zx-spectrum \
+//! cargo test --release -p emu198x-runtime-sinclair-zx-spectrum \
 //!     --test legacy_spectrum_48k_io_contention_oracle -- --ignored --nocapture
 //! ```
 
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
 
 const ROM_PATH_ENV: &str = "EMU198X_SPECTRUM_48K_ROM";
 
@@ -401,7 +401,7 @@ fn best_shared_offset(collected: &[Scored]) -> i32 {
 #[test]
 #[ignore = "FIXTURE: needs EMU198X_SPECTRUM_48K_ROM"]
 fn the_interrupt_pin_is_pinned_in_master_ticks() {
-    use common_sinclair_zx_spectrum::ula::Ula;
+    use emu198x_common_sinclair_zx_spectrum::ula::Ula;
     let mut machine = SpectrumIssue3With48k::new();
     let mut edges = Vec::new();
     let mut previous = false;
@@ -776,7 +776,7 @@ fn io_contention_matches_fuse_across_the_whole_frame() {
 #[test]
 #[ignore = "FIXTURE: needs EMU198X_SPECTRUM_48K_ROM"]
 fn the_arrival_label_and_the_raster_agree_on_the_tstate() {
-    use common_sinclair_zx_spectrum::driver::SpectrumDriver;
+    use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
 
     /// The origin `float_bus_oracle` measures, from the same `/INT` edge at
     /// half-cycle resolution plus a frame of live bus content.

@@ -6,7 +6,7 @@
 //!
 //! Run with:
 //!
-//!     cargo test -p runtime-sinclair-zx-spectrum \
+//!     cargo test -p emu198x-runtime-sinclair-zx-spectrum \
 //!         --test plus3_disk_trace -- --ignored --nocapture
 
 use std::collections::BTreeMap;
@@ -18,9 +18,11 @@ use emu198x_shell::{
     read_firmware_asset, read_media_asset,
 };
 
-use common_sinclair_zx_spectrum::timing::TIMING_PLUS2A;
-use machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
-use runtime_sinclair_zx_spectrum::{Model, SpectrumPlus3Runtime, SpectrumSessionQueryProvider};
+use emu198x_common_sinclair_zx_spectrum::timing::TIMING_PLUS2A;
+use emu198x_machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
+use emu198x_runtime_sinclair_zx_spectrum::{
+    Model, SpectrumPlus3Runtime, SpectrumSessionQueryProvider,
+};
 
 fn home() -> PathBuf {
     env::var_os("HOME")
@@ -156,7 +158,7 @@ fn trace_plus3_loader_pc_histogram() {
         let mem = &session.machine().machine().memory;
         for off in 0..0x100u16 {
             let a = addr.wrapping_add(off);
-            let b = common_sinclair_zx_spectrum::memory::MemoryBus::read(mem, a);
+            let b = emu198x_common_sinclair_zx_spectrum::memory::MemoryBus::read(mem, a);
             if off % 16 == 0 {
                 eprint!("  ${a:04x}:");
             }
@@ -176,9 +178,7 @@ fn trace_plus3_loader_pc_histogram() {
         let mut bytes = Vec::with_capacity(256);
         for off in 0..256u16 {
             let addr = start.wrapping_add(off);
-            bytes.push(common_sinclair_zx_spectrum::memory::MemoryBus::read(
-                mem, addr,
-            ));
+            bytes.push(emu198x_common_sinclair_zx_spectrum::memory::MemoryBus::read(mem, addr));
         }
         for (i, b) in bytes.iter().enumerate() {
             let addr = start.wrapping_add(i as u16);
@@ -211,8 +211,9 @@ fn trace_plus3_loader_pc_histogram() {
     let fb = session.machine().machine().framebuffer.clone();
     let png_path = PathBuf::from("/tmp/plus3_disk_trace.png");
     let palette_rgb = {
-        let mut bytes = Vec::with_capacity(common_sinclair_zx_spectrum::SPECTRUM_PALETTE.len() * 3);
-        for entry in &common_sinclair_zx_spectrum::SPECTRUM_PALETTE {
+        let mut bytes =
+            Vec::with_capacity(emu198x_common_sinclair_zx_spectrum::SPECTRUM_PALETTE.len() * 3);
+        for entry in &emu198x_common_sinclair_zx_spectrum::SPECTRUM_PALETTE {
             let r = ((entry >> 24) & 0xFF) as u8;
             let g = ((entry >> 16) & 0xFF) as u8;
             let b = ((entry >> 8) & 0xFF) as u8;

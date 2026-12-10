@@ -8,8 +8,8 @@
 //! all share the same memory layout exactly. Lifted verbatim from the
 //! pre-D6 `machine-sinclair-zx-spectrum-plus/src/memory.rs`.
 
-use common_sinclair_zx_spectrum::memory::{Bank16K, MemoryBus};
-use common_sinclair_zx_spectrum::snapshot::Paged128kMemory;
+use emu198x_common_sinclair_zx_spectrum::memory::{Bank16K, MemoryBus};
+use emu198x_common_sinclair_zx_spectrum::snapshot::Paged128kMemory;
 use std::path::Path;
 
 /// ZX Spectrum +2A/+2B/+3 memory: 4 × 16K ROM + 8 × 16K RAM banks.

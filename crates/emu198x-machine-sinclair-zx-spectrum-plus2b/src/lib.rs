@@ -4,11 +4,11 @@
 //! 40077 gate array, same 4-ROM banked memory, same `$7FFD`/`$1FFD`
 //! paging, same AY-3-8912, same crystal, same timing. **No floppy
 //! drive.** The hardware composition lives in
-//! [`common_sinclair_zx_spectrum_amstrad_class::SpectrumAmstradClassCore`]
+//! [`emu198x_common_sinclair_zx_spectrum_amstrad_class::SpectrumAmstradClassCore`]
 //! and is shared with the +2A and +3; the phantom variant marker keeps
 //! the three as distinct types.
 
-pub use common_sinclair_zx_spectrum_amstrad_class::{
+pub use emu198x_common_sinclair_zx_spectrum_amstrad_class::{
     MemoryPlus, Plus2BMarker, SpectrumAmstradClassCore,
 };
 
@@ -18,8 +18,8 @@ pub type SpectrumPlus2B = SpectrumAmstradClassCore<Plus2BMarker>;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use common_sinclair_zx_spectrum::memory::MemoryBus;
-    use common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
+    use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+    use emu198x_common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
 
     #[test]
     fn machine_reports_plus2b_model_id() {

@@ -1,6 +1,6 @@
 //! Native save versions are assigned by board and hardware state.
+use emu198x_runtime_sinclair_zx_spectrum::*;
 use emu198x_shell::{MachineCore, MachineError};
-use runtime_sinclair_zx_spectrum::*;
 fn check<M: MachineCore>(mut r: M, expected: u32) -> String {
     let original = r.snapshot().expect("current state");
     let (version, _) = postcard::take_from_bytes::<u32>(&original).expect("header");

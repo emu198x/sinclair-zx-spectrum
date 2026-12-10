@@ -6,8 +6,8 @@
 //! - `timex-ts2068-rom-0` — 16 KiB system ROM
 //! - `timex-ts2068-rom-1` — 8 KiB EXROM
 
-use common_sinclair_zx_spectrum::error::RomImageError;
-use common_timex_2068::{Timex2068, TimexBoard, TimexModel};
+use emu198x_common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_common_timex_2068::{Timex2068, TimexBoard, TimexModel};
 use emu198x_shell::{FirmwareSet, MachineError};
 
 use crate::runtime::SpectrumRuntime;

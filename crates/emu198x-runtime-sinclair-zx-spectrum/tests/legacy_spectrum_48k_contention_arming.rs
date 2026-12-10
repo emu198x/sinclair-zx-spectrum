@@ -37,14 +37,14 @@
 //!
 //! ```sh
 //! EMU198X_SPECTRUM_48K_ROM=... cargo test --release \
-//!     -p runtime-sinclair-zx-spectrum --test legacy_spectrum_48k_contention_arming \
+//!     -p emu198x-runtime-sinclair-zx-spectrum --test legacy_spectrum_48k_contention_arming \
 //!     -- --ignored --nocapture
 //! ```
 
-use common_sinclair_zx_spectrum::driver::SpectrumDriver;
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum::ula_engine::DELAY_TABLE_48K;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::ula_engine::DELAY_TABLE_48K;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
 
 const ROM_PATH_ENV: &str = "EMU198X_SPECTRUM_48K_ROM";
 const CODE_BASE: u16 = 0x4000;
@@ -792,7 +792,7 @@ fn the_io_lookup_offsets_are_pinned_to_the_falling_half_cycles() {
 #[test]
 #[ignore = "FIXTURE: needs EMU198X_SPECTRUM_48K_ROM"]
 fn the_interrupt_acknowledge_cycle_is_never_contended() {
-    use common_sinclair_zx_spectrum::ula::Ula;
+    use emu198x_common_sinclair_zx_spectrum::ula::Ula;
 
     let rom = rom_bytes().expect("48K ROM should be provisioned");
     let mut m = SpectrumIssue3With48k::new();

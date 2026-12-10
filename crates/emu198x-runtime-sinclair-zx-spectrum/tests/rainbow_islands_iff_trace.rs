@@ -26,17 +26,17 @@
 //!
 //! Run with:
 //!
-//!     cargo test -p runtime-sinclair-zx-spectrum \
+//!     cargo test -p emu198x-runtime-sinclair-zx-spectrum \
 //!         --test rainbow_islands_iff_trace -- --ignored --nocapture
 
 use std::env;
 use std::path::PathBuf;
 
-use common_sinclair_zx_spectrum::timing::TIMING_128K;
-use emu198x_shell::{FirmwareImage, FirmwareSet, HeadlessSession, read_firmware_asset};
-use runtime_sinclair_zx_spectrum::{
+use emu198x_common_sinclair_zx_spectrum::timing::TIMING_128K;
+use emu198x_runtime_sinclair_zx_spectrum::{
     Spectrum128kRuntime, SpectrumMachine, SpectrumSessionQueryProvider,
 };
+use emu198x_shell::{FirmwareImage, FirmwareSet, HeadlessSession, read_firmware_asset};
 
 fn home() -> PathBuf {
     env::var_os("HOME")
@@ -81,7 +81,7 @@ fn trace_iff_and_mixer_from_skoolkit_snapshot() {
     // Parse and apply the SkoolKit snapshot.
     let snap_bytes = std::fs::read(&snapshot_path).expect("read snapshot");
     let snapshot =
-        common_sinclair_zx_spectrum::z80::parse_z80(&snap_bytes).expect("parse snapshot");
+        emu198x_common_sinclair_zx_spectrum::z80::parse_z80(&snap_bytes).expect("parse snapshot");
     SpectrumMachine::apply_snapshot(session.machine_mut().machine_mut(), &snapshot);
 
     // Initial state at frame 0.

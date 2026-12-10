@@ -1,9 +1,9 @@
 //! Current v18 continuation and immutable pre-correction v17 evidence.
+use emu198x_runtime_sinclair_zx_spectrum::{Model, SpectrumLiveAccess, SpectrumRuntimeKind};
 use emu198x_shell::{
     AudioCapture, FamilyRuntime, FirmwareImage, FirmwareSet, HostIo, InputEvent,
     LatestFrameCapture, MachineCore, NullTraceSink,
 };
-use runtime_sinclair_zx_spectrum::{Model, SpectrumLiveAccess, SpectrumRuntimeKind};
 use std::path::{Path, PathBuf};
 
 fn runtime(model: Model) -> SpectrumRuntimeKind {

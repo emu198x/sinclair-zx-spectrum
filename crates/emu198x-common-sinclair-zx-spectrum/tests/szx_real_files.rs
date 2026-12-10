@@ -8,12 +8,12 @@
 //!
 //! ```sh
 //! export EMU198X_ZX_SPECTRUM_TESTS_DIR=$PWD/zx-spectrum-tests
-//! cargo test --release -p common-sinclair-zx-spectrum --features szx \
+//! cargo test --release -p emu198x-common-sinclair-zx-spectrum --features szx \
 //!     --test szx_real_files -- --ignored --nocapture
 //! ```
 
-use common_sinclair_zx_spectrum::snapshot::SnapshotModel;
-use common_sinclair_zx_spectrum::szx::parse_szx;
+use emu198x_common_sinclair_zx_spectrum::snapshot::SnapshotModel;
+use emu198x_common_sinclair_zx_spectrum::szx::parse_szx;
 use std::path::PathBuf;
 
 const TESTS_DIR_ENV: &str = "EMU198X_ZX_SPECTRUM_TESTS_DIR";

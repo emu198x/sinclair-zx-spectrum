@@ -80,8 +80,8 @@ impl Model {
     #[must_use]
     pub const fn physical_board(
         self,
-    ) -> Option<common_sinclair_zx_spectrum_48k_class::PhysicalBoard> {
-        use common_sinclair_zx_spectrum_48k_class::PhysicalBoard;
+    ) -> Option<emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard> {
+        use emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard;
         match self {
             Self::SpectrumIssue1Ram16kPal => Some(PhysicalBoard::Issue1),
             Self::SpectrumIssue1Ram48kPal => Some(PhysicalBoard::Issue1),
@@ -579,36 +579,36 @@ fn ay_capabilities() -> CapabilitySet {
 
 fn classic_profile(
     model: Model,
-    board: common_sinclair_zx_spectrum_48k_class::PhysicalBoard,
+    board: emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard,
     ram_kib: u16,
 ) -> MachineProfile {
     MachineProfile {
         machine_id: match board {
-            common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue1 => {
+            emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue1 => {
                 MachineId::from("sinclair-zx-spectrum-issue1")
             }
-            common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue2 => {
+            emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue2 => {
                 MachineId::from("sinclair-zx-spectrum-issue2")
             }
-            common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue3 => {
+            emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue3 => {
                 MachineId::from("sinclair-zx-spectrum-issue3")
             }
-            common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue3B => {
+            emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue3B => {
                 MachineId::from("sinclair-zx-spectrum-issue3b")
             }
-            common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue4A => {
+            emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue4A => {
                 MachineId::from("sinclair-zx-spectrum-issue4a")
             }
-            common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue4B => {
+            emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue4B => {
                 MachineId::from("sinclair-zx-spectrum-issue4b")
             }
-            common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue5Ula6c001e6 => {
+            emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue5Ula6c001e6 => {
                 MachineId::from("sinclair-zx-spectrum-issue5-6c001e6")
             }
-            common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue5Ula6c001e7 => {
+            emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue5Ula6c001e7 => {
                 MachineId::from("sinclair-zx-spectrum-issue5-6c001e7")
             }
-            common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue6A => {
+            emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue6A => {
                 MachineId::from("sinclair-zx-spectrum-issue6a")
             }
         },
@@ -654,24 +654,24 @@ fn classic_profile(
 #[must_use]
 pub fn profile_for(model: Model) -> MachineProfile {
     match model {
-        Model::SpectrumIssue1Ram16kPal => classic_profile(model, common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue1, 16),
-        Model::SpectrumIssue1Ram48kPal => classic_profile(model, common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue1, 48),
-        Model::SpectrumIssue2Ram16kPal => classic_profile(model, common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue2, 16),
-        Model::SpectrumIssue2Ram48kPal => classic_profile(model, common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue2, 48),
-        Model::SpectrumIssue3Ram16kPal => classic_profile(model, common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue3, 16),
-        Model::SpectrumIssue3Ram48kPal => classic_profile(model, common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue3, 48),
-        Model::SpectrumIssue3BRam16kPal => classic_profile(model, common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue3B, 16),
-        Model::SpectrumIssue3BRam48kPal => classic_profile(model, common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue3B, 48),
-        Model::SpectrumIssue4ARam16kPal => classic_profile(model, common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue4A, 16),
-        Model::SpectrumIssue4ARam48kPal => classic_profile(model, common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue4A, 48),
-        Model::SpectrumIssue4BRam16kPal => classic_profile(model, common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue4B, 16),
-        Model::SpectrumIssue4BRam48kPal => classic_profile(model, common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue4B, 48),
-        Model::SpectrumIssue5Ula6c001e6Ram16kPal => classic_profile(model, common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue5Ula6c001e6, 16),
-        Model::SpectrumIssue5Ula6c001e6Ram48kPal => classic_profile(model, common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue5Ula6c001e6, 48),
-        Model::SpectrumIssue5Ula6c001e7Ram16kPal => classic_profile(model, common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue5Ula6c001e7, 16),
-        Model::SpectrumIssue5Ula6c001e7Ram48kPal => classic_profile(model, common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue5Ula6c001e7, 48),
-        Model::SpectrumIssue6ARam16kPal => classic_profile(model, common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue6A, 16),
-        Model::SpectrumIssue6ARam48kPal => classic_profile(model, common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue6A, 48),
+        Model::SpectrumIssue1Ram16kPal => classic_profile(model, emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue1, 16),
+        Model::SpectrumIssue1Ram48kPal => classic_profile(model, emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue1, 48),
+        Model::SpectrumIssue2Ram16kPal => classic_profile(model, emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue2, 16),
+        Model::SpectrumIssue2Ram48kPal => classic_profile(model, emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue2, 48),
+        Model::SpectrumIssue3Ram16kPal => classic_profile(model, emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue3, 16),
+        Model::SpectrumIssue3Ram48kPal => classic_profile(model, emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue3, 48),
+        Model::SpectrumIssue3BRam16kPal => classic_profile(model, emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue3B, 16),
+        Model::SpectrumIssue3BRam48kPal => classic_profile(model, emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue3B, 48),
+        Model::SpectrumIssue4ARam16kPal => classic_profile(model, emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue4A, 16),
+        Model::SpectrumIssue4ARam48kPal => classic_profile(model, emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue4A, 48),
+        Model::SpectrumIssue4BRam16kPal => classic_profile(model, emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue4B, 16),
+        Model::SpectrumIssue4BRam48kPal => classic_profile(model, emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue4B, 48),
+        Model::SpectrumIssue5Ula6c001e6Ram16kPal => classic_profile(model, emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue5Ula6c001e6, 16),
+        Model::SpectrumIssue5Ula6c001e6Ram48kPal => classic_profile(model, emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue5Ula6c001e6, 48),
+        Model::SpectrumIssue5Ula6c001e7Ram16kPal => classic_profile(model, emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue5Ula6c001e7, 16),
+        Model::SpectrumIssue5Ula6c001e7Ram48kPal => classic_profile(model, emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue5Ula6c001e7, 48),
+        Model::SpectrumIssue6ARam16kPal => classic_profile(model, emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue6A, 16),
+        Model::SpectrumIssue6ARam48kPal => classic_profile(model, emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard::Issue6A, 48),
         Model::Spectrum128KPal => MachineProfile {
             machine_id: MachineId::from("sinclair-zx-spectrum"),
             profile_id: ProfileId::from(model.profile_id()),

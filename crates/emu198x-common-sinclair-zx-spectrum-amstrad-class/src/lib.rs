@@ -7,7 +7,7 @@
 //! the three variants distinct types and gates the FDC's `enabled`
 //! flag (only the +3 ships a floppy drive).
 //!
-//! This crate sits one layer above `common-sinclair-zx-spectrum`: it
+//! This crate sits one layer above `emu198x-common-sinclair-zx-spectrum`: it
 //! bakes in the concrete Amstrad 40077 ULA, Z80, AY-3-8912, NEC
 //! µPD765A FDC, and `MemoryPlus` map, whereas common only carries
 //! traits and helpers.

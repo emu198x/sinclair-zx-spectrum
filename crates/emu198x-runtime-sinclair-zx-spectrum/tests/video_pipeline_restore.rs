@@ -1,9 +1,11 @@
 //! Save/restore must preserve observable output from the first resumed tick.
+use emu198x_runtime_sinclair_zx_spectrum::{
+    Model, SpectrumLiveAccess, SpectrumRuntimeKind, profile_for,
+};
 use emu198x_shell::{
     AudioCapture, FamilyRuntime, FirmwareImage, FirmwareSet, HostIo, LatestFrameCapture,
     MachineCore, NullTraceSink,
 };
-use runtime_sinclair_zx_spectrum::{Model, SpectrumLiveAccess, SpectrumRuntimeKind, profile_for};
 
 fn runtime(model: Model) -> SpectrumRuntimeKind {
     let mut rom = [0; 16384];

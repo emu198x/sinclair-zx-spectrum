@@ -1,8 +1,8 @@
 //! The 48K's Issue 1 and Issue 2 boards, beside the Issue 3 `spectrum_48k`:
 //! each is its own variant, saves and restores as itself, and won't take
 //! another ULA family's saved state.
+use emu198x_runtime_sinclair_zx_spectrum::{Model, SpectrumLiveAccess, SpectrumRuntimeKind};
 use emu198x_shell::{FamilyRuntime, FirmwareImage, FirmwareSet, MachineCore, MachineError};
-use runtime_sinclair_zx_spectrum::{Model, SpectrumLiveAccess, SpectrumRuntimeKind};
 
 fn on_stack(test: impl FnOnce() + Send + 'static) {
     std::thread::Builder::new()

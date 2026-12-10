@@ -7,17 +7,17 @@
 //! power-on, so it resets a machine that has already run.
 //!
 //! ```text
-//! cargo test -p runtime-sinclair-zx-spectrum --test autoload_running_machine -- --ignored
+//! cargo test -p emu198x-runtime-sinclair-zx-spectrum --test autoload_running_machine -- --ignored
 //! ```
 
 use std::path::PathBuf;
 
+use emu198x_runtime_sinclair_zx_spectrum::{
+    Model, SpectrumRuntimeKind, SpectrumSessionQueryProvider, tap_key,
+};
 use emu198x_shell::{
     FamilyRuntime, FirmwareImage, FirmwareSet, HeadlessSession, MachineCore, MediaImage, MediaKind,
     MediaSet,
-};
-use runtime_sinclair_zx_spectrum::{
-    Model, SpectrumRuntimeKind, SpectrumSessionQueryProvider, tap_key,
 };
 
 /// Frames allowed for the tape to load and its program to run. A two-block

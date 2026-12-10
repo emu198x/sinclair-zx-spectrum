@@ -1,7 +1,7 @@
 //! Regression: the +3 must keep clocking refresh cycles in all-RAM mode.
-use common_sinclair_zx_spectrum::driver::SpectrumDriver;
-use common_sinclair_zx_spectrum::timing::TIMING_PLUS2A;
-use common_sinclair_zx_spectrum_amstrad_class::{Plus3Marker, SpectrumAmstradClassCore};
+use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_common_sinclair_zx_spectrum::timing::TIMING_PLUS2A;
+use emu198x_common_sinclair_zx_spectrum_amstrad_class::{Plus3Marker, SpectrumAmstradClassCore};
 use std::collections::BTreeMap;
 
 #[test]

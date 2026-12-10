@@ -7,16 +7,16 @@
 //! — which is exactly why the presentation hook takes the runtime rather
 //! than a constant.
 
-use emu198x_shell::MachineCore;
-use emu198x_shell::display::{active_lines, pixel_aspect_ratio};
-use emu198x_shell::machine::Region;
-use runtime_sinclair_zx_spectrum::SpectrumRuntimeKind as Kind;
-use runtime_sinclair_zx_spectrum::TimexTC2068Runtime;
-use runtime_sinclair_zx_spectrum::{
+use emu198x_runtime_sinclair_zx_spectrum::SpectrumRuntimeKind as Kind;
+use emu198x_runtime_sinclair_zx_spectrum::TimexTC2068Runtime;
+use emu198x_runtime_sinclair_zx_spectrum::{
     Pentagon128Runtime, ScorpionZS256Runtime, Spectrum128kRuntime, SpectrumIssue3Ram16kRuntime,
     SpectrumIssue3Ram48kRuntime, SpectrumPlus2ARuntime, SpectrumPlus2BRuntime,
     SpectrumPlus2Runtime, SpectrumPlus3Runtime, TimexTC2048Runtime, TimexTS2068Runtime,
 };
+use emu198x_shell::MachineCore;
+use emu198x_shell::display::{active_lines, pixel_aspect_ratio};
+use emu198x_shell::machine::Region;
 
 /// Every variant by name. Built one at a time on purpose: each runtime holds
 /// its RAM inline, so thirteen of them alive together overflow a test thread's

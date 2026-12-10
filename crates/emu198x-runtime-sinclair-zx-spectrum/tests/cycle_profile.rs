@@ -1,6 +1,6 @@
-use common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_runtime_sinclair_zx_spectrum::{SpectrumIssue3Ram48kRuntime, SpectrumMachine};
 use emu198x_shell::{MachineCore, cycle_profile::CycleCounts};
-use runtime_sinclair_zx_spectrum::{SpectrumIssue3Ram48kRuntime, SpectrumMachine};
 
 fn program(address: u16, bytes: &[u8]) -> SpectrumIssue3Ram48kRuntime {
     let mut runtime = SpectrumIssue3Ram48kRuntime::new_board([0; 16 * 1024]);
@@ -198,7 +198,7 @@ fn real_assembler_sidecar_joins_costs_and_mcp_matches_script() {
     register_tools_for_profiles(
         &mut registry,
         &automated,
-        &runtime_sinclair_zx_spectrum::profiles(),
+        &emu198x_runtime_sinclair_zx_spectrum::profiles(),
     );
     let response = registry
         .get("profile_cycles")

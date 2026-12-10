@@ -6,15 +6,15 @@
 //! `UPDATE_GOLDENS=1` is set or the golden is missing) or compares
 //! decoded bytes against the checked-in golden in `tests/goldens/`.
 //!
-//! Same shape as the Sinclair-line `runtime-sinclair-zx-spectrum`
+//! Same shape as the Sinclair-line `emu198x-runtime-sinclair-zx-spectrum`
 //! `goldens.rs` boot screens.
 //!
 //! `#[ignore]`d because not every developer has the ROMs locally —
 //! skipped (returning `ok`) when fixtures are missing.
 
-use common_sinclair_zx_spectrum::palette::SPECTRUM_PALETTE;
-use common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
-use machine_pentagon_128::Pentagon128;
+use emu198x_common_sinclair_zx_spectrum::palette::SPECTRUM_PALETTE;
+use emu198x_common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
+use emu198x_machine_pentagon_128::Pentagon128;
 use std::path::{Path, PathBuf};
 
 fn rom_dir() -> Option<PathBuf> {

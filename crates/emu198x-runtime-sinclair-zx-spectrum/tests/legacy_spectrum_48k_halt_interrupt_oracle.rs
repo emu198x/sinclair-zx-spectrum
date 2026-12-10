@@ -6,10 +6,10 @@
 //! Keep its 19-T IM2 response-cost comparison, but score acceptance against
 //! the measured sample edge. No memory or I/O in this window is contended.
 
-use common_sinclair_zx_spectrum::driver::SpectrumDriver;
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum::ula::Ula;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::ula::Ula;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
 
 /// Uncontended RAM holding the `NOP` run and the `HALT`.
 const CODE_ADDR: u16 = 0x9000;

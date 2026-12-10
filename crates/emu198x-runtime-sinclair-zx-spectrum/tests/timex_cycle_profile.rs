@@ -1,12 +1,12 @@
-use common_sinclair_zx_spectrum::{driver::SpectrumDriver, memory::MemoryBus};
-use common_timex_2068::memory::{MemorySource, MemoryTimex};
-use common_timex_2068::{Timex2068, TimexBoard, TimexModel};
+use emu198x_common_sinclair_zx_spectrum::{driver::SpectrumDriver, memory::MemoryBus};
+use emu198x_common_timex_2068::memory::{MemorySource, MemoryTimex};
+use emu198x_common_timex_2068::{Timex2068, TimexBoard, TimexModel};
+use emu198x_runtime_sinclair_zx_spectrum::{Model, SpectrumRuntime, TimexTC2048Runtime};
 use emu198x_shell::{
     MachineCore,
     cycle_profile::{CycleCounts, ProfileMemory},
     debug_info::DebugSymbols,
 };
-use runtime_sinclair_zx_spectrum::{Model, SpectrumRuntime, TimexTC2048Runtime};
 
 fn conserved(counts: &CycleCounts) {
     let code: u64 = counts.addresses.values().map(|cost| cost.ticks).sum();
@@ -116,8 +116,8 @@ fn home_ram_windows_join_by_eight_k_page_on_pal_and_ntsc() {
             );
         }
     }
-    check::<machine_timex_tc2068::Board>();
-    check::<machine_timex_ts2068::Board>();
+    check::<emu198x_machine_timex_tc2068::Board>();
+    check::<emu198x_machine_timex_ts2068::Board>();
 }
 
 #[test]
@@ -151,8 +151,8 @@ fn every_empty_dock_window_is_unmapped_execution_not_home_ram() {
             );
         }
     }
-    check::<machine_timex_tc2068::Board>();
-    check::<machine_timex_ts2068::Board>();
+    check::<emu198x_machine_timex_tc2068::Board>();
+    check::<emu198x_machine_timex_ts2068::Board>();
 }
 
 #[test]
@@ -191,8 +191,8 @@ fn paging_out_own_home_code_preserves_the_out_instruction_source() {
         assert_eq!(profile.lines[0].cost.ticks, home_ticks);
         assert_eq!(profile.unmapped_ticks, unmapped_ticks);
     }
-    check::<machine_timex_tc2068::Board>();
-    check::<machine_timex_ts2068::Board>();
+    check::<emu198x_machine_timex_tc2068::Board>();
+    check::<emu198x_machine_timex_ts2068::Board>();
 }
 
 #[test]
@@ -220,8 +220,8 @@ fn enabling_exrom_keeps_base_rom_costs_separate() {
         assert_eq!(counts.mapped_addresses[2].address, 4);
         assert_eq!(counts.mapped_addresses[4].address, 8);
     }
-    check::<machine_timex_tc2068::Board>();
-    check::<machine_timex_ts2068::Board>();
+    check::<emu198x_machine_timex_tc2068::Board>();
+    check::<emu198x_machine_timex_ts2068::Board>();
 }
 
 #[test]
@@ -263,8 +263,8 @@ fn pal_and_ntsc_profile_preserves_machine_and_snapshot_state() {
                     restored.profile_cycles(1000).expect("restored capture")
                 );
             }
-            check::<machine_timex_tc2068::Board>();
-            check::<machine_timex_ts2068::Board>();
+            check::<emu198x_machine_timex_tc2068::Board>();
+            check::<emu198x_machine_timex_ts2068::Board>();
         })
         .expect("snapshot worker")
         .join()
@@ -290,7 +290,7 @@ fn tc2048_reuses_flat_costs_and_every_family_model_advertises_profiling() {
     assert!(counts.mapped_addresses.is_empty());
     assert_eq!(counts.addresses[&0xc003].ticks, 136);
     assert_eq!(counts.halt_ticks, 32);
-    for profile in runtime_sinclair_zx_spectrum::profiles() {
+    for profile in emu198x_runtime_sinclair_zx_spectrum::profiles() {
         assert!(
             profile
                 .capabilities

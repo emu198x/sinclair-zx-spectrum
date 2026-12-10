@@ -1,5 +1,5 @@
-use common_sinclair_zx_spectrum::memory::{Bank16K, MemoryBus};
-use common_sinclair_zx_spectrum::snapshot::Paged128kMemory;
+use emu198x_common_sinclair_zx_spectrum::memory::{Bank16K, MemoryBus};
+use emu198x_common_sinclair_zx_spectrum::snapshot::Paged128kMemory;
 use std::path::Path;
 
 /// Pentagon 128 memory: 2 × 16K ROM + 8 × 16K RAM banks + TR-DOS ROM.

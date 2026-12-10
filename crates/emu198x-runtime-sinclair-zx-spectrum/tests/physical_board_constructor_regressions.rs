@@ -1,12 +1,12 @@
 //! Retained constructor failures and capabilities from retired profile wrappers.
 #[cfg(test)]
 mod old_48k_constructors {
-    use common_sinclair_zx_spectrum::audio::SpeakerChannel;
-    use common_sinclair_zx_spectrum::error::RomImageError;
+    use emu198x_common_sinclair_zx_spectrum::audio::SpeakerChannel;
+    use emu198x_common_sinclair_zx_spectrum::error::RomImageError;
+    use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+    use emu198x_runtime_sinclair_zx_spectrum::*;
     use emu198x_shell::FirmwareImage;
     use emu198x_shell::{FirmwareSet, MachineError};
-    use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
-    use runtime_sinclair_zx_spectrum::*;
 
     #[test]
     fn from_firmware_rejects_missing_rom() {
@@ -94,12 +94,12 @@ mod old_48k_constructors {
 
 #[cfg(test)]
 mod old_16k_constructors {
-    use common_sinclair_zx_spectrum::error::RomImageError;
+    use emu198x_common_sinclair_zx_spectrum::error::RomImageError;
+    use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With16k;
+    use emu198x_runtime_sinclair_zx_spectrum::SpectrumIssue3Ram16kRuntime;
+    use emu198x_runtime_sinclair_zx_spectrum::*;
     use emu198x_shell::FirmwareImage;
     use emu198x_shell::{FirmwareSet, MachineError};
-    use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With16k;
-    use runtime_sinclair_zx_spectrum::SpectrumIssue3Ram16kRuntime;
-    use runtime_sinclair_zx_spectrum::*;
 
     #[test]
     fn from_firmware_rejects_missing_rom() {
@@ -147,12 +147,12 @@ mod old_16k_constructors {
 
 #[cfg(test)]
 mod old_plus_constructors {
-    use common_sinclair_zx_spectrum::error::RomImageError;
+    use emu198x_common_sinclair_zx_spectrum::error::RomImageError;
+    use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+    use emu198x_runtime_sinclair_zx_spectrum::SpectrumIssue3Ram48kRuntime;
+    use emu198x_runtime_sinclair_zx_spectrum::*;
     use emu198x_shell::FirmwareImage;
     use emu198x_shell::{FirmwareSet, MachineError};
-    use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
-    use runtime_sinclair_zx_spectrum::SpectrumIssue3Ram48kRuntime;
-    use runtime_sinclair_zx_spectrum::*;
 
     #[test]
     fn from_firmware_rejects_missing_rom() {

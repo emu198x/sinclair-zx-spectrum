@@ -7,19 +7,21 @@
 //!
 //! The ULA cannot be selected by the caller:
 //! ```compile_fail
-//! use machine_sinclair_zx_spectrum_issue4a::SpectrumIssue4AWith48k;
-//! use common_sinclair_zx_spectrum_48k_class::UlaRevision;
+//! use emu198x_machine_sinclair_zx_spectrum_issue4a::SpectrumIssue4AWith48k;
+//! use emu198x_common_sinclair_zx_spectrum_48k_class::UlaRevision;
 //! let _ = SpectrumIssue4AWith48k::with_revision(UlaRevision::Ferranti5C);
 //! ```
 
-use common_sinclair_zx_spectrum::memory::{Spectrum16kMemory, Spectrum48kMemory};
-use common_sinclair_zx_spectrum_48k_class::{PhysicalBoard, SpectrumMachineCore, Variant48kClass};
+use emu198x_common_sinclair_zx_spectrum::memory::{Spectrum16kMemory, Spectrum48kMemory};
+use emu198x_common_sinclair_zx_spectrum_48k_class::{
+    PhysicalBoard, SpectrumMachineCore, Variant48kClass,
+};
 
-pub use common_sinclair_zx_spectrum::{
+pub use emu198x_common_sinclair_zx_spectrum::{
     AudioControls, SpeakerChannel,
     keyboard::{KeyboardMatrix, SpectrumKey},
 };
-pub use common_sinclair_zx_spectrum_48k_class::{
+pub use emu198x_common_sinclair_zx_spectrum_48k_class::{
     KempstonButton, KempstonJoystick, TapeInput, UlaRevision,
 };
 
@@ -41,7 +43,7 @@ pub type SpectrumIssue4AWith48k = SpectrumMachineCore<Spectrum48kMemory, Board>;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use common_sinclair_zx_spectrum::memory::MemoryBus;
+    use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
 
     #[test]
     fn both_populations_keep_the_same_fixed_physical_board() {

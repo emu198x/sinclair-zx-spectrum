@@ -2,12 +2,14 @@
 //! No replacement screenshot oracle: preserve every existing catalogue hash.
 use std::path::PathBuf;
 
-use common_sinclair_zx_spectrum::{memory::MemoryBus, timing::TIMING_PLUS2A};
+use emu198x_common_sinclair_zx_spectrum::{memory::MemoryBus, timing::TIMING_PLUS2A};
+use emu198x_machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
+use emu198x_runtime_sinclair_zx_spectrum::{
+    Model, SpectrumPlus3Runtime, SpectrumSessionQueryProvider,
+};
 use emu198x_shell::{
     HeadlessSession, InputEvent, MediaImage, MediaKind, MediaSet, read_media_asset,
 };
-use machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
-use runtime_sinclair_zx_spectrum::{Model, SpectrumPlus3Runtime, SpectrumSessionQueryProvider};
 use sha2::{Digest, Sha256};
 
 fn assert_identity(bytes: &[u8], expected: &str, input: &str) {

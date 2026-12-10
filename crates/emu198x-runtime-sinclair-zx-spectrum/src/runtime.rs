@@ -12,13 +12,13 @@
 //! Snapshot/restore are thin delegators into [`crate::snapshot`].
 //! The per-event keyboard matrix update lives in [`crate::input`].
 
-use common_sinclair_zx_spectrum::SPECTRUM_PALETTE;
-use common_sinclair_zx_spectrum::audio::{AudioControls, SpeakerChannel};
-use common_sinclair_zx_spectrum::driver::SpectrumDriver;
-use common_sinclair_zx_spectrum::io_trace::IoEvent as SpectrumIoEvent;
-use common_sinclair_zx_spectrum::keyboard::KeyboardMatrix;
-use common_sinclair_zx_spectrum::snapshot::Snapshot;
-use common_sinclair_zx_spectrum::tape::{TapeBlock, TapeSpan};
+use emu198x_common_sinclair_zx_spectrum::SPECTRUM_PALETTE;
+use emu198x_common_sinclair_zx_spectrum::audio::{AudioControls, SpeakerChannel};
+use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_common_sinclair_zx_spectrum::io_trace::IoEvent as SpectrumIoEvent;
+use emu198x_common_sinclair_zx_spectrum::keyboard::KeyboardMatrix;
+use emu198x_common_sinclair_zx_spectrum::snapshot::Snapshot;
+use emu198x_common_sinclair_zx_spectrum::tape::{TapeBlock, TapeSpan};
 use emu198x_shell::{
     AudioPacket, CapabilitySet, ControlCommand, FramePacket, HostIo, MachineCore, MachineError,
     MachineProfile, MachineTime, MediaKind, MediaSet, MediaTransportAction, PixelFormat,
@@ -214,7 +214,10 @@ pub trait SpectrumMachine: Serialize + for<'de> Deserialize<'de> + SpectrumDrive
     fn tape_rewind(&mut self);
 
     /// Moves the tape to the previous or next block; returns whether it moved.
-    fn tape_seek_block(&mut self, direction: common_sinclair_zx_spectrum::BlockSeek) -> bool;
+    fn tape_seek_block(
+        &mut self,
+        direction: emu198x_common_sinclair_zx_spectrum::BlockSeek,
+    ) -> bool;
 
     /// Decodes any captured tape SAVE signal into standard-speed blocks.
     /// Defaults to none for machine classes whose SAVE capture is not yet
@@ -433,7 +436,7 @@ pub trait SpectrumMachine: Serialize + for<'de> Deserialize<'de> + SpectrumDrive
     #[must_use]
     fn memory_write_watch_records(
         &self,
-    ) -> Option<&[common_sinclair_zx_spectrum::MemoryWriteRecord]> {
+    ) -> Option<&[emu198x_common_sinclair_zx_spectrum::MemoryWriteRecord]> {
         None
     }
 
@@ -534,7 +537,9 @@ pub trait SpectrumMachine: Serialize + for<'de> Deserialize<'de> + SpectrumDrive
     /// `None` means either no watch is configured or the variant
     /// doesn't support the tracer.
     #[must_use]
-    fn ay_write_watch_records(&self) -> Option<&[common_sinclair_zx_spectrum::AyWriteRecord]> {
+    fn ay_write_watch_records(
+        &self,
+    ) -> Option<&[emu198x_common_sinclair_zx_spectrum::AyWriteRecord]> {
         None
     }
 
@@ -948,13 +953,12 @@ impl<M: SpectrumMachine> SpectrumRuntime<M> {
                 })?;
             self.machine.load_tape_stream(stream);
         } else if is_tzx(bytes) {
-            let stream =
-                common_sinclair_zx_spectrum::tzx::tzx_to_stream(bytes).map_err(|reason| {
-                    MachineError::InvalidMedia {
-                        slot: slot.to_owned(),
-                        reason,
-                    }
-                })?;
+            let stream = emu198x_common_sinclair_zx_spectrum::tzx::tzx_to_stream(bytes).map_err(
+                |reason| MachineError::InvalidMedia {
+                    slot: slot.to_owned(),
+                    reason,
+                },
+            )?;
             self.machine.load_tape_stream(stream);
         } else {
             let blocks = format198x_sinclair_zx_spectrum_tap::decode(bytes).map_err(|reason| {
@@ -1026,7 +1030,7 @@ impl<M: SpectrumMachine> SpectrumRuntime<M> {
                     | "sinclair-zx-spectrum-48k-pal"
                     | "sinclair-zx-spectrum-plus-pal"
             ) && self.machine.frame_halfcycles()
-                == common_sinclair_zx_spectrum::timing::TIMING_48K.halfcycles_per_frame
+                == emu198x_common_sinclair_zx_spectrum::timing::TIMING_48K.halfcycles_per_frame
                 && M::FRAME_WIDTH == 352)
                 .then_some(emu198x_shell::SignalFrame {
                     field: None,
@@ -1346,7 +1350,7 @@ fn tap_blocks_to_tape_blocks(
 mod tests {
     use super::*;
     use crate::SpectrumIssue3Ram48kRuntime;
-    use common_sinclair_zx_spectrum::memory::MemoryBus;
+    use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
     use emu198x_shell::{
         ControlCommand, MachineCore, MediaImage, MediaSet, MediaTransportAction,
         MediaTransportCommand, ResetKind,
@@ -1440,7 +1444,7 @@ mod tests {
     fn reset_clears_keyboard_and_zeroes_time() {
         let mut runtime = SpectrumIssue3Ram48kRuntime::blank();
         // Dirty the keyboard cache by pressing a key.
-        use common_sinclair_zx_spectrum::keyboard::SpectrumKey;
+        use emu198x_common_sinclair_zx_spectrum::keyboard::SpectrumKey;
         runtime.keyboard_mut().press_key(SpectrumKey::Q);
         // Verify it's pressed (row 2, bit 0 — Q).
         assert_eq!(runtime.keyboard_rows()[2] & 0x01, 0);

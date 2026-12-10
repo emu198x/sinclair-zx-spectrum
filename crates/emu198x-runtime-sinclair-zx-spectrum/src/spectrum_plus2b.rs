@@ -4,9 +4,9 @@
 //! ROM 2 carries a dummy on +2A/+2B (no built-in disk drive); the +3
 //! has the actual +3 DOS ROM in that slot.
 
-use common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_machine_sinclair_zx_spectrum_plus2b::SpectrumPlus2B;
 use emu198x_shell::{FirmwareSet, MachineError};
-use machine_sinclair_zx_spectrum_plus2b::SpectrumPlus2B;
 
 use crate::runtime::SpectrumRuntime;
 use crate::{Model, profile_for};

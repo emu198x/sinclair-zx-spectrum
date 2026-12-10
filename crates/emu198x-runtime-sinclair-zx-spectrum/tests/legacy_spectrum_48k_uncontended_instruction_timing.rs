@@ -13,7 +13,7 @@
 //! contention gate will fix the survey case that matches it.
 //!
 //! ```sh
-//! cargo test --release -p runtime-sinclair-zx-spectrum \
+//! cargo test --release -p emu198x-runtime-sinclair-zx-spectrum \
 //!     --test legacy_spectrum_48k_uncontended_instruction_timing -- --ignored --nocapture
 //! ```
 //!
@@ -55,8 +55,8 @@
 //! and assert afterwards that `PC` is still in the stream and the stream
 //! is still in memory.
 
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
 
 const ROM_PATH_ENV: &str = "EMU198X_SPECTRUM_48K_ROM";
 

@@ -16,7 +16,7 @@
 //! quirk; every variant ships with the same character ROM in its
 //! lowest 16 KiB ROM bank.
 
-use common_sinclair_zx_spectrum::SpectrumTapePlayer as _;
+use emu198x_common_sinclair_zx_spectrum::SpectrumTapePlayer as _;
 use emu198x_shell::{QueryError, QueryResult, SessionQueryProvider};
 use serde_json::{Value, json};
 
@@ -340,8 +340,8 @@ pub(crate) fn chip_field(path: &str, chip: &str, snapshot: Value) -> Option<Quer
 mod tests {
     use super::*;
     use crate::variants::SpectrumIssue3Ram48kRuntime;
-    use common_sinclair_zx_spectrum::memory::MemoryBus;
-    use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+    use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+    use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
 
     fn write_screen_cell(
         machine: &mut SpectrumIssue3With48k,

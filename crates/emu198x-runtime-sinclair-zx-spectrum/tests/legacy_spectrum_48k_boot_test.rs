@@ -14,8 +14,8 @@
 //! Sinclair ROMs to be distributed, which is why CI can run this while
 //! most other machines' boot tests can never leave a private disk.
 
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
 use std::path::PathBuf;
 
 const ROM_PATH_ENV: &str = "EMU198X_SPECTRUM_48K_ROM";

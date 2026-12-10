@@ -1,10 +1,10 @@
 //! Physical WAIT must survive a native save without losing either clock half.
-use common_sinclair_zx_spectrum::driver::SpectrumDriver;
-use common_sinclair_zx_spectrum_amstrad_class::{
+use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_common_sinclair_zx_spectrum_amstrad_class::{
     AmstradVariant, Plus2AMarker, Plus2BMarker, Plus3Marker, SpectrumAmstradClassCore,
 };
+use emu198x_runtime_sinclair_zx_spectrum::{Model, SpectrumMachine, SpectrumRuntime};
 use emu198x_shell::{AudioCapture, HostIo, LatestFrameCapture, MachineCore, NullTraceSink};
-use runtime_sinclair_zx_spectrum::{Model, SpectrumMachine, SpectrumRuntime};
 use sha2::{Digest, Sha256};
 
 fn frame(runtime: &mut impl MachineCore) -> (Vec<u8>, Vec<u32>, Vec<u8>) {

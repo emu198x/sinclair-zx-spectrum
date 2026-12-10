@@ -402,7 +402,7 @@ pub(crate) fn screen_text_line<D: SessionDriver>(
 /// Presses and releases one Spectrum key through the headless session, driving
 /// the real ROM keyboard editor (no ROM patching).
 ///
-/// `name` is a [`common_sinclair_zx_spectrum::SpectrumKey`] name (e.g. `"j"`,
+/// `name` is a [`emu198x_common_sinclair_zx_spectrum::SpectrumKey`] name (e.g. `"j"`,
 /// `"enter"`, a digit `"1"`). Remember the 48K editor's cursor modes: at the
 /// start of a line the cursor is `K`, so a single letter key enters that key's
 /// *keyword* (`"j"` → `LOAD`, `"s"` → `SAVE`, `"p"` → `PRINT`, `"e"` → `REM`);
@@ -645,7 +645,7 @@ mod tests {
         let mut runtime = SpectrumIssue3Ram48kRuntime::from_firmware(&firmware)
             .expect("dummy firmware should boot");
         // Minimal 19-byte tape header so `tape_is_loaded()` returns true.
-        let blocks = vec![common_sinclair_zx_spectrum::tape::TapeBlock {
+        let blocks = vec![emu198x_common_sinclair_zx_spectrum::tape::TapeBlock {
             flag: 0x00,
             data: vec![0u8; 19],
         }];

@@ -2,10 +2,10 @@
 //! Adapted from the 48K arrival-resolved oracle. No ROM fixture is needed:
 //! a synthetic ED 78/79 stream runs with interrupts disabled. Both the
 //! fixed contended page and the paged bank's odd/even classification matter.
-use common_sinclair_zx_spectrum::driver::SpectrumDriver;
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum::timing::TIMING_128K;
-use machine_sinclair_zx_spectrum_128k::Spectrum128K;
+use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::timing::TIMING_128K;
+use emu198x_machine_sinclair_zx_spectrum_128k::Spectrum128K;
 
 const FRAME: u32 = 70_908;
 // FUSE first-data timestamp 14364 minus physical C8/T4; not an IRQ origin.

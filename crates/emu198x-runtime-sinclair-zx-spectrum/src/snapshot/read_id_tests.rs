@@ -235,7 +235,7 @@ fn read_id_native_boundaries_preserve_results_irq_and_next_id() {
 }
 
 fn clocked_read_id_fixture(kind: &str) -> SpectrumPlus3Runtime {
-    use common_sinclair_zx_spectrum::memory::MemoryBus;
+    use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
 
     let (mut runtime, _, _) = read_id_native_fixture(kind);
     let machine = runtime.machine_mut();

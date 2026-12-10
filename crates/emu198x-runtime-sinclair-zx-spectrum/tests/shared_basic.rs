@@ -1,11 +1,11 @@
 use std::path::PathBuf;
 
-use common_sinclair_zx_spectrum::timing::TIMING_48K;
-use emu198x_shell::{HeadlessSession, MachineCore};
-use runtime_sinclair_zx_spectrum::{
+use emu198x_common_sinclair_zx_spectrum::timing::TIMING_48K;
+use emu198x_runtime_sinclair_zx_spectrum::{
     SpectrumIssue3Ram48kRuntime, SpectrumLiveAccess, SpectrumRuntimeKind,
     SpectrumSessionQueryProvider,
 };
+use emu198x_shell::{HeadlessSession, MachineCore};
 
 #[test]
 #[ignore = "FIXTURE: requires genuine 48K ROM; explicitly fails if unavailable"]

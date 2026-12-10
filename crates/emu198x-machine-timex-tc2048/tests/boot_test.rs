@@ -8,8 +8,8 @@
 //! `#[ignore]`d because not every developer has the ROM locally — the
 //! runner prints a path hint and skips when it's missing.
 
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use machine_timex_tc2048::TimexTC2048;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_machine_timex_tc2048::TimexTC2048;
 use std::path::PathBuf;
 
 fn rom_dir() -> Option<PathBuf> {

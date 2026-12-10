@@ -1,10 +1,10 @@
-use common_sinclair_zx_spectrum::{driver::SpectrumDriver, memory::MemoryBus};
+use emu198x_common_sinclair_zx_spectrum::{driver::SpectrumDriver, memory::MemoryBus};
+use emu198x_runtime_sinclair_zx_spectrum::{Pentagon128Runtime, ScorpionZS256Runtime};
 use emu198x_shell::{
     MachineCore,
     cycle_profile::{CycleCounts, ProfileMemory},
     debug_info::DebugSymbols,
 };
-use runtime_sinclair_zx_spectrum::{Pentagon128Runtime, ScorpionZS256Runtime};
 
 fn conserved(counts: &CycleCounts) {
     let code: u64 = counts.addresses.values().map(|cost| cost.ticks).sum();
@@ -280,7 +280,7 @@ fn pentagon_banks_and_scorpion_base_roms_remain_distinct() {
         // The profile's clock and the bus crate's timing, which the machine's
         // audio and pixel clock read, must be the same clock, and together
         // give the frame its real length.
-        let timing = common_sinclair_zx_spectrum::timing::TIMING_PENTAGON;
+        let timing = emu198x_common_sinclair_zx_spectrum::timing::TIMING_PENTAGON;
         assert_eq!(timing.master_hz, profile.clock.rate.numerator_hz);
         assert_eq!(
             u64::from(timing.halfcycles_per_frame) * 1_000_000 / timing.master_hz,

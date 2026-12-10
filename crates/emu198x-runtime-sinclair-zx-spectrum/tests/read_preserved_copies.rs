@@ -1,7 +1,7 @@
 //! EDSK Rev5 integral multiple-sized fields contain preserved versions.
 //! Deterministic copy rotation follows accepted marginal-encoding-model policy,
 //! not a claim about physical flux. No ROM execution is claimed by this test.
-use common_sinclair_zx_spectrum_amstrad_class::{Plus3Marker, SpectrumAmstradClassCore};
+use emu198x_common_sinclair_zx_spectrum_amstrad_class::{Plus3Marker, SpectrumAmstradClassCore};
 type Core = SpectrumAmstradClassCore<Plus3Marker>;
 
 fn sample(head: u8, copy: u8) -> Vec<u8> {

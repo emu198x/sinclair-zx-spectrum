@@ -7,9 +7,9 @@
 //! - `sinclair-zx-spectrum-plus3-rom-2` — +3 DOS / dummy on +2A/+2B
 //! - `sinclair-zx-spectrum-plus3-rom-3` — 48 BASIC sub-ROM
 
-use common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_machine_sinclair_zx_spectrum_plus2a::SpectrumPlus2A;
 use emu198x_shell::{FirmwareSet, MachineError};
-use machine_sinclair_zx_spectrum_plus2a::SpectrumPlus2A;
 
 use crate::runtime::SpectrumRuntime;
 use crate::{Model, profile_for};

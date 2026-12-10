@@ -1,6 +1,6 @@
-use common_sinclair_zx_spectrum::Peripheral;
+use emu198x_common_sinclair_zx_spectrum::Peripheral;
+use emu198x_runtime_sinclair_zx_spectrum::{Pentagon128Runtime, ScorpionZS256Runtime};
 use emu198x_shell::{MachineCore, MachineError, MediaImage, MediaKind, MediaSet, ResetKind};
-use runtime_sinclair_zx_spectrum::{Pentagon128Runtime, ScorpionZS256Runtime};
 
 const DISK_A: &str = "disk-a";
 

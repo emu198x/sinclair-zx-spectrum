@@ -5,9 +5,9 @@
 //! 3" floppy drive); the µPD765A FDC and disk slot are gated on the
 //! `Plus3Marker::HAS_FDC` const at the type level.
 
-use common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
 use emu198x_shell::{FirmwareSet, MachineError};
-use machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
 
 use crate::runtime::SpectrumRuntime;
 use crate::{Model, profile_for};

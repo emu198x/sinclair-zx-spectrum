@@ -1,10 +1,10 @@
 //! Fixed owners must agree with profiles and reject conflicting saves atomically.
+use emu198x_runtime_sinclair_zx_spectrum::{Model, SpectrumLiveAccess, SpectrumRuntimeKind};
 use emu198x_shell::{
     AudioCapture, ControlCommand, FamilyRuntime, FirmwareImage, FirmwareSet, HostIo, InputEvent,
     LatestFrameCapture, MachineCore, MachineError, MediaImage, MediaKind, MediaSet,
     MediaTransportAction, MediaTransportCommand, NullTraceSink, ResetKind,
 };
-use runtime_sinclair_zx_spectrum::{Model, SpectrumLiveAccess, SpectrumRuntimeKind};
 
 fn on_stack(test: impl FnOnce() + Send + 'static) {
     std::thread::Builder::new()
@@ -175,8 +175,8 @@ fn active_tape_held_keys_and_firmware_survive_restore_and_reset() {
 }
 #[test]
 fn malformed_geometry_and_clock_phase_are_rejected_atomically() {
-    use common_timex_2068::{SpectrumDriver, Timex2068, TimexBoard};
-    use runtime_sinclair_zx_spectrum::SpectrumRuntime;
+    use emu198x_common_timex_2068::{SpectrumDriver, Timex2068, TimexBoard};
+    use emu198x_runtime_sinclair_zx_spectrum::SpectrumRuntime;
     fn check<B: TimexBoard>() {
         for case in 0..3 {
             let mut bad = SpectrumRuntime::<Timex2068<B>>::blank();
@@ -199,7 +199,7 @@ fn malformed_geometry_and_clock_phase_are_rejected_atomically() {
         }
     }
     on_stack(|| {
-        check::<machine_timex_tc2068::Board>();
-        check::<machine_timex_ts2068::Board>();
+        check::<emu198x_machine_timex_tc2068::Board>();
+        check::<emu198x_machine_timex_ts2068::Board>();
     });
 }

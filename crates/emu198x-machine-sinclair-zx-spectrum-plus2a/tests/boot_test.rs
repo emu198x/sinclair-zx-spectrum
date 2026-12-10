@@ -10,8 +10,8 @@
 //! `#[ignore]`d because not every developer has the ROMs locally —
 //! the runner prints a path hint and skips when they're missing.
 
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use machine_sinclair_zx_spectrum_plus2a::SpectrumPlus2A;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_machine_sinclair_zx_spectrum_plus2a::SpectrumPlus2A;
 use std::path::PathBuf;
 
 // `EMU198X_ROMS_ROOT` overrides the firmware root so CI can provision one

@@ -8,8 +8,8 @@
 //! `#[ignore]`d because not every developer has the ROM locally — the
 //! runner prints a path hint and skips when it's missing.
 
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With16k;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With16k;
 use std::path::PathBuf;
 
 fn rom_path() -> Option<PathBuf> {

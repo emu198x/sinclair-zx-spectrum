@@ -8,14 +8,14 @@
 //! `MachineCore` surface, leaning only on the ROM-free `blank()` constructors
 //! so it needs no firmware and runs on every push.
 
+use emu198x_runtime_sinclair_zx_spectrum::{
+    Spectrum128kRuntime, SpectrumIssue3Ram16kRuntime, SpectrumIssue3Ram48kRuntime,
+    SpectrumPlus3Runtime,
+};
 use emu198x_shell::{
     HostIo, MachineCore, MachineTime, NullAudioSink, NullFrameSink, NullTraceSink,
 };
 use emu198x_zilog_z80::z80::Phase;
-use runtime_sinclair_zx_spectrum::{
-    Spectrum128kRuntime, SpectrumIssue3Ram16kRuntime, SpectrumIssue3Ram48kRuntime,
-    SpectrumPlus3Runtime,
-};
 
 const WARMUP: u64 = 50_000;
 const LOCKSTEP: u64 = 100_000;

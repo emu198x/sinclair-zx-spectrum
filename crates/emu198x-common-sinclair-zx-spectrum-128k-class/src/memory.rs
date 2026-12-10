@@ -9,8 +9,8 @@
 //! exactly. The 48K-class layer's split into a generic-over-`M` core
 //! doesn't apply here — both variants take the same `Memory128K`.
 
-use common_sinclair_zx_spectrum::memory::{Bank16K, MemoryBus};
-use common_sinclair_zx_spectrum::snapshot::Paged128kMemory;
+use emu198x_common_sinclair_zx_spectrum::memory::{Bank16K, MemoryBus};
+use emu198x_common_sinclair_zx_spectrum::snapshot::Paged128kMemory;
 use std::path::Path;
 
 /// ZX Spectrum 128K memory: 2 × 16K ROM + 8 × 16K RAM banks.

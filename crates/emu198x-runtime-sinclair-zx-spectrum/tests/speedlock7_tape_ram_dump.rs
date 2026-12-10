@@ -9,7 +9,7 @@
 //!
 //! Run with:
 //!
-//!     cargo test -p runtime-sinclair-zx-spectrum \
+//!     cargo test -p emu198x-runtime-sinclair-zx-spectrum \
 //!         --test speedlock7_tape_ram_dump -- --ignored --nocapture
 
 use std::env;
@@ -20,10 +20,10 @@ use emu198x_shell::{
     read_firmware_asset, read_media_asset,
 };
 
-use common_sinclair_zx_spectrum::tape::TapeSpan;
-use common_sinclair_zx_spectrum::timing::TIMING_48K;
-use common_sinclair_zx_spectrum::tzx::tzx_to_stream;
-use runtime_sinclair_zx_spectrum::{
+use emu198x_common_sinclair_zx_spectrum::tape::TapeSpan;
+use emu198x_common_sinclair_zx_spectrum::timing::TIMING_48K;
+use emu198x_common_sinclair_zx_spectrum::tzx::tzx_to_stream;
+use emu198x_runtime_sinclair_zx_spectrum::{
     DEFAULT_TAPE_AUTOLOAD_BOOT_FRAMES, SpectrumIssue3Ram48kRuntime, SpectrumMachine,
     SpectrumSessionQueryProvider, autoload_basic_tape,
 };

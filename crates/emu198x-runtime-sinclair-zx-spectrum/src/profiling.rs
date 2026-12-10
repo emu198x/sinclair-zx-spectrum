@@ -1,9 +1,9 @@
 //! Spectrum capture over the existing master-clock driver. No timing is inferred
 //! from disassembly: every elapsed tick includes the driver's contention.
 
-use common_sinclair_zx_spectrum::driver::SpectrumDriver;
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum_48k_class::{SpectrumMachineCore, Variant48kClass};
+use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum_48k_class::{SpectrumMachineCore, Variant48kClass};
 use emu198x_shell::{
     MachineError,
     cycle_profile::{
@@ -51,12 +51,12 @@ macro_rules! banked_profile_machine {
 }
 
 banked_profile_machine!(
-    machine_sinclair_zx_spectrum_128k::Spectrum128K,
-    machine_sinclair_zx_spectrum_plus2::SpectrumPlus2,
+    emu198x_machine_sinclair_zx_spectrum_128k::Spectrum128K,
+    emu198x_machine_sinclair_zx_spectrum_plus2::SpectrumPlus2,
 );
 
-impl<V: common_sinclair_zx_spectrum_amstrad_class::AmstradVariant> ProfileMachine
-    for common_sinclair_zx_spectrum_amstrad_class::SpectrumAmstradClassCore<V>
+impl<V: emu198x_common_sinclair_zx_spectrum_amstrad_class::AmstradVariant> ProfileMachine
+    for emu198x_common_sinclair_zx_spectrum_amstrad_class::SpectrumAmstradClassCore<V>
 {
     fn cpu(&self) -> &emu198x_zilog_z80::Z80 {
         &self.z80
@@ -65,7 +65,7 @@ impl<V: common_sinclair_zx_spectrum_amstrad_class::AmstradVariant> ProfileMachin
         &mut self.z80
     }
     fn mapping(&self, address: u16) -> Option<ProfileMapping> {
-        use common_sinclair_zx_spectrum_amstrad_class::memory::MappedBank;
+        use emu198x_common_sinclair_zx_spectrum_amstrad_class::memory::MappedBank;
         let (memory, page) = match self.memory.mapped_bank(address) {
             MappedBank::Ram(page) => (ProfileMemory::Ram, page),
             MappedBank::Rom(page) => (ProfileMemory::Rom, page),
@@ -110,11 +110,11 @@ macro_rules! beta_profile_machine {
 
 // Pentagon has one dedicated TR-DOS ROM. Keep overlay and base-ROM identities
 // apart.
-beta_profile_machine!(machine_pentagon_128::Pentagon128, 0);
+beta_profile_machine!(emu198x_machine_pentagon_128::Pentagon128, 0);
 
 // Scorpion's overlay is its ROM 3, and `$1FFD` bit 0 can put RAM bank 0 in
 // slot 0 instead of a ROM.
-impl ProfileMachine for machine_scorpion_zs256::ScorpionZS256 {
+impl ProfileMachine for emu198x_machine_scorpion_zs256::ScorpionZS256 {
     fn cpu(&self) -> &emu198x_zilog_z80::Z80 {
         &self.z80
     }
@@ -122,7 +122,7 @@ impl ProfileMachine for machine_scorpion_zs256::ScorpionZS256 {
         &mut self.z80
     }
     fn mapping(&self, address: u16) -> Option<ProfileMapping> {
-        use machine_scorpion_zs256::memory::MemoryScorpion;
+        use emu198x_machine_scorpion_zs256::memory::MemoryScorpion;
         let slot = (address >> 14) as u8;
         let (memory, page) = match slot {
             0 if self.beta.trdos_paged => (
@@ -144,7 +144,7 @@ impl ProfileMachine for machine_scorpion_zs256::ScorpionZS256 {
     }
 }
 
-impl ProfileMachine for machine_timex_tc2048::TimexTC2048 {
+impl ProfileMachine for emu198x_machine_timex_tc2048::TimexTC2048 {
     fn cpu(&self) -> &emu198x_zilog_z80::Z80 {
         &self.z80
     }
@@ -156,7 +156,9 @@ impl ProfileMachine for machine_timex_tc2048::TimexTC2048 {
     }
 }
 
-impl<B: common_timex_2068::TimexBoard> ProfileMachine for common_timex_2068::Timex2068<B> {
+impl<B: emu198x_common_timex_2068::TimexBoard> ProfileMachine
+    for emu198x_common_timex_2068::Timex2068<B>
+{
     fn cpu(&self) -> &emu198x_zilog_z80::Z80 {
         &self.z80
     }
@@ -164,7 +166,7 @@ impl<B: common_timex_2068::TimexBoard> ProfileMachine for common_timex_2068::Tim
         &mut self.z80
     }
     fn mapping(&self, address: u16) -> Option<ProfileMapping> {
-        use common_timex_2068::memory::MemorySource;
+        use emu198x_common_timex_2068::memory::MemorySource;
         let slot = (address >> 13) as u8;
         let (memory, page) = match self.memory.mapped_source(address) {
             MemorySource::HomeRam => (ProfileMemory::Ram, u16::from(slot)),

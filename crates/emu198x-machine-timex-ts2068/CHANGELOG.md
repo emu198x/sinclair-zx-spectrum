@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- First release under the `emu198x-machine-timex-ts2068` name. Until now the crate was
+  `machine-timex-ts2068`, versioned with the Emu198x suite and unpublished.
+
 ### Fixed
 
 - Collapse held Z80 bus strobes so stateful AY writes are dispatched once per

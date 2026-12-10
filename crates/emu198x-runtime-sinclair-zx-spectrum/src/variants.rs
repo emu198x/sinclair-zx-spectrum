@@ -9,47 +9,55 @@
 //! [`crate::queries`].
 
 use crate::Model;
-use common_sinclair_zx_spectrum::audio::{AudioControls, SpeakerChannel};
-use common_sinclair_zx_spectrum::driver::SpectrumDriver;
-use common_sinclair_zx_spectrum::io_trace::IoEvent as SpectrumIoEvent;
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum::snapshot::Snapshot;
-use common_sinclair_zx_spectrum::tape::{TapeBlock, TapeSpan};
-use common_sinclair_zx_spectrum::timing::{
+use emu198x_common_sinclair_zx_spectrum::audio::{AudioControls, SpeakerChannel};
+use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_common_sinclair_zx_spectrum::io_trace::IoEvent as SpectrumIoEvent;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::snapshot::Snapshot;
+use emu198x_common_sinclair_zx_spectrum::tape::{TapeBlock, TapeSpan};
+use emu198x_common_sinclair_zx_spectrum::timing::{
     SCREEN_HEIGHT, SCREEN_WIDTH, SCREEN_WIDTH_HIRES, TIMING_48K, TIMING_128K, TIMING_PENTAGON,
     TIMING_PLUS2A, TIMING_SCORPION,
 };
-use common_sinclair_zx_spectrum_amstrad_class::{AmstradVariant, SpectrumAmstradClassCore};
-use common_timex_2068::{TIMING_TS2068, Timex2068, TimexBoard, TimexModel};
+use emu198x_common_sinclair_zx_spectrum_amstrad_class::{AmstradVariant, SpectrumAmstradClassCore};
+use emu198x_common_timex_2068::{TIMING_TS2068, Timex2068, TimexBoard, TimexModel};
 use emu198x_gi_ay_3_8912::Ay3_8912;
+use emu198x_machine_pentagon_128::Pentagon128;
+use emu198x_machine_scorpion_zs256::ScorpionZS256;
+use emu198x_machine_sinclair_zx_spectrum_128k::Spectrum128K;
+use emu198x_machine_sinclair_zx_spectrum_issue1::{SpectrumIssue1With16k, SpectrumIssue1With48k};
+use emu198x_machine_sinclair_zx_spectrum_issue2::{SpectrumIssue2With16k, SpectrumIssue2With48k};
+use emu198x_machine_sinclair_zx_spectrum_issue3::{SpectrumIssue3With16k, SpectrumIssue3With48k};
+use emu198x_machine_sinclair_zx_spectrum_issue3b::{
+    SpectrumIssue3BWith16k, SpectrumIssue3BWith48k,
+};
+use emu198x_machine_sinclair_zx_spectrum_issue4a::{
+    SpectrumIssue4AWith16k, SpectrumIssue4AWith48k,
+};
+use emu198x_machine_sinclair_zx_spectrum_issue4b::{
+    SpectrumIssue4BWith16k, SpectrumIssue4BWith48k,
+};
+use emu198x_machine_sinclair_zx_spectrum_issue5_6c001e6::{
+    SpectrumIssue5Ula6c001e6With16k, SpectrumIssue5Ula6c001e6With48k,
+};
+use emu198x_machine_sinclair_zx_spectrum_issue5_6c001e7::{
+    SpectrumIssue5Ula6c001e7With16k, SpectrumIssue5Ula6c001e7With48k,
+};
+use emu198x_machine_sinclair_zx_spectrum_issue6a::{
+    SpectrumIssue6AWith16k, SpectrumIssue6AWith48k,
+};
+use emu198x_machine_sinclair_zx_spectrum_plus2::SpectrumPlus2;
+use emu198x_machine_sinclair_zx_spectrum_plus2a::SpectrumPlus2A;
+use emu198x_machine_sinclair_zx_spectrum_plus2b::SpectrumPlus2B;
+use emu198x_machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
+use emu198x_machine_timex_tc2048::TimexTC2048;
+use emu198x_machine_timex_tc2068::TimexTC2068;
+use emu198x_machine_timex_ts2068::TimexTS2068;
 use emu198x_peripheral_kempston_sinclair_zx_spectrum_joystick::{KempstonButton, KempstonJoystick};
 use emu198x_peripheral_kempston_sinclair_zx_spectrum_mouse::{KempstonMouse, MouseButton};
 use emu198x_peripheral_sinclair_zx_spectrum_divmmc::DivMmc;
 use emu198x_peripheral_sinclair_zx_spectrum_interface1::Interface1;
 use emu198x_shell::{QueryError, QueryResult};
-use machine_pentagon_128::Pentagon128;
-use machine_scorpion_zs256::ScorpionZS256;
-use machine_sinclair_zx_spectrum_128k::Spectrum128K;
-use machine_sinclair_zx_spectrum_issue1::{SpectrumIssue1With16k, SpectrumIssue1With48k};
-use machine_sinclair_zx_spectrum_issue2::{SpectrumIssue2With16k, SpectrumIssue2With48k};
-use machine_sinclair_zx_spectrum_issue3::{SpectrumIssue3With16k, SpectrumIssue3With48k};
-use machine_sinclair_zx_spectrum_issue3b::{SpectrumIssue3BWith16k, SpectrumIssue3BWith48k};
-use machine_sinclair_zx_spectrum_issue4a::{SpectrumIssue4AWith16k, SpectrumIssue4AWith48k};
-use machine_sinclair_zx_spectrum_issue4b::{SpectrumIssue4BWith16k, SpectrumIssue4BWith48k};
-use machine_sinclair_zx_spectrum_issue5_6c001e6::{
-    SpectrumIssue5Ula6c001e6With16k, SpectrumIssue5Ula6c001e6With48k,
-};
-use machine_sinclair_zx_spectrum_issue5_6c001e7::{
-    SpectrumIssue5Ula6c001e7With16k, SpectrumIssue5Ula6c001e7With48k,
-};
-use machine_sinclair_zx_spectrum_issue6a::{SpectrumIssue6AWith16k, SpectrumIssue6AWith48k};
-use machine_sinclair_zx_spectrum_plus2::SpectrumPlus2;
-use machine_sinclair_zx_spectrum_plus2a::SpectrumPlus2A;
-use machine_sinclair_zx_spectrum_plus2b::SpectrumPlus2B;
-use machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
-use machine_timex_tc2048::TimexTC2048;
-use machine_timex_tc2068::TimexTC2068;
-use machine_timex_ts2068::TimexTS2068;
 use serde_json::{Value, json};
 
 /// Moves the Kempston mouse, plugging it in on the first event, as the
@@ -254,7 +262,7 @@ const PENTAGON_128_BANNERS: &[&str] = &[
 
 // The Scorpion ROMs boot through the Service monitor and TR-DOS back to
 // ROM 0, which draws its boot menu above a "1992-94 Scorpion ZS 256" line
-// (`machine-scorpion-zs256/tests/boot_test.rs`).
+// (`emu198x-machine-scorpion-zs256/tests/boot_test.rs`).
 const SCORPION_ZS256_BANNERS: &[&str] = &["Scorpion ZS 256"];
 
 // Confirmed 2026-05-01 by booting `~/.emu198x/roms/timex-tc2048/tc2048.rom`
@@ -516,7 +524,7 @@ macro_rules! impl_48k_board_machine {
             }
             fn tape_seek_block(
                 &mut self,
-                direction: common_sinclair_zx_spectrum::BlockSeek,
+                direction: emu198x_common_sinclair_zx_spectrum::BlockSeek,
             ) -> bool {
                 self.seek_tape_block(direction)
             }
@@ -602,7 +610,7 @@ macro_rules! impl_48k_board_machine {
             }
             fn memory_write_watch_records(
                 &self,
-            ) -> Option<&[common_sinclair_zx_spectrum::MemoryWriteRecord]> {
+            ) -> Option<&[emu198x_common_sinclair_zx_spectrum::MemoryWriteRecord]> {
                 <$machine>::memory_write_watch_records(self)
             }
             fn memory_write_watch_range(&self) -> Option<(u16, u16)> {
@@ -795,7 +803,10 @@ impl SpectrumMachine for Spectrum128K {
     fn tape_rewind(&mut self) {
         Spectrum128K::tape_rewind(self);
     }
-    fn tape_seek_block(&mut self, direction: common_sinclair_zx_spectrum::BlockSeek) -> bool {
+    fn tape_seek_block(
+        &mut self,
+        direction: emu198x_common_sinclair_zx_spectrum::BlockSeek,
+    ) -> bool {
         Spectrum128K::tape_seek_block(self, direction)
     }
     fn recorded_tape_blocks(&self) -> Vec<TapeBlock> {
@@ -875,7 +886,7 @@ impl SpectrumMachine for Spectrum128K {
     }
     fn memory_write_watch_records(
         &self,
-    ) -> Option<&[common_sinclair_zx_spectrum::MemoryWriteRecord]> {
+    ) -> Option<&[emu198x_common_sinclair_zx_spectrum::MemoryWriteRecord]> {
         Spectrum128K::memory_write_watch_records(self)
     }
     fn memory_write_watch_range(&self) -> Option<(u16, u16)> {
@@ -922,7 +933,9 @@ impl SpectrumMachine for Spectrum128K {
     fn stop_ay_write_watch(&mut self) {
         Spectrum128K::stop_ay_write_watch(self);
     }
-    fn ay_write_watch_records(&self) -> Option<&[common_sinclair_zx_spectrum::AyWriteRecord]> {
+    fn ay_write_watch_records(
+        &self,
+    ) -> Option<&[emu198x_common_sinclair_zx_spectrum::AyWriteRecord]> {
         Spectrum128K::ay_write_watch_records(self)
     }
     fn clear_ay_write_watch_records(&mut self) {
@@ -1016,7 +1029,10 @@ impl SpectrumMachine for SpectrumPlus2 {
     fn tape_rewind(&mut self) {
         SpectrumPlus2::tape_rewind(self);
     }
-    fn tape_seek_block(&mut self, direction: common_sinclair_zx_spectrum::BlockSeek) -> bool {
+    fn tape_seek_block(
+        &mut self,
+        direction: emu198x_common_sinclair_zx_spectrum::BlockSeek,
+    ) -> bool {
         SpectrumPlus2::tape_seek_block(self, direction)
     }
     fn recorded_tape_blocks(&self) -> Vec<TapeBlock> {
@@ -1094,7 +1110,7 @@ impl SpectrumMachine for SpectrumPlus2 {
     }
     fn memory_write_watch_records(
         &self,
-    ) -> Option<&[common_sinclair_zx_spectrum::MemoryWriteRecord]> {
+    ) -> Option<&[emu198x_common_sinclair_zx_spectrum::MemoryWriteRecord]> {
         SpectrumPlus2::memory_write_watch_records(self)
     }
     fn memory_write_watch_range(&self) -> Option<(u16, u16)> {
@@ -1141,7 +1157,9 @@ impl SpectrumMachine for SpectrumPlus2 {
     fn stop_ay_write_watch(&mut self) {
         SpectrumPlus2::stop_ay_write_watch(self);
     }
-    fn ay_write_watch_records(&self) -> Option<&[common_sinclair_zx_spectrum::AyWriteRecord]> {
+    fn ay_write_watch_records(
+        &self,
+    ) -> Option<&[emu198x_common_sinclair_zx_spectrum::AyWriteRecord]> {
         SpectrumPlus2::ay_write_watch_records(self)
     }
     fn clear_ay_write_watch_records(&mut self) {
@@ -1222,7 +1240,10 @@ impl<V: AmstradVariant> SpectrumMachine for SpectrumAmstradClassCore<V> {
     fn tape_rewind(&mut self) {
         SpectrumAmstradClassCore::<V>::tape_rewind(self);
     }
-    fn tape_seek_block(&mut self, direction: common_sinclair_zx_spectrum::BlockSeek) -> bool {
+    fn tape_seek_block(
+        &mut self,
+        direction: emu198x_common_sinclair_zx_spectrum::BlockSeek,
+    ) -> bool {
         SpectrumAmstradClassCore::<V>::tape_seek_block(self, direction)
     }
     fn recorded_tape_blocks(&self) -> Vec<TapeBlock> {
@@ -1392,7 +1413,7 @@ impl<V: AmstradVariant> SpectrumMachine for SpectrumAmstradClassCore<V> {
     }
     fn memory_write_watch_records(
         &self,
-    ) -> Option<&[common_sinclair_zx_spectrum::MemoryWriteRecord]> {
+    ) -> Option<&[emu198x_common_sinclair_zx_spectrum::MemoryWriteRecord]> {
         SpectrumAmstradClassCore::<V>::memory_write_watch_records(self)
     }
     fn memory_write_watch_range(&self) -> Option<(u16, u16)> {
@@ -1439,7 +1460,9 @@ impl<V: AmstradVariant> SpectrumMachine for SpectrumAmstradClassCore<V> {
     fn stop_ay_write_watch(&mut self) {
         SpectrumAmstradClassCore::<V>::stop_ay_write_watch(self);
     }
-    fn ay_write_watch_records(&self) -> Option<&[common_sinclair_zx_spectrum::AyWriteRecord]> {
+    fn ay_write_watch_records(
+        &self,
+    ) -> Option<&[emu198x_common_sinclair_zx_spectrum::AyWriteRecord]> {
         SpectrumAmstradClassCore::<V>::ay_write_watch_records(self)
     }
     fn clear_ay_write_watch_records(&mut self) {
@@ -1568,7 +1591,10 @@ impl SpectrumMachine for Pentagon128 {
     fn tape_rewind(&mut self) {
         Pentagon128::tape_rewind(self);
     }
-    fn tape_seek_block(&mut self, direction: common_sinclair_zx_spectrum::BlockSeek) -> bool {
+    fn tape_seek_block(
+        &mut self,
+        direction: emu198x_common_sinclair_zx_spectrum::BlockSeek,
+    ) -> bool {
         Pentagon128::tape_seek_block(self, direction)
     }
     fn recorded_tape_blocks(&self) -> Vec<TapeBlock> {
@@ -1763,7 +1789,10 @@ impl SpectrumMachine for ScorpionZS256 {
     fn tape_rewind(&mut self) {
         ScorpionZS256::tape_rewind(self);
     }
-    fn tape_seek_block(&mut self, direction: common_sinclair_zx_spectrum::BlockSeek) -> bool {
+    fn tape_seek_block(
+        &mut self,
+        direction: emu198x_common_sinclair_zx_spectrum::BlockSeek,
+    ) -> bool {
         ScorpionZS256::tape_seek_block(self, direction)
     }
     fn recorded_tape_blocks(&self) -> Vec<TapeBlock> {
@@ -1928,7 +1957,10 @@ impl SpectrumMachine for TimexTC2048 {
     fn tape_rewind(&mut self) {
         TimexTC2048::tape_rewind(self);
     }
-    fn tape_seek_block(&mut self, direction: common_sinclair_zx_spectrum::BlockSeek) -> bool {
+    fn tape_seek_block(
+        &mut self,
+        direction: emu198x_common_sinclair_zx_spectrum::BlockSeek,
+    ) -> bool {
         TimexTC2048::tape_seek_block(self, direction)
     }
     fn recorded_tape_blocks(&self) -> Vec<TapeBlock> {
@@ -2088,7 +2120,10 @@ impl<B: TimexBoard> SpectrumMachine for Timex2068<B> {
     fn tape_rewind(&mut self) {
         Timex2068::tape_rewind(self);
     }
-    fn tape_seek_block(&mut self, direction: common_sinclair_zx_spectrum::BlockSeek) -> bool {
+    fn tape_seek_block(
+        &mut self,
+        direction: emu198x_common_sinclair_zx_spectrum::BlockSeek,
+    ) -> bool {
         Timex2068::tape_seek_block(self, direction)
     }
     fn recorded_tape_blocks(&self) -> Vec<TapeBlock> {

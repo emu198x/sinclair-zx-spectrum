@@ -42,9 +42,9 @@
 //! The `<M: SpectrumMachine>` bound threads through so the function
 //! works for every `SpectrumRuntime<M>` instantiation.
 
-use common_sinclair_zx_spectrum::keyboard::SpectrumKey;
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum_48k_class::{SpectrumMachineCore, Variant48kClass};
+use emu198x_common_sinclair_zx_spectrum::keyboard::SpectrumKey;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum_48k_class::{SpectrumMachineCore, Variant48kClass};
 use emu198x_peripheral_kempston_sinclair_zx_spectrum_joystick::KempstonButton;
 use emu198x_shell::InputEvent;
 

@@ -1,9 +1,9 @@
 //! Identified original 48 BASIC ROM on every implemented physical board/RAM pair.
+use emu198x_runtime_sinclair_zx_spectrum::{
+    Model, SpectrumLiveAccess, SpectrumRuntimeKind, SpectrumSessionQueryProvider,
+};
 use emu198x_shell::{
     FamilyRuntime, FirmwareImage, FirmwareSet, HeadlessSession, MachineCore, SessionQueryProvider,
-};
-use runtime_sinclair_zx_spectrum::{
-    Model, SpectrumLiveAccess, SpectrumRuntimeKind, SpectrumSessionQueryProvider,
 };
 use sha2::{Digest, Sha256};
 use std::path::PathBuf;

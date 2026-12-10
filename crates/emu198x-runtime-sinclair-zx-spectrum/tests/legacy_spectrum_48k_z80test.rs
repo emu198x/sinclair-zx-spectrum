@@ -26,12 +26,12 @@
 //! the TAP corpus. Run with:
 //!
 //! ```sh
-//! cargo test --release -p runtime-sinclair-zx-spectrum --test legacy_spectrum_48k_z80test -- --ignored --nocapture
+//! cargo test --release -p emu198x-runtime-sinclair-zx-spectrum --test legacy_spectrum_48k_z80test -- --ignored --nocapture
 //! ```
 
-use common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
 use format198x_sinclair_zx_spectrum_tap::decode;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
 use std::path::{Path, PathBuf};
 
 const Z80TEST_DIR_ENV: &str = "EMU198X_Z80TEST_DIR";

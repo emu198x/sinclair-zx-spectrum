@@ -1,9 +1,11 @@
-use common_sinclair_zx_spectrum::{driver::SpectrumDriver, memory::MemoryBus};
+use emu198x_common_sinclair_zx_spectrum::{driver::SpectrumDriver, memory::MemoryBus};
+use emu198x_runtime_sinclair_zx_spectrum::{
+    SpectrumIssue3Ram16kRuntime, SpectrumIssue3Ram48kRuntime,
+};
 use emu198x_shell::{
     HeadlessSession, MachineCore, ScriptObservation, cycle_profile::CycleCounts,
     debug_info::DebugSymbols,
 };
-use runtime_sinclair_zx_spectrum::{SpectrumIssue3Ram16kRuntime, SpectrumIssue3Ram48kRuntime};
 
 fn conserved(counts: &CycleCounts) {
     assert!(counts.mapped_addresses.is_empty());
@@ -132,7 +134,7 @@ fn sixteen_k_mcp_joins_the_relocated_assembler_fixture() {
     emu198x_shell::mcp_tools::register_tools_for_profiles(
         &mut registry,
         &session,
-        &runtime_sinclair_zx_spectrum::profiles(),
+        &emu198x_runtime_sinclair_zx_spectrum::profiles(),
     );
     let response = registry
         .get("profile_cycles")

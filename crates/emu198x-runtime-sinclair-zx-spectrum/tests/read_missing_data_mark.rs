@@ -1,6 +1,6 @@
 //! Authored EDSK missing-DAM metadata must stop Data/Deleted before payload.
 //! Direct controller composition: not ROM loading or physical timing evidence.
-use machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
+use emu198x_machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
 
 fn edsk(stored_missing_bytes: usize, deleted: bool) -> Vec<u8> {
     let track_bytes = 256 + stored_missing_bytes + 256;

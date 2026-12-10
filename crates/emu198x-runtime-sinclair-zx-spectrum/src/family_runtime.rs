@@ -29,7 +29,7 @@ use emu198x_shell::{
     MachineTime, MediaSet, QueryError, QueryResult, ResetKind, RunResult, SessionQueryProvider,
 };
 
-use common_sinclair_zx_spectrum::io_trace::IoEvent as SpectrumIoEvent;
+use emu198x_common_sinclair_zx_spectrum::io_trace::IoEvent as SpectrumIoEvent;
 
 use crate::queries::SpectrumSessionQueryProvider;
 use crate::runtime::{SpectrumMachine, SpectrumRuntime};
@@ -79,7 +79,10 @@ pub trait SpectrumLiveAccess {
     fn tape_rewind(&mut self);
     /// Moves the tape to the previous or next block, found by its gaps;
     /// returns whether it moved (#1796).
-    fn tape_seek_block(&mut self, direction: common_sinclair_zx_spectrum::BlockSeek) -> bool;
+    fn tape_seek_block(
+        &mut self,
+        direction: emu198x_common_sinclair_zx_spectrum::BlockSeek,
+    ) -> bool;
     /// Begin recording CPU writes in the half-open range
     /// `[addr, addr + len)`. Variants that don't implement the tracer
     /// return `Err`. See
@@ -96,7 +99,7 @@ pub trait SpectrumLiveAccess {
     /// doesn't support the tracer.
     fn memory_write_watch_records(
         &self,
-    ) -> Option<&[common_sinclair_zx_spectrum::MemoryWriteRecord]>;
+    ) -> Option<&[emu198x_common_sinclair_zx_spectrum::MemoryWriteRecord]>;
     /// Current watch range as `(addr, len)`, or `None` when no watch
     /// is configured.
     fn memory_write_watch_range(&self) -> Option<(u16, u16)>;
@@ -136,14 +139,16 @@ pub trait SpectrumLiveAccess {
     /// Stop the AY tracer.
     fn stop_ay_write_watch(&mut self);
     /// Captured AY writes since the last `start_ay_write_watch`.
-    fn ay_write_watch_records(&self) -> Option<&[common_sinclair_zx_spectrum::AyWriteRecord]>;
+    fn ay_write_watch_records(
+        &self,
+    ) -> Option<&[emu198x_common_sinclair_zx_spectrum::AyWriteRecord]>;
     /// Drop captured AY records without removing the watch.
     fn clear_ay_write_watch_records(&mut self);
     /// Apply a parsed portable snapshot (`.sna` / `.z80`) to the live
     /// machine. The family-MCP path uses this to share the GUI / script
     /// portable-snapshot loader without enumerating variants at the
     /// call site.
-    fn apply_snapshot(&mut self, snap: &common_sinclair_zx_spectrum::snapshot::Snapshot);
+    fn apply_snapshot(&mut self, snap: &emu198x_common_sinclair_zx_spectrum::snapshot::Snapshot);
 }
 
 impl<M: SpectrumMachine> SpectrumLiveAccess for SpectrumRuntime<M> {
@@ -167,7 +172,10 @@ impl<M: SpectrumMachine> SpectrumLiveAccess for SpectrumRuntime<M> {
         self.machine_mut().tape_rewind();
     }
 
-    fn tape_seek_block(&mut self, direction: common_sinclair_zx_spectrum::BlockSeek) -> bool {
+    fn tape_seek_block(
+        &mut self,
+        direction: emu198x_common_sinclair_zx_spectrum::BlockSeek,
+    ) -> bool {
         self.machine_mut().tape_seek_block(direction)
     }
 
@@ -181,7 +189,7 @@ impl<M: SpectrumMachine> SpectrumLiveAccess for SpectrumRuntime<M> {
 
     fn memory_write_watch_records(
         &self,
-    ) -> Option<&[common_sinclair_zx_spectrum::MemoryWriteRecord]> {
+    ) -> Option<&[emu198x_common_sinclair_zx_spectrum::MemoryWriteRecord]> {
         self.machine().memory_write_watch_records()
     }
 
@@ -245,7 +253,9 @@ impl<M: SpectrumMachine> SpectrumLiveAccess for SpectrumRuntime<M> {
         self.machine_mut().stop_ay_write_watch();
     }
 
-    fn ay_write_watch_records(&self) -> Option<&[common_sinclair_zx_spectrum::AyWriteRecord]> {
+    fn ay_write_watch_records(
+        &self,
+    ) -> Option<&[emu198x_common_sinclair_zx_spectrum::AyWriteRecord]> {
         self.machine().ay_write_watch_records()
     }
 
@@ -253,7 +263,7 @@ impl<M: SpectrumMachine> SpectrumLiveAccess for SpectrumRuntime<M> {
         self.machine_mut().clear_ay_write_watch_records();
     }
 
-    fn apply_snapshot(&mut self, snap: &common_sinclair_zx_spectrum::snapshot::Snapshot) {
+    fn apply_snapshot(&mut self, snap: &emu198x_common_sinclair_zx_spectrum::snapshot::Snapshot) {
         SpectrumMachine::apply_snapshot(self.machine_mut(), snap);
     }
 }
@@ -348,10 +358,10 @@ impl SpectrumRuntimeKind {
     /// than restated, so a corrected crystal reaches both.
     #[must_use]
     pub fn pixel_clock_hz(&self) -> f64 {
-        use common_sinclair_zx_spectrum::timing::{
+        use emu198x_common_sinclair_zx_spectrum::timing::{
             SCREEN_WIDTH, TIMING_48K, TIMING_128K, TIMING_PENTAGON, TIMING_PLUS2A, TIMING_SCORPION,
         };
-        use machine_timex_ts2068::TIMING_TS2068;
+        use emu198x_machine_timex_ts2068::TIMING_TS2068;
         let timing = match self {
             Self::Issue1Ram16k(_)
             | Self::Issue1Ram48k(_)
@@ -386,10 +396,10 @@ impl SpectrumRuntimeKind {
 
     #[must_use]
     pub fn frame_halfcycles(&self) -> u32 {
-        use common_sinclair_zx_spectrum::timing::{
+        use emu198x_common_sinclair_zx_spectrum::timing::{
             TIMING_48K, TIMING_128K, TIMING_PENTAGON, TIMING_PLUS2A, TIMING_SCORPION,
         };
-        use machine_timex_ts2068::TIMING_TS2068;
+        use emu198x_machine_timex_ts2068::TIMING_TS2068;
         match self {
             Self::Issue1Ram16k(_)
             | Self::Issue1Ram48k(_)
@@ -919,7 +929,7 @@ const SYMBOL_LEGENDS: &[(char, &str)] = &[
 
 impl emu198x_shell::KeyboardTarget for SpectrumRuntimeKind {
     fn key_name_is_valid(&self, name: &str) -> bool {
-        common_sinclair_zx_spectrum::keyboard::SpectrumKey::from_name(name).is_some()
+        emu198x_common_sinclair_zx_spectrum::keyboard::SpectrumKey::from_name(name).is_some()
     }
 
     fn key_names_hint(&self) -> &'static str {
@@ -940,12 +950,12 @@ impl emu198x_shell::KeyboardTarget for SpectrumRuntimeKind {
             // Everything else printable lives on a red Symbol Shift legend.
             _ => {
                 let (_, key) = SYMBOL_LEGENDS.iter().find(|(c, _)| *c == ch)?;
-                common_sinclair_zx_spectrum::keyboard::SpectrumKey::from_name(key)?;
+                emu198x_common_sinclair_zx_spectrum::keyboard::SpectrumKey::from_name(key)?;
                 return Some(vec!["SymbolShift".to_owned(), (*key).to_owned()]);
             }
         };
         // Skip anything the layout doesn't actually name.
-        common_sinclair_zx_spectrum::keyboard::SpectrumKey::from_name(&key_name)?;
+        emu198x_common_sinclair_zx_spectrum::keyboard::SpectrumKey::from_name(&key_name)?;
         Some(if needs_caps_shift {
             vec!["CapsShift".to_owned(), key_name]
         } else {
@@ -1018,7 +1028,7 @@ impl emu198x_shell::WatchTarget for SpectrumRuntimeKind {
         })?;
         self.start_memory_write_watch(start, len_u16)
             .map_err(|err| emu198x_shell::WatchError::Invalid(err.to_owned()))?;
-        Ok(common_sinclair_zx_spectrum::DEFAULT_WATCH_CAP as u32)
+        Ok(emu198x_common_sinclair_zx_spectrum::DEFAULT_WATCH_CAP as u32)
     }
 
     fn clear_memory_watch(&mut self) -> (bool, u32) {
@@ -1058,7 +1068,7 @@ impl emu198x_shell::WatchTarget for SpectrumRuntimeKind {
     fn start_ay_watch(&mut self) -> Result<u32, emu198x_shell::WatchError> {
         self.start_ay_write_watch()
             .map_err(|err| emu198x_shell::WatchError::Invalid(err.to_owned()))?;
-        Ok(common_sinclair_zx_spectrum::DEFAULT_AY_WATCH_CAP as u32)
+        Ok(emu198x_common_sinclair_zx_spectrum::DEFAULT_AY_WATCH_CAP as u32)
     }
 
     fn clear_ay_watch(&mut self) -> (bool, u32) {
@@ -1116,7 +1126,10 @@ impl SpectrumLiveAccess for SpectrumRuntimeKind {
         match_kind!(self, |rt| rt.tape_rewind())
     }
 
-    fn tape_seek_block(&mut self, direction: common_sinclair_zx_spectrum::BlockSeek) -> bool {
+    fn tape_seek_block(
+        &mut self,
+        direction: emu198x_common_sinclair_zx_spectrum::BlockSeek,
+    ) -> bool {
         match_kind!(self, |rt| rt.tape_seek_block(direction))
     }
 
@@ -1130,7 +1143,7 @@ impl SpectrumLiveAccess for SpectrumRuntimeKind {
 
     fn memory_write_watch_records(
         &self,
-    ) -> Option<&[common_sinclair_zx_spectrum::MemoryWriteRecord]> {
+    ) -> Option<&[emu198x_common_sinclair_zx_spectrum::MemoryWriteRecord]> {
         match_kind!(self, |rt| rt.memory_write_watch_records())
     }
 
@@ -1190,7 +1203,9 @@ impl SpectrumLiveAccess for SpectrumRuntimeKind {
         match_kind!(self, |rt| rt.stop_ay_write_watch())
     }
 
-    fn ay_write_watch_records(&self) -> Option<&[common_sinclair_zx_spectrum::AyWriteRecord]> {
+    fn ay_write_watch_records(
+        &self,
+    ) -> Option<&[emu198x_common_sinclair_zx_spectrum::AyWriteRecord]> {
         match_kind!(self, |rt| rt.ay_write_watch_records())
     }
 
@@ -1198,7 +1213,7 @@ impl SpectrumLiveAccess for SpectrumRuntimeKind {
         match_kind!(self, |rt| rt.clear_ay_write_watch_records())
     }
 
-    fn apply_snapshot(&mut self, snap: &common_sinclair_zx_spectrum::snapshot::Snapshot) {
+    fn apply_snapshot(&mut self, snap: &emu198x_common_sinclair_zx_spectrum::snapshot::Snapshot) {
         match_kind!(self, |rt| rt.apply_snapshot(snap))
     }
 }
@@ -1367,7 +1382,7 @@ mod tests {
 #[cfg(test)]
 mod symbol_legend_tests {
     use super::SYMBOL_LEGENDS;
-    use common_sinclair_zx_spectrum::keyboard::SpectrumKey;
+    use emu198x_common_sinclair_zx_spectrum::keyboard::SpectrumKey;
 
     /// A legend naming a key the layout does not have is refused rather than
     /// typed, so a typo here costs a character and reports nothing.

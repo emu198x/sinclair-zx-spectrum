@@ -10,21 +10,21 @@
 //! wrong-size + missing-firmware) and the debug verbs, holding the
 //! Spectrum coverage gate (SOLID criterion 11) above its floor.
 
-use common_sinclair_zx_spectrum::audio::SpeakerChannel;
-use emu198x_shell::{DebugPrimitives, FamilyRuntime, FirmwareImage, FirmwareSet};
-use machine_pentagon_128::Pentagon128;
-use machine_scorpion_zs256::ScorpionZS256;
-use machine_sinclair_zx_spectrum_128k::Spectrum128K;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
-use machine_sinclair_zx_spectrum_plus2a::SpectrumPlus2A;
-use machine_timex_tc2048::TimexTC2048;
-use machine_timex_ts2068::TimexTS2068;
-use runtime_sinclair_zx_spectrum::TimexTC2068Runtime;
-use runtime_sinclair_zx_spectrum::{
+use emu198x_common_sinclair_zx_spectrum::audio::SpeakerChannel;
+use emu198x_machine_pentagon_128::Pentagon128;
+use emu198x_machine_scorpion_zs256::ScorpionZS256;
+use emu198x_machine_sinclair_zx_spectrum_128k::Spectrum128K;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+use emu198x_machine_sinclair_zx_spectrum_plus2a::SpectrumPlus2A;
+use emu198x_machine_timex_tc2048::TimexTC2048;
+use emu198x_machine_timex_ts2068::TimexTS2068;
+use emu198x_runtime_sinclair_zx_spectrum::TimexTC2068Runtime;
+use emu198x_runtime_sinclair_zx_spectrum::{
     Model, Pentagon128Runtime, ScorpionZS256Runtime, Spectrum128kRuntime,
     SpectrumIssue3Ram48kRuntime, SpectrumMachine, SpectrumPlus2ARuntime, SpectrumRuntimeKind,
     TimexTC2048Runtime, TimexTS2068Runtime,
 };
+use emu198x_shell::{DebugPrimitives, FamilyRuntime, FirmwareImage, FirmwareSet};
 
 const ROM16: usize = 16 * 1024;
 const ROM8: usize = 8 * 1024;

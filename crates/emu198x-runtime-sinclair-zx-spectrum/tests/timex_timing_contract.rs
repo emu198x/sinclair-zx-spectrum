@@ -1,9 +1,9 @@
 //! Metadata, actual native fields and restored SCLD selection must agree.
-use common_sinclair_zx_spectrum::{SpectrumDriver, timing::FrameTiming, ula::Ula};
-use emu198x_shell::{HeadlessSession, MachineCore};
-use runtime_sinclair_zx_spectrum::{
+use emu198x_common_sinclair_zx_spectrum::{SpectrumDriver, timing::FrameTiming, ula::Ula};
+use emu198x_runtime_sinclair_zx_spectrum::{
     SpectrumRuntimeKind, TimexTC2048Runtime, TimexTC2068Runtime, TimexTS2068Runtime,
 };
+use emu198x_shell::{HeadlessSession, MachineCore};
 fn timing(t: &FrameTiming) -> (u64, u32, u32) {
     (t.master_hz, t.halfcycles_per_frame, t.lines_per_frame)
 }

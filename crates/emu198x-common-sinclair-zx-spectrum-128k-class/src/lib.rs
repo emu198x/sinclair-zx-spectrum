@@ -8,7 +8,7 @@
 //! variants. It selects the interrupt profile at construction and restore,
 //! but contributes no serialized state.
 //!
-//! This crate sits one layer above `common-sinclair-zx-spectrum`: it
+//! This crate sits one layer above `emu198x-common-sinclair-zx-spectrum`: it
 //! bakes in the concrete Sinclair 7K010E ULA, AY-3-8912 PSG, Z80, and
 //! `Memory128K` map, whereas common only carries traits and helpers.
 //!

@@ -9,10 +9,10 @@
 //! Sources: vendored FUSE 1.7.0, floating-bus and port contention paths;
 //! Smith pp.124,132; SpecIde ULA.cc/Spectrum.cc. See the IRQ validation report.
 
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum::ula::Ula;
-use common_sinclair_zx_spectrum::ula_engine::{UlaEngine, floating_bus_byte};
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::ula::Ula;
+use emu198x_common_sinclair_zx_spectrum::ula_engine::{UlaEngine, floating_bus_byte};
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
 
 const ROM_PATH_ENV: &str = "EMU198X_SPECTRUM_48K_ROM";
 

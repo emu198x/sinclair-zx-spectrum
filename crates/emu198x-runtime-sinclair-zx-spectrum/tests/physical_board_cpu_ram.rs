@@ -1,9 +1,9 @@
 //! CPU bus stores must agree with the logical RAM exposed to tools and saves.
+use emu198x_runtime_sinclair_zx_spectrum::{Model, SpectrumLiveAccess, SpectrumRuntimeKind};
 use emu198x_shell::{
     FamilyRuntime, FirmwareImage, FirmwareSet, HostIo, MachineCore, NullAudioSink, NullFrameSink,
     NullTraceSink,
 };
-use runtime_sinclair_zx_spectrum::{Model, SpectrumLiveAccess, SpectrumRuntimeKind};
 
 fn machine(model: Model, code: &[u8]) -> SpectrumRuntimeKind {
     let mut rom = [0_u8; 16384];

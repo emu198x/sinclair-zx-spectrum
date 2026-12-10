@@ -321,9 +321,9 @@ mod tests {
     use crate::Model;
     use crate::SpectrumIssue3Ram48kRuntime;
     use crate::variants::{Spectrum128kRuntime, SpectrumPlus3Runtime};
+    use emu198x_machine_sinclair_zx_spectrum_128k::Spectrum128K;
+    use emu198x_machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
     use emu198x_shell::MachineCore;
-    use machine_sinclair_zx_spectrum_128k::Spectrum128K;
-    use machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
 
     #[test]
     fn legacy_pentagon_snapshot_starts_at_a_fresh_index_with_host_firmware() {

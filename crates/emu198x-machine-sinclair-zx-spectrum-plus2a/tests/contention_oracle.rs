@@ -58,7 +58,7 @@
 //! what a fix has to achieve and what it cannot be.
 //!
 //! ```sh
-//! cargo test --release -p machine-sinclair-zx-spectrum-plus2a \
+//! cargo test --release -p emu198x-machine-sinclair-zx-spectrum-plus2a \
 //!     --test contention_oracle -- --ignored --nocapture
 //! ```
 //!
@@ -83,11 +83,11 @@
 //!   24/128/24/52 horizontal (228 per line), 48/192/48/23 vertical (311
 //!   lines), `interrupt_length` 32, `top_left_pixel` 14365.
 
-use common_sinclair_zx_spectrum::driver::SpectrumDriver;
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum::timing::TIMING_PLUS2A;
-use common_sinclair_zx_spectrum::ula::Ula;
-use machine_sinclair_zx_spectrum_plus2a::SpectrumPlus2A;
+use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::timing::TIMING_PLUS2A;
+use emu198x_common_sinclair_zx_spectrum::ula::Ula;
+use emu198x_machine_sinclair_zx_spectrum_plus2a::SpectrumPlus2A;
 use std::path::PathBuf;
 
 const ROM_DIR_ENV: &str = "EMU198X_SPECTRUM_PLUS3_ROM_DIR";
@@ -149,7 +149,7 @@ const ORIGIN: i32 = 14_364;
 /// A property of the measurement, not of the engine, and the same one the
 /// 48K and 128K differentials carry — three machines, three ULAs, two of
 /// which contend on opposite polarities of `/MREQ`. See
-/// `machine-sinclair-zx-spectrum-128k`'s `ARRIVAL_LABEL_LEAD_TSTATES` for
+/// `emu198x-machine-sinclair-zx-spectrum-128k`'s `ARRIVAL_LABEL_LEAD_TSTATES` for
 /// the evidence that it is the label rather than the engines.
 const ARRIVAL_LABEL_LEAD_TSTATES: i32 = 1;
 

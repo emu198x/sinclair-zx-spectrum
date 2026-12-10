@@ -12,20 +12,20 @@
 //! frames. Anything in between is bracketed by the pair.
 //!
 //! ```text
-//! cargo test -p runtime-sinclair-zx-spectrum --test autoload_family -- --ignored
+//! cargo test -p emu198x-runtime-sinclair-zx-spectrum --test autoload_family -- --ignored
 //! ```
 
 use std::env;
 use std::path::PathBuf;
 
-use common_sinclair_zx_spectrum::timing::{TIMING_128K, TIMING_PLUS2A};
+use emu198x_common_sinclair_zx_spectrum::timing::{TIMING_128K, TIMING_PLUS2A};
+use emu198x_runtime_sinclair_zx_spectrum::{
+    DEFAULT_TAPE_AUTOLOAD_BOOT_FRAMES, Spectrum128kRuntime, SpectrumMachine, SpectrumPlus3Runtime,
+    SpectrumRuntime, SpectrumSessionQueryProvider, autoload_basic_tape,
+};
 use emu198x_shell::{
     FirmwareImage, FirmwareSet, HeadlessSession, MediaImage, MediaKind, MediaSet,
     read_firmware_asset, read_media_asset,
-};
-use runtime_sinclair_zx_spectrum::{
-    DEFAULT_TAPE_AUTOLOAD_BOOT_FRAMES, Spectrum128kRuntime, SpectrumMachine, SpectrumPlus3Runtime,
-    SpectrumRuntime, SpectrumSessionQueryProvider, autoload_basic_tape,
 };
 
 /// Frames run after autoload before looking for the loading indicator.

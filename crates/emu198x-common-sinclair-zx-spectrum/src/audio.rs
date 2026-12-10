@@ -2,7 +2,7 @@
 //!
 //! Source references:
 //! - `knowledge/concepts/audio-mixing.md`
-//! - Adapted from `../Emu198x-Older/crates/common-sinclair-zx-spectrum/src/audio.rs`
+//! - Adapted from `../Emu198x-Older/crates/emu198x-common-sinclair-zx-spectrum/src/audio.rs`
 //!
 //! The real 48K Spectrum speaker is driven by the beeper output and the tape
 //! EAR input through a simple resistor network. The machine reports changes in

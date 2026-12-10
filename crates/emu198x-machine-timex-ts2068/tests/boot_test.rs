@@ -10,8 +10,8 @@
 //! `#[ignore]`d because not every developer has the ROMs locally — the
 //! runner prints a path hint and skips when they're missing.
 
-use common_timex_2068::MemoryBus;
-use machine_timex_ts2068::TimexTS2068;
+use emu198x_common_timex_2068::MemoryBus;
+use emu198x_machine_timex_ts2068::TimexTS2068;
 use std::path::PathBuf;
 
 fn rom_dir() -> Option<PathBuf> {

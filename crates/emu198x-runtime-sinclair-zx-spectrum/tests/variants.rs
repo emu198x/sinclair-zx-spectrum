@@ -8,35 +8,35 @@
 //! `src/variants.rs` — every test exercises the public API, so the
 //! move is a pure relocation.
 
-use common_sinclair_zx_spectrum::timing::{
+use emu198x_common_sinclair_zx_spectrum::timing::{
     SCREEN_HEIGHT, SCREEN_WIDTH, SCREEN_WIDTH_HIRES, TIMING_48K, TIMING_128K, TIMING_PENTAGON,
     TIMING_PLUS2A, TIMING_SCORPION,
 };
-use common_sinclair_zx_spectrum_amstrad_class::{AmstradVariant, SpectrumAmstradClassCore};
+use emu198x_common_sinclair_zx_spectrum_amstrad_class::{AmstradVariant, SpectrumAmstradClassCore};
+use emu198x_machine_pentagon_128::Pentagon128;
+use emu198x_machine_scorpion_zs256::ScorpionZS256;
+use emu198x_machine_sinclair_zx_spectrum_128k::Spectrum128K;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With16k;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+use emu198x_machine_sinclair_zx_spectrum_plus2::SpectrumPlus2;
+use emu198x_machine_sinclair_zx_spectrum_plus2a::SpectrumPlus2A;
+use emu198x_machine_sinclair_zx_spectrum_plus2b::SpectrumPlus2B;
+use emu198x_machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
+use emu198x_machine_timex_tc2048::TimexTC2048;
+use emu198x_machine_timex_tc2068::TimexTC2068;
+use emu198x_machine_timex_ts2068::{TIMING_TS2068, TimexTS2068};
+use emu198x_runtime_sinclair_zx_spectrum::TimexTC2068Runtime;
+use emu198x_runtime_sinclair_zx_spectrum::{
+    Model, Pentagon128Runtime, ScorpionZS256Runtime, Spectrum128kRuntime,
+    SpectrumIssue3Ram16kRuntime, SpectrumIssue3Ram48kRuntime, SpectrumMachine,
+    SpectrumPlus2ARuntime, SpectrumPlus2BRuntime, SpectrumPlus2Runtime, SpectrumPlus3Runtime,
+    SpectrumRuntime, SpectrumSessionQueryProvider, TimexTC2048Runtime, TimexTS2068Runtime,
+};
 use emu198x_shell::{
     AudioPacket, AudioSink, ControlCommand, FramePacket, FrameSink, HostIo, InputEvent,
     MachineCore, MachineError, MachineTime, MediaImage, MediaKind, MediaSet, MediaTransportAction,
     MediaTransportCommand, NullTraceSink, PixelFormat, ResetKind, SessionQueryProvider,
     known_capability,
-};
-use machine_pentagon_128::Pentagon128;
-use machine_scorpion_zs256::ScorpionZS256;
-use machine_sinclair_zx_spectrum_128k::Spectrum128K;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With16k;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
-use machine_sinclair_zx_spectrum_plus2::SpectrumPlus2;
-use machine_sinclair_zx_spectrum_plus2a::SpectrumPlus2A;
-use machine_sinclair_zx_spectrum_plus2b::SpectrumPlus2B;
-use machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
-use machine_timex_tc2048::TimexTC2048;
-use machine_timex_tc2068::TimexTC2068;
-use machine_timex_ts2068::{TIMING_TS2068, TimexTS2068};
-use runtime_sinclair_zx_spectrum::TimexTC2068Runtime;
-use runtime_sinclair_zx_spectrum::{
-    Model, Pentagon128Runtime, ScorpionZS256Runtime, Spectrum128kRuntime,
-    SpectrumIssue3Ram16kRuntime, SpectrumIssue3Ram48kRuntime, SpectrumMachine,
-    SpectrumPlus2ARuntime, SpectrumPlus2BRuntime, SpectrumPlus2Runtime, SpectrumPlus3Runtime,
-    SpectrumRuntime, SpectrumSessionQueryProvider, TimexTC2048Runtime, TimexTS2068Runtime,
 };
 
 #[derive(Default)]
@@ -291,7 +291,7 @@ fn spectrum_128k_runtime_round_trips_through_snapshot() {
 /// `decisions/spectrum-architecture-review.md` Seam 3.
 #[test]
 fn pentagon_restore_keeps_pentagon_ula_timing() {
-    use common_sinclair_zx_spectrum::ula_engine::CONFIG_PENTAGON;
+    use emu198x_common_sinclair_zx_spectrum::ula_engine::CONFIG_PENTAGON;
 
     let original = Pentagon128Runtime::new(Model::Pentagon128, Pentagon128::new());
     let bytes = original
@@ -327,7 +327,7 @@ fn pentagon_restore_keeps_pentagon_ula_timing() {
 #[test]
 fn ts2068_restore_keeps_ntsc_ula_timing() {
     run_with_large_stack(|| {
-        use common_sinclair_zx_spectrum::ula_engine::CONFIG_TS2068;
+        use emu198x_common_sinclair_zx_spectrum::ula_engine::CONFIG_TS2068;
 
         let original = TimexTS2068Runtime::new(Model::TimexTS2068, TimexTS2068::new());
         let bytes = original.snapshot().expect("TS2068 snapshot should encode");
@@ -1710,7 +1710,7 @@ fn probe_all_variant_banners() {
 /// and stopped; then searches a two-block tape forward and back (#1796). Every variant forwards REWIND through its own core,
 /// so each is checked rather than one standing for all.
 fn rewinds_to_the_start<M: SpectrumMachine>(name: &str, mut runtime: SpectrumRuntime<M>) {
-    use runtime_sinclair_zx_spectrum::SpectrumLiveAccess;
+    use emu198x_runtime_sinclair_zx_spectrum::SpectrumLiveAccess;
     load_tape_into_runtime(&mut runtime, &minimal_tap());
     runtime
         .command(&ControlCommand::MediaTransport(MediaTransportCommand::new(
@@ -1733,7 +1733,7 @@ fn rewinds_to_the_start<M: SpectrumMachine>(name: &str, mut runtime: SpectrumRun
     assert!(!runtime.tape_is_playing(), "{name}: and stops the tape");
 
     // Block search on a two-block tape: on to the second, back to the first.
-    use common_sinclair_zx_spectrum::{BlockSeek, SpectrumTapePlayer};
+    use emu198x_common_sinclair_zx_spectrum::{BlockSeek, SpectrumTapePlayer};
     let two_blocks = [minimal_tap(), minimal_tap()].concat();
     load_tape_into_runtime(&mut runtime, &two_blocks);
     let position =

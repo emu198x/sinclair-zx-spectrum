@@ -4,12 +4,12 @@
 //! `$7FFD`/`$1FFD` paging, AY-3-8912, **and a built-in 3" floppy drive**
 //! driven by a NEC µPD765A FDC reading DSK / EDSK images. The hardware
 //! composition lives in
-//! [`common_sinclair_zx_spectrum_amstrad_class::SpectrumAmstradClassCore`]
+//! [`emu198x_common_sinclair_zx_spectrum_amstrad_class::SpectrumAmstradClassCore`]
 //! and is shared with the +2A and +2B (no drive); the phantom variant
 //! marker (`Plus3Marker`) gates the FDC's `enabled` flag and exposes
 //! the disk-insertion / -ejection methods on this variant only.
 
-pub use common_sinclair_zx_spectrum_amstrad_class::{
+pub use emu198x_common_sinclair_zx_spectrum_amstrad_class::{
     MemoryPlus, Plus3Marker, SpectrumAmstradClassCore,
 };
 pub use emu198x_nec_upd765a::DiskImage;
@@ -20,8 +20,8 @@ pub type SpectrumPlus3 = SpectrumAmstradClassCore<Plus3Marker>;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use common_sinclair_zx_spectrum::memory::MemoryBus;
-    use common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
+    use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+    use emu198x_common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
 
     #[test]
     fn machine_reports_plus3_model_id() {
@@ -39,7 +39,7 @@ mod tests {
     #[test]
     fn fdc_is_wired_at_the_plus3_cpu_clock() {
         // The +3 ticks its FDC once per CPU T-state; the core decodes
-        // its ports (tested in common-sinclair-zx-spectrum-amstrad-class).
+        // its ports (tested in emu198x-common-sinclair-zx-spectrum-amstrad-class).
         let m = SpectrumPlus3::new();
         assert_eq!(m.fdc.host_tick_hz(), 3_546_895);
     }

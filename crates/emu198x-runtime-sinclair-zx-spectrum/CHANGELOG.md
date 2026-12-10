@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- First release under the `emu198x-runtime-sinclair-zx-spectrum` name. Until now the crate was
+  `runtime-sinclair-zx-spectrum`, versioned with the Emu198x suite and unpublished.
+
 ### Fixed
 
 - the Timex TC2048, TC2068 and TS2068 show their pictures at the right width; their 704-pixel frames were presented at the 48K's pixel clock, twice as wide as they are

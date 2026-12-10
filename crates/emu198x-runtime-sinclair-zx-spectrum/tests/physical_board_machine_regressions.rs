@@ -1,12 +1,12 @@
 //! Retained tests from the retired generic machine wrappers.
 #[cfg(test)]
 mod old_48k_regressions {
-    use common_sinclair_zx_spectrum::audio::SpeakerChannel;
-    use common_sinclair_zx_spectrum::keyboard::SpectrumKey;
-    use common_sinclair_zx_spectrum::memory::MemoryBus;
-    use common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
-    use common_sinclair_zx_spectrum_48k_class::UlaRevision;
-    use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+    use emu198x_common_sinclair_zx_spectrum::audio::SpeakerChannel;
+    use emu198x_common_sinclair_zx_spectrum::keyboard::SpectrumKey;
+    use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+    use emu198x_common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
+    use emu198x_common_sinclair_zx_spectrum_48k_class::UlaRevision;
+    use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
 
     use std::fs;
     use std::path::PathBuf;
@@ -47,7 +47,8 @@ mod old_48k_regressions {
 
     #[test]
     fn machine_exposes_revision_specific_feedback() {
-        let mut ferranti5c = machine_sinclair_zx_spectrum_issue2::SpectrumIssue2With48k::new();
+        let mut ferranti5c =
+            emu198x_machine_sinclair_zx_spectrum_issue2::SpectrumIssue2With48k::new();
         let mut ferranti6c = SpectrumIssue3With48k::new();
 
         ferranti5c.write_fe(0x08);
@@ -61,7 +62,7 @@ mod old_48k_regressions {
     fn connected_tape_input_overrides_feedback() {
         // MIC alone reads back as 1 on an Issue 2 ULA, so a low tape
         // input visibly overrides it.
-        let mut machine = machine_sinclair_zx_spectrum_issue2::SpectrumIssue2With48k::new();
+        let mut machine = emu198x_machine_sinclair_zx_spectrum_issue2::SpectrumIssue2With48k::new();
         machine.write_fe(0x08);
         machine.set_tape_connected(true);
         machine.set_tape_level(false);
@@ -208,10 +209,10 @@ mod old_48k_regressions {
 
 #[cfg(test)]
 mod old_16k_regressions {
-    use common_sinclair_zx_spectrum::memory::MemoryBus;
-    use common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
-    use common_sinclair_zx_spectrum_48k_class::UlaRevision;
-    use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With16k;
+    use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+    use emu198x_common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
+    use emu198x_common_sinclair_zx_spectrum_48k_class::UlaRevision;
+    use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With16k;
 
     #[test]
     fn machine_defaults_to_ferranti6c() {
@@ -303,7 +304,8 @@ mod old_16k_regressions {
 
     #[test]
     fn machine_exposes_revision_specific_feedback() {
-        let mut ferranti5c = machine_sinclair_zx_spectrum_issue2::SpectrumIssue2With16k::new();
+        let mut ferranti5c =
+            emu198x_machine_sinclair_zx_spectrum_issue2::SpectrumIssue2With16k::new();
         let mut ferranti6c = SpectrumIssue3With16k::new();
 
         ferranti5c.write_fe(0x08);
@@ -316,10 +318,10 @@ mod old_16k_regressions {
 
 #[cfg(test)]
 mod old_plus_regressions {
-    use common_sinclair_zx_spectrum::memory::MemoryBus;
-    use common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
-    use common_sinclair_zx_spectrum_48k_class::UlaRevision;
-    use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+    use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+    use emu198x_common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
+    use emu198x_common_sinclair_zx_spectrum_48k_class::UlaRevision;
+    use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
 
     #[test]
     fn machine_defaults_to_ferranti6c() {

@@ -1,14 +1,16 @@
 [package]
-name = "common-sinclair-zx-spectrum-128k-class"
+name = "emu198x-common-sinclair-zx-spectrum-128k-class"
 description = "Shared composition for 128K-class Spectrum variants (128K, +2)"
 edition.workspace = true
-version.workspace = true
-publish = false
+# Published, and versioned on its own, since 2026-12-10, when its family
+# moved to its own repository
+# (decisions/workspace-shape.md, § Amendment 2026-11-02).
+version = "0.53.3"
 license.workspace = true
 repository.workspace = true
 
 [dependencies]
-common-sinclair-zx-spectrum = { path = "../common-sinclair-zx-spectrum", version = "0.53.0" }
+emu198x-common-sinclair-zx-spectrum = { path = "../emu198x-common-sinclair-zx-spectrum", version = "0.53.0" }
 emu198x-gi-ay-3-8912 = "0.1.0"
 emu198x-peripheral-sinclair-zx-spectrum-divmmc = "0.1.0"
 emu198x-peripheral-kempston-sinclair-zx-spectrum-joystick = "0.1.0"

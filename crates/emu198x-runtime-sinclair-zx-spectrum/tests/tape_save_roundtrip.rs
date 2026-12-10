@@ -6,13 +6,13 @@
 //! line, the recorder captures and decodes that signal, and the flush turns it
 //! into a standard `.tap` the loader's own parser accepts.
 
-use common_sinclair_zx_spectrum::timing::TIMING_48K;
-use emu198x_shell::HeadlessSession;
-use format198x_sinclair_zx_spectrum_tap::decode;
-use runtime_sinclair_zx_spectrum::{
+use emu198x_common_sinclair_zx_spectrum::timing::TIMING_48K;
+use emu198x_runtime_sinclair_zx_spectrum::{
     DEFAULT_TAPE_AUTOLOAD_BOOT_FRAMES, SpectrumIssue3Ram48kRuntime, SpectrumSessionQueryProvider,
     tap_key, tap_symbol_combo,
 };
+use emu198x_shell::HeadlessSession;
+use format198x_sinclair_zx_spectrum_tap::decode;
 
 fn local_48k_rom() -> Vec<u8> {
     let path = std::path::PathBuf::from(std::env::var("HOME").expect("HOME for the local ROM"))

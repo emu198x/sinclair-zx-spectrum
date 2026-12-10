@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- First release under the `emu198x-common-sinclair-zx-spectrum` name. Until now the crate was
+  `common-sinclair-zx-spectrum`, versioned with the Emu198x suite and unpublished.
+
 ### Fixed
 
 - `ghosted_rows`: the keyboard's half-rows as its wires read them, with ghosting: three keys held at a rectangle's corners make the fourth read as pressed (Smith, pp. 245–246)

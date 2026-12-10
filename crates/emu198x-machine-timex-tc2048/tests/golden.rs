@@ -7,16 +7,16 @@
 //! missing) or compares decoded bytes against the checked-in
 //! golden in `tests/goldens/`.
 //!
-//! Same shape as the Sinclair-line `runtime-sinclair-zx-spectrum`
+//! Same shape as the Sinclair-line `emu198x-runtime-sinclair-zx-spectrum`
 //! `goldens.rs` for boot screens, but using the Timex framebuffer
 //! dimensions (`SCREEN_WIDTH_HIRES` × `SCREEN_HEIGHT`).
 //!
 //! `#[ignore]`d because not every developer has the ROM locally —
 //! skipped (returning `ok`) when fixtures are missing.
 
-use common_sinclair_zx_spectrum::palette::SPECTRUM_PALETTE;
-use common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH_HIRES};
-use machine_timex_tc2048::TimexTC2048;
+use emu198x_common_sinclair_zx_spectrum::palette::SPECTRUM_PALETTE;
+use emu198x_common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH_HIRES};
+use emu198x_machine_timex_tc2048::TimexTC2048;
 use std::path::{Path, PathBuf};
 
 fn rom_dir() -> Option<PathBuf> {

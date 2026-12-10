@@ -21,7 +21,7 @@
 //! Shifting that origin by one T-state produces tens of thousands of mismatches.
 //!
 //! ```sh
-//! cargo test --release -p machine-sinclair-zx-spectrum-128k \
+//! cargo test --release -p emu198x-machine-sinclair-zx-spectrum-128k \
 //!     --test contention_oracle -- --ignored --nocapture
 //! ```
 //!
@@ -39,11 +39,11 @@
 //! - Several instruction shapes, so a shape-dependent error separates from
 //!   a global one.
 
-use common_sinclair_zx_spectrum::driver::SpectrumDriver;
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum::timing::TIMING_128K;
-use common_sinclair_zx_spectrum::ula::Ula;
-use machine_sinclair_zx_spectrum_128k::Spectrum128K;
+use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::timing::TIMING_128K;
+use emu198x_common_sinclair_zx_spectrum::ula::Ula;
+use emu198x_machine_sinclair_zx_spectrum_128k::Spectrum128K;
 
 const ROM0_PATH_ENV: &str = "EMU198X_SPECTRUM_128K_ROM0";
 const ROM1_PATH_ENV: &str = "EMU198X_SPECTRUM_128K_ROM1";

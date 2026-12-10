@@ -1,5 +1,5 @@
 //! Bank truth table from the TS2068 Technical Manual §§2.1.8.1, 2.1.13.5.
-use common_timex_2068::{
+use emu198x_common_timex_2068::{
     MemoryBus,
     memory::{MemorySource, MemoryTimex},
 };

@@ -27,16 +27,16 @@
 //! Run with:
 //!
 //! ```sh
-//! cargo test --release -p machine-sinclair-zx-spectrum-128k --test float_bus -- --ignored --nocapture
+//! cargo test --release -p emu198x-machine-sinclair-zx-spectrum-128k --test float_bus -- --ignored --nocapture
 //! ```
 
-use common_sinclair_zx_spectrum::keyboard::SpectrumKey;
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum::palette::SPECTRUM_PALETTE;
-use common_sinclair_zx_spectrum::tape::TapeBlock;
-use common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
+use emu198x_common_sinclair_zx_spectrum::keyboard::SpectrumKey;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::palette::SPECTRUM_PALETTE;
+use emu198x_common_sinclair_zx_spectrum::tape::TapeBlock;
+use emu198x_common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
+use emu198x_machine_sinclair_zx_spectrum_128k::Spectrum128K;
 use format198x_sinclair_zx_spectrum_tap::{TapBlock, decode};
-use machine_sinclair_zx_spectrum_128k::Spectrum128K;
 use std::fs::File;
 use std::io::BufWriter;
 use std::path::{Path, PathBuf};
@@ -163,7 +163,7 @@ fn run_full(
     tape_start_frame: usize,
     completion_marker: impl Fn(&str) -> bool,
 ) -> (String, usize) {
-    use common_sinclair_zx_spectrum::timing::TIMING_128K;
+    use emu198x_common_sinclair_zx_spectrum::timing::TIMING_128K;
 
     key_actions.sort_by_key(|a| a.at_frame);
 

@@ -1,21 +1,29 @@
 //! Fixed board runtime construction; RAM is a profile, not a physical owner.
 use crate::runtime::SpectrumRuntime;
 use crate::{Model, profile_for};
-use common_sinclair_zx_spectrum::error::RomImageError;
-use emu198x_shell::{FirmwareSet, MachineError};
-use machine_sinclair_zx_spectrum_issue1::{SpectrumIssue1With16k, SpectrumIssue1With48k};
-use machine_sinclair_zx_spectrum_issue2::{SpectrumIssue2With16k, SpectrumIssue2With48k};
-use machine_sinclair_zx_spectrum_issue3::{SpectrumIssue3With16k, SpectrumIssue3With48k};
-use machine_sinclair_zx_spectrum_issue3b::{SpectrumIssue3BWith16k, SpectrumIssue3BWith48k};
-use machine_sinclair_zx_spectrum_issue4a::{SpectrumIssue4AWith16k, SpectrumIssue4AWith48k};
-use machine_sinclair_zx_spectrum_issue4b::{SpectrumIssue4BWith16k, SpectrumIssue4BWith48k};
-use machine_sinclair_zx_spectrum_issue5_6c001e6::{
+use emu198x_common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_machine_sinclair_zx_spectrum_issue1::{SpectrumIssue1With16k, SpectrumIssue1With48k};
+use emu198x_machine_sinclair_zx_spectrum_issue2::{SpectrumIssue2With16k, SpectrumIssue2With48k};
+use emu198x_machine_sinclair_zx_spectrum_issue3::{SpectrumIssue3With16k, SpectrumIssue3With48k};
+use emu198x_machine_sinclair_zx_spectrum_issue3b::{
+    SpectrumIssue3BWith16k, SpectrumIssue3BWith48k,
+};
+use emu198x_machine_sinclair_zx_spectrum_issue4a::{
+    SpectrumIssue4AWith16k, SpectrumIssue4AWith48k,
+};
+use emu198x_machine_sinclair_zx_spectrum_issue4b::{
+    SpectrumIssue4BWith16k, SpectrumIssue4BWith48k,
+};
+use emu198x_machine_sinclair_zx_spectrum_issue5_6c001e6::{
     SpectrumIssue5Ula6c001e6With16k, SpectrumIssue5Ula6c001e6With48k,
 };
-use machine_sinclair_zx_spectrum_issue5_6c001e7::{
+use emu198x_machine_sinclair_zx_spectrum_issue5_6c001e7::{
     SpectrumIssue5Ula6c001e7With16k, SpectrumIssue5Ula6c001e7With48k,
 };
-use machine_sinclair_zx_spectrum_issue6a::{SpectrumIssue6AWith16k, SpectrumIssue6AWith48k};
+use emu198x_machine_sinclair_zx_spectrum_issue6a::{
+    SpectrumIssue6AWith16k, SpectrumIssue6AWith48k,
+};
+use emu198x_shell::{FirmwareSet, MachineError};
 
 macro_rules! board_runtime {
     ($machine:ty, $model:expr) => {

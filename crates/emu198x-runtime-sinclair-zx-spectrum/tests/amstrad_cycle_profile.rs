@@ -1,16 +1,16 @@
-use common_sinclair_zx_spectrum::driver::SpectrumDriver;
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum_amstrad_class::{
+use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum_amstrad_class::{
     AmstradVariant, SpectrumAmstradClassCore,
     memory::MappedBank,
     variant::{Plus2AMarker, Plus2BMarker, Plus3Marker},
 };
+use emu198x_runtime_sinclair_zx_spectrum::{Model, SpectrumPlus3Runtime, SpectrumRuntime};
 use emu198x_shell::{
     MachineCore,
     cycle_profile::{CycleCounts, ProfileMemory},
     debug_info::DebugSymbols,
 };
-use runtime_sinclair_zx_spectrum::{Model, SpectrumPlus3Runtime, SpectrumRuntime};
 
 fn sources() -> DebugSymbols {
     let mut records = vec![

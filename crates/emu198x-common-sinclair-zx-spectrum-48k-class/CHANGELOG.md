@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- First release under the `emu198x-common-sinclair-zx-spectrum-48k-class` name. Until now the crate was
+  `common-sinclair-zx-spectrum-48k-class`, versioned with the Emu198x suite and unpublished.
+
 ### Fixed
 
 - the 16K, 48K and Spectrum+ keyboards ghost, as the diode-less matrix does: Q, P and O held read Q and W on the Q to T half-row

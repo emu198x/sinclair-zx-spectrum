@@ -21,8 +21,10 @@
 //! halved. Deriving one constant from the other replaces two independent
 //! copies with a single source of truth.
 
-use common_sinclair_zx_spectrum::timing::{CONTENTION_PATTERN_48K, CONTENTION_PATTERN_PLUS2A};
-use common_sinclair_zx_spectrum::ula_engine::{DELAY_TABLE_48K, DELAY_TABLE_PLUS2A};
+use emu198x_common_sinclair_zx_spectrum::timing::{
+    CONTENTION_PATTERN_48K, CONTENTION_PATTERN_PLUS2A,
+};
+use emu198x_common_sinclair_zx_spectrum::ula_engine::{DELAY_TABLE_48K, DELAY_TABLE_PLUS2A};
 
 /// T-state delays implied by a half-cycle mask, for a CPU whose T-phase 0
 /// arrives at half-cycle `origin`.

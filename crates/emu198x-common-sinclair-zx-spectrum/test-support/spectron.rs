@@ -1,8 +1,8 @@
 //! Shared 48K/128K screenshot oracle, extracted from the 48K tape smoke tests.
 //! Included by integration tests so PNG remains a test-only dependency.
 
-use common_sinclair_zx_spectrum::palette::SPECTRUM_PALETTE;
-use common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
+use emu198x_common_sinclair_zx_spectrum::palette::SPECTRUM_PALETTE;
+use emu198x_common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
 use std::path::{Path, PathBuf};
 
 /// Overrides the directory holding Spectron's `tests/Results/<name>.png`

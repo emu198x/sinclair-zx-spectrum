@@ -20,9 +20,9 @@
 //! No ROMs, no firmware, no skips: `Memory128K::new()` is enough, so this runs
 //! everywhere rather than being green because it did not execute.
 
-use common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_machine_sinclair_zx_spectrum_128k::Memory128K;
 use emu198x_shell::debug_info::DebugSymbols;
-use machine_sinclair_zx_spectrum_128k::Memory128K;
 
 /// The fixture, byte-identical to the Asm198x corpus copy.
 const BANKED: &str = include_str!(

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- First release under the `emu198x-common-sinclair-zx-spectrum-amstrad-class` name. Until now the crate was
+  `common-sinclair-zx-spectrum-amstrad-class`, versioned with the Emu198x suite and unpublished.
+
 ### Fixed
 
 - derive tape, recorder, AY, FDC and audio cadence from the Amstrad divide-by-five timebase

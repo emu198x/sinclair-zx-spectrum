@@ -122,7 +122,7 @@ pub fn parse_szx(data: &[u8]) -> Result<Snapshot, String> {
 ///
 /// SZX numbers `RAMP` chunks by raw RAM bank — 0..7 on a 128K, and 5/2/0
 /// on a 48K for `$4000`/`$8000`/`$C000`. The shared appliers in
-/// `common-sinclair-zx-spectrum::snapshot` do **not** use that numbering;
+/// `emu198x-common-sinclair-zx-spectrum::snapshot` do **not** use that numbering;
 /// they use `.z80` v2/v3's, because that is the format they were written
 /// for. Emitting raw banks means `apply_128k_bank_pages` reads bank 0 as
 /// a ROM page and drops it, shifts the rest by three, and silently loads a

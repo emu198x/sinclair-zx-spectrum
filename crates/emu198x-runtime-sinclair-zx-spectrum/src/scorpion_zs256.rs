@@ -12,9 +12,9 @@
 //! e484eca5, d734e841). ROMs 0 and 1 are the same in v2.92, MAME's
 //! `scorpio` set; its ROMs 2 and 3 are v2.92's and differ from these.
 
-use common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_common_sinclair_zx_spectrum::error::RomImageError;
+use emu198x_machine_scorpion_zs256::ScorpionZS256;
 use emu198x_shell::{FirmwareSet, MachineError};
-use machine_scorpion_zs256::ScorpionZS256;
 
 use crate::runtime::SpectrumRuntime;
 use crate::{Model, profile_for};

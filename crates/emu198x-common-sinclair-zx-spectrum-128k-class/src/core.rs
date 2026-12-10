@@ -11,23 +11,23 @@
 //! array), Pentagon, Scorpion, Timex — have different ULAs, paging, or
 //! contention models and keep their own machine implementations.
 
-use common_sinclair_zx_spectrum::SpectrumTapePlayer;
-use common_sinclair_zx_spectrum::io_trace::{IoEvent, IoTrace};
+use emu198x_common_sinclair_zx_spectrum::SpectrumTapePlayer;
+use emu198x_common_sinclair_zx_spectrum::io_trace::{IoEvent, IoTrace};
 use std::marker::PhantomData;
 
-use common_sinclair_zx_spectrum::audio::{BeeperAudio, SpeakerMixer};
-use common_sinclair_zx_spectrum::driver::SpectrumDriver;
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum::peripheral::{MemoryIntercept, Peripheral};
-use common_sinclair_zx_spectrum::snapshot::{
+use emu198x_common_sinclair_zx_spectrum::audio::{BeeperAudio, SpeakerMixer};
+use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::peripheral::{MemoryIntercept, Peripheral};
+use emu198x_common_sinclair_zx_spectrum::snapshot::{
     Snapshot, apply_128k_bank_pages, apply_ay_registers, apply_z80_registers,
 };
-use common_sinclair_zx_spectrum::tape::{StopRelease, TapeBlock, TapePlayer, TapeSpan};
-use common_sinclair_zx_spectrum::tape_recorder::TapeRecorder;
-use common_sinclair_zx_spectrum::timing::{
+use emu198x_common_sinclair_zx_spectrum::tape::{StopRelease, TapeBlock, TapePlayer, TapeSpan};
+use emu198x_common_sinclair_zx_spectrum::tape_recorder::TapeRecorder;
+use emu198x_common_sinclair_zx_spectrum::timing::{
     FramePosition, FrameTiming, SCREEN_HEIGHT, SCREEN_WIDTH, TIMING_128K,
 };
-use common_sinclair_zx_spectrum::ula::Ula;
+use emu198x_common_sinclair_zx_spectrum::ula::Ula;
 use emu198x_gi_ay_3_8912::Ay3_8912;
 use emu198x_peripheral_kempston_sinclair_zx_spectrum_joystick::KempstonJoystick;
 use emu198x_peripheral_kempston_sinclair_zx_spectrum_mouse::KempstonMouse;
@@ -104,15 +104,15 @@ pub struct Spectrum128kClassCore<V: Class128kVariant> {
     speaker: SpeakerMixer,
     /// Optional CPU memory-write tracer — mirrors the field on the
     /// 48K-class core. See
-    /// `common-sinclair-zx-spectrum-48k-class::SpectrumMachineCore`
+    /// `emu198x-common-sinclair-zx-spectrum-48k-class::SpectrumMachineCore`
     /// for semantics.
     #[serde(default)]
-    write_watch: Option<common_sinclair_zx_spectrum::MemoryWriteWatch>,
+    write_watch: Option<emu198x_common_sinclair_zx_spectrum::MemoryWriteWatch>,
     /// Optional AY register-write tracer. Captures every `OUT
     /// ($BFFD), data` with `(pc, register, value)`. `None` means no
     /// watch is active.
     #[serde(default)]
-    ay_watch: Option<common_sinclair_zx_spectrum::AyWriteWatch>,
+    ay_watch: Option<emu198x_common_sinclair_zx_spectrum::AyWriteWatch>,
 
     #[serde(skip)]
     _variant: PhantomData<V>,
@@ -180,7 +180,7 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
     /// See `SpectrumMachineCore::start_memory_write_watch` on the
     /// 48K-class core.
     pub fn start_memory_write_watch(&mut self, addr: u16, len: u16) {
-        self.write_watch = Some(common_sinclair_zx_spectrum::MemoryWriteWatch::new(
+        self.write_watch = Some(emu198x_common_sinclair_zx_spectrum::MemoryWriteWatch::new(
             addr, len,
         ));
     }
@@ -194,7 +194,7 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
     #[must_use]
     pub fn memory_write_watch_records(
         &self,
-    ) -> Option<&[common_sinclair_zx_spectrum::MemoryWriteRecord]> {
+    ) -> Option<&[emu198x_common_sinclair_zx_spectrum::MemoryWriteRecord]> {
         self.write_watch.as_ref().map(|w| w.records())
     }
 
@@ -245,7 +245,7 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
     /// Begin tracing every `OUT ($BFFD), data` write. Replaces any
     /// prior watch and clears the captured log.
     pub fn start_ay_write_watch(&mut self) {
-        self.ay_watch = Some(common_sinclair_zx_spectrum::AyWriteWatch::new());
+        self.ay_watch = Some(emu198x_common_sinclair_zx_spectrum::AyWriteWatch::new());
     }
 
     /// Drop the AY watch entirely. After this call the records
@@ -257,7 +257,9 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
 
     /// Captured AY writes since the last `start_ay_write_watch`.
     #[must_use]
-    pub fn ay_write_watch_records(&self) -> Option<&[common_sinclair_zx_spectrum::AyWriteRecord]> {
+    pub fn ay_write_watch_records(
+        &self,
+    ) -> Option<&[emu198x_common_sinclair_zx_spectrum::AyWriteRecord]> {
         self.ay_watch.as_ref().map(|w| w.records())
     }
 
@@ -363,7 +365,10 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
         self.tape.rewind();
     }
     /// Moves the tape to the previous or next block; returns whether it moved.
-    pub fn tape_seek_block(&mut self, direction: common_sinclair_zx_spectrum::BlockSeek) -> bool {
+    pub fn tape_seek_block(
+        &mut self,
+        direction: emu198x_common_sinclair_zx_spectrum::BlockSeek,
+    ) -> bool {
         self.tape.seek_spectrum_block(direction)
     }
 
@@ -583,14 +588,14 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
 
     /// Current host-side speaker audio controls.
     #[must_use]
-    pub fn audio_controls(&self) -> common_sinclair_zx_spectrum::audio::AudioControls {
+    pub fn audio_controls(&self) -> emu198x_common_sinclair_zx_spectrum::audio::AudioControls {
         self.audio.audio_controls()
     }
 
     /// Replaces the host-side speaker audio controls wholesale.
     pub fn set_audio_controls(
         &mut self,
-        controls: common_sinclair_zx_spectrum::audio::AudioControls,
+        controls: emu198x_common_sinclair_zx_spectrum::audio::AudioControls,
     ) {
         self.audio.set_audio_controls(controls);
     }
@@ -598,7 +603,7 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
     /// Enables or disables one host-side audio channel.
     pub fn set_audio_channel_enabled(
         &mut self,
-        channel: common_sinclair_zx_spectrum::audio::SpeakerChannel,
+        channel: emu198x_common_sinclair_zx_spectrum::audio::SpeakerChannel,
         enabled: bool,
     ) {
         self.audio.set_audio_channel_enabled(channel, enabled);
@@ -607,7 +612,7 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
     /// Sets the host-side gain for one audio channel.
     pub fn set_audio_channel_gain(
         &mut self,
-        channel: common_sinclair_zx_spectrum::audio::SpeakerChannel,
+        channel: emu198x_common_sinclair_zx_spectrum::audio::SpeakerChannel,
         gain: f32,
     ) {
         self.audio.set_audio_channel_gain(channel, gain);
@@ -679,7 +684,7 @@ impl<V: Class128kVariant> SpectrumDriver for Spectrum128kClassCore<V> {
     }
 
     #[inline(always)]
-    fn on_tstate(&mut self, position: common_sinclair_zx_spectrum::timing::FramePosition) {
+    fn on_tstate(&mut self, position: emu198x_common_sinclair_zx_spectrum::timing::FramePosition) {
         let release_after = TIMING_128K.tstates_per_frame;
         self.tape_release.advance(&mut self.tape, 1, release_after);
         self.recorder.advance(1);
@@ -730,7 +735,7 @@ fn mix_ay_into_audio(audio: &mut [f32], ay: &[f32]) {
 mod tests {
     use super::*;
     use crate::variant::{AmstradPlus2Marker, Sinclair128KMarker};
-    use common_sinclair_zx_spectrum::audio::SpeakerChannel;
+    use emu198x_common_sinclair_zx_spectrum::audio::SpeakerChannel;
 
     /// #1633: a tape that ends with its input high must not leave the
     /// speaker's EAR input, or port `$FE` bit 6, latched there. FUSE's

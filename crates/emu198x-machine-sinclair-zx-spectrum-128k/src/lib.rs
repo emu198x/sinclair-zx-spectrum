@@ -2,16 +2,16 @@
 //!
 //! The hardware composition (Z80 + Sinclair 7K010E ULA + Memory128K + AY +
 //! beeper + tape) lives in
-//! [`common_sinclair_zx_spectrum_128k_class::Spectrum128kClassCore`] and
+//! [`emu198x_common_sinclair_zx_spectrum_128k_class::Spectrum128kClassCore`] and
 //! is shared with the Sinclair-branded Amstrad-built grey +2. This crate
 //! exposes only the 128K-flavoured type alias plus re-exports of the
 //! memory map and snapshot helpers that downstream crates (runtime,
 //! catalogue, snapshot import) reach through `m.memory`.
 //!
-//! The +2 lives in the sibling `machine-sinclair-zx-spectrum-plus2`
+//! The +2 lives in the sibling `emu198x-machine-sinclair-zx-spectrum-plus2`
 //! crate, which aliases the same core with a different variant marker.
 
-pub use common_sinclair_zx_spectrum_128k_class::{
+pub use emu198x_common_sinclair_zx_spectrum_128k_class::{
     Memory128K, Sinclair128KMarker, Spectrum128kClassCore,
 };
 
@@ -21,8 +21,8 @@ pub type Spectrum128K = Spectrum128kClassCore<Sinclair128KMarker>;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use common_sinclair_zx_spectrum::memory::MemoryBus;
-    use common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
+    use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+    use emu198x_common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
 
     #[test]
     fn machine_reports_128k_model_id() {

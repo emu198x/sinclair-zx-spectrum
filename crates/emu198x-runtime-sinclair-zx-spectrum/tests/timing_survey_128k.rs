@@ -14,7 +14,7 @@
 //! ```text
 //! EMU198X_ZX_SPECTRUM_TESTS_DIR=<dir> \
 //! EMU198X_SPECTRUM_128K_ROM0=<rom0> EMU198X_SPECTRUM_128K_ROM1=<rom1> \
-//!   cargo test --release -p runtime-sinclair-zx-spectrum \
+//!   cargo test --release -p emu198x-runtime-sinclair-zx-spectrum \
 //!   --test timing_survey_128k -- --ignored --nocapture
 //! ```
 //!
@@ -42,12 +42,12 @@ use common::{
 };
 use std::path::{Path, PathBuf};
 
-use common_sinclair_zx_spectrum::MemoryBus;
-use common_sinclair_zx_spectrum::keyboard::SpectrumKey;
-use common_sinclair_zx_spectrum::screen_text::decode_screen_text;
-use common_sinclair_zx_spectrum::snapshot::Snapshot;
-use common_sinclair_zx_spectrum::szx::parse_szx;
-use common_sinclair_zx_spectrum_128k_class::{
+use emu198x_common_sinclair_zx_spectrum::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::keyboard::SpectrumKey;
+use emu198x_common_sinclair_zx_spectrum::screen_text::decode_screen_text;
+use emu198x_common_sinclair_zx_spectrum::snapshot::Snapshot;
+use emu198x_common_sinclair_zx_spectrum::szx::parse_szx;
+use emu198x_common_sinclair_zx_spectrum_128k_class::{
     AmstradPlus2Marker, Class128kVariant, Sinclair128KMarker, Spectrum128kClassCore,
 };
 

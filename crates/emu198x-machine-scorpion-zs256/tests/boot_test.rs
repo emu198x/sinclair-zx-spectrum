@@ -11,7 +11,7 @@
 //! `#[ignore]`d because not every developer has the ROMs locally — the
 //! runner prints a path hint and skips when they're missing.
 
-use machine_scorpion_zs256::ScorpionZS256;
+use emu198x_machine_scorpion_zs256::ScorpionZS256;
 use std::path::PathBuf;
 
 fn rom_dir() -> Option<PathBuf> {
@@ -27,7 +27,7 @@ fn cell_line_addr(row: u16, col: u16, line: u16) -> u16 {
 /// font at `$3D00` of ROM 1. Inverse-video cells match too; unmatched cells
 /// read as `?`.
 fn screen_row_text(machine: &ScorpionZS256, row: u16) -> String {
-    use common_sinclair_zx_spectrum::memory::MemoryBus;
+    use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
     (0..32)
         .map(|col| {
             let cell: Vec<u8> = (0..8)

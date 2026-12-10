@@ -7,12 +7,12 @@
 //! Smith, *The ZX Spectrum ULA*: ch. 24 p. 250 for the spider, Table 20-2
 //! p. 220 for the EAR input's bias on the two ULA families.
 
-use common_sinclair_zx_spectrum::keyboard::SpectrumKey;
-use common_sinclair_zx_spectrum::memory::{MemoryBus, Spectrum48kMemory};
-use common_sinclair_zx_spectrum_48k_class::{SpectrumMachineCore, Variant48kClass};
-use machine_sinclair_zx_spectrum_issue1::SpectrumIssue1With48k;
-use machine_sinclair_zx_spectrum_issue2::SpectrumIssue2With48k;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+use emu198x_common_sinclair_zx_spectrum::keyboard::SpectrumKey;
+use emu198x_common_sinclair_zx_spectrum::memory::{MemoryBus, Spectrum48kMemory};
+use emu198x_common_sinclair_zx_spectrum_48k_class::{SpectrumMachineCore, Variant48kClass};
+use emu198x_machine_sinclair_zx_spectrum_issue1::SpectrumIssue1With48k;
+use emu198x_machine_sinclair_zx_spectrum_issue2::SpectrumIssue2With48k;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
 
 const FRAME_TSTATES: u32 = 69_888;
 /// Uncontended RAM, so the only contention an `IN` meets is the I/O kind.

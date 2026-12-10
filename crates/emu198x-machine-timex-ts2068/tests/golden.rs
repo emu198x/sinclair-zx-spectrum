@@ -10,9 +10,9 @@
 //! `#[ignore]`d because not every developer has the ROMs locally —
 //! skipped (returning `ok`) when fixtures are missing.
 
-use common_sinclair_zx_spectrum::palette::SPECTRUM_PALETTE;
-use common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH_HIRES};
-use machine_timex_ts2068::TimexTS2068;
+use emu198x_common_sinclair_zx_spectrum::palette::SPECTRUM_PALETTE;
+use emu198x_common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH_HIRES};
+use emu198x_machine_timex_ts2068::TimexTS2068;
 use std::path::{Path, PathBuf};
 
 fn rom_dir() -> Option<PathBuf> {
@@ -136,7 +136,7 @@ fn golden_ts2068_boot() {
         .expect("TS2068 EXROM should load");
 
     // Original-ROM identity, both startup banners, keyboard-entered BASIC
-    // and native pixels are qualified in runtime-sinclair-zx-spectrum's
+    // and native pixels are qualified in emu198x-runtime-sinclair-zx-spectrum's
     // timex_original_boot tests. The old stripe golden is retained in the
     // #52 correction evidence; it came from incorrect F4/FF bank decoding.
     for _ in 0..240 {

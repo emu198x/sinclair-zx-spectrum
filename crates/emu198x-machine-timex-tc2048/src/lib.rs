@@ -2,7 +2,7 @@
 //!
 //! Source references:
 //! - `knowledge/systems/spectrum/variants.md`
-//! - Adapted from `../Emu198x-Older/crates/machine-timex-tc2048/src/lib.rs`
+//! - Adapted from `../Emu198x-Older/crates/emu198x-machine-timex-tc2048/src/lib.rs`
 //!
 //! Hardware:
 //! - Z80 @ 3.5 MHz (master / 4) — same as the 48K Ferranti
@@ -18,19 +18,19 @@
 
 pub mod memory;
 
-use common_sinclair_zx_spectrum::SpectrumTapePlayer;
-use common_sinclair_zx_spectrum::audio::{BeeperAudio, SpeakerMixer};
-use common_sinclair_zx_spectrum::driver::SpectrumDriver;
-use common_sinclair_zx_spectrum::io_trace::{IoEvent, IoTrace};
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum::peripheral::Peripheral;
-use common_sinclair_zx_spectrum::snapshot::Snapshot;
-use common_sinclair_zx_spectrum::snapshot::apply_z80_registers;
-use common_sinclair_zx_spectrum::tape::{StopRelease, TapeBlock, TapePlayer, TapeSpan};
-use common_sinclair_zx_spectrum::tape_recorder::TapeRecorder;
-use common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH_HIRES, TIMING_48K};
-use common_sinclair_zx_spectrum::ula::Ula;
-use common_sinclair_zx_spectrum::ula_engine;
+use emu198x_common_sinclair_zx_spectrum::SpectrumTapePlayer;
+use emu198x_common_sinclair_zx_spectrum::audio::{BeeperAudio, SpeakerMixer};
+use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
+use emu198x_common_sinclair_zx_spectrum::io_trace::{IoEvent, IoTrace};
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::peripheral::Peripheral;
+use emu198x_common_sinclair_zx_spectrum::snapshot::Snapshot;
+use emu198x_common_sinclair_zx_spectrum::snapshot::apply_z80_registers;
+use emu198x_common_sinclair_zx_spectrum::tape::{StopRelease, TapeBlock, TapePlayer, TapeSpan};
+use emu198x_common_sinclair_zx_spectrum::tape_recorder::TapeRecorder;
+use emu198x_common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH_HIRES, TIMING_48K};
+use emu198x_common_sinclair_zx_spectrum::ula::Ula;
+use emu198x_common_sinclair_zx_spectrum::ula_engine;
 use emu198x_peripheral_kempston_sinclair_zx_spectrum_joystick::KempstonJoystick;
 use emu198x_timex_scld::TimexScld;
 use emu198x_zilog_z80::{BusOp, Z80};
@@ -126,7 +126,10 @@ impl TimexTC2048 {
         self.tape.rewind();
     }
     /// Moves the tape to the previous or next block; returns whether it moved.
-    pub fn tape_seek_block(&mut self, direction: common_sinclair_zx_spectrum::BlockSeek) -> bool {
+    pub fn tape_seek_block(
+        &mut self,
+        direction: emu198x_common_sinclair_zx_spectrum::BlockSeek,
+    ) -> bool {
         self.tape.seek_spectrum_block(direction)
     }
 
@@ -227,7 +230,7 @@ impl TimexTC2048 {
                 let beeper = data & 0x10 != 0;
                 if beeper != self.speaker.beeper {
                     self.speaker.beeper = beeper;
-                    let tstate = common_sinclair_zx_spectrum::timing::FramePosition::new(
+                    let tstate = emu198x_common_sinclair_zx_spectrum::timing::FramePosition::new(
                         self.hc,
                         &TIMING_48K,
                     )
@@ -247,14 +250,14 @@ impl TimexTC2048 {
 
     /// Current host-side speaker audio controls.
     #[must_use]
-    pub fn audio_controls(&self) -> common_sinclair_zx_spectrum::audio::AudioControls {
+    pub fn audio_controls(&self) -> emu198x_common_sinclair_zx_spectrum::audio::AudioControls {
         self.audio.audio_controls()
     }
 
     /// Replaces the host-side speaker audio controls wholesale.
     pub fn set_audio_controls(
         &mut self,
-        controls: common_sinclair_zx_spectrum::audio::AudioControls,
+        controls: emu198x_common_sinclair_zx_spectrum::audio::AudioControls,
     ) {
         self.audio.set_audio_controls(controls);
     }
@@ -262,7 +265,7 @@ impl TimexTC2048 {
     /// Enables or disables one host-side audio channel.
     pub fn set_audio_channel_enabled(
         &mut self,
-        channel: common_sinclair_zx_spectrum::audio::SpeakerChannel,
+        channel: emu198x_common_sinclair_zx_spectrum::audio::SpeakerChannel,
         enabled: bool,
     ) {
         self.audio.set_audio_channel_enabled(channel, enabled);
@@ -271,7 +274,7 @@ impl TimexTC2048 {
     /// Sets the host-side gain for one audio channel.
     pub fn set_audio_channel_gain(
         &mut self,
-        channel: common_sinclair_zx_spectrum::audio::SpeakerChannel,
+        channel: emu198x_common_sinclair_zx_spectrum::audio::SpeakerChannel,
         gain: f32,
     ) {
         self.audio.set_audio_channel_gain(channel, gain);
@@ -306,7 +309,7 @@ impl Default for TimexTC2048 {
 }
 
 impl SpectrumDriver for TimexTC2048 {
-    fn frame_timing(&self) -> &common_sinclair_zx_spectrum::timing::FrameTiming {
+    fn frame_timing(&self) -> &emu198x_common_sinclair_zx_spectrum::timing::FrameTiming {
         &TIMING_48K
     }
     #[inline(always)]
@@ -346,16 +349,18 @@ impl SpectrumDriver for TimexTC2048 {
     }
 
     #[inline(always)]
-    fn on_tstate(&mut self, _position: common_sinclair_zx_spectrum::timing::FramePosition) {
+    fn on_tstate(&mut self, _position: emu198x_common_sinclair_zx_spectrum::timing::FramePosition) {
         let release_after = TIMING_48K.tstates_per_frame;
         self.tape_release.advance(&mut self.tape, 1, release_after);
         self.recorder.advance(1);
         let ear = self.tape_release.input_level(&self.tape);
         if ear != self.speaker.ear {
             self.speaker.ear = ear;
-            let tstate =
-                common_sinclair_zx_spectrum::timing::FramePosition::new(self.hc, &TIMING_48K)
-                    .tstate(&TIMING_48K);
+            let tstate = emu198x_common_sinclair_zx_spectrum::timing::FramePosition::new(
+                self.hc,
+                &TIMING_48K,
+            )
+            .tstate(&TIMING_48K);
             self.audio.set_level(tstate, self.speaker.level());
         }
     }
@@ -526,7 +531,7 @@ mod tests {
 
     #[test]
     fn audio_controls_passthrough_round_trips() {
-        use common_sinclair_zx_spectrum::audio::SpeakerChannel;
+        use emu198x_common_sinclair_zx_spectrum::audio::SpeakerChannel;
         let mut m = TimexTC2048::new();
         let initial = m.audio_controls();
         assert!(initial.channel(SpeakerChannel::Speaker).enabled());

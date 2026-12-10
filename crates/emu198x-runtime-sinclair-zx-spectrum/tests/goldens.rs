@@ -11,14 +11,14 @@
 //!
 //! First run:
 //! ```sh
-//! UPDATE_GOLDENS=1 cargo test -p runtime-sinclair-zx-spectrum \
+//! UPDATE_GOLDENS=1 cargo test -p emu198x-runtime-sinclair-zx-spectrum \
 //!     --test goldens -- --include-ignored
 //! ```
 //! Eyeball the eight PNGs in `tests/goldens/`, commit them.
 //!
 //! Subsequent runs:
 //! ```sh
-//! cargo test -p runtime-sinclair-zx-spectrum --test goldens \
+//! cargo test -p emu198x-runtime-sinclair-zx-spectrum --test goldens \
 //!     -- --include-ignored
 //! ```
 //! Each test reads its golden, decodes to indexed bytes, and compares
@@ -28,14 +28,14 @@
 //! All tests are `#[ignore]`d so CI without ROMs stays green; the
 //! Code198x curriculum pipeline is the consumer that exercises them.
 
-use common_sinclair_zx_spectrum::SPECTRUM_PALETTE;
-use machine_sinclair_zx_spectrum_128k::Spectrum128K;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With16k;
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
-use machine_sinclair_zx_spectrum_plus2::SpectrumPlus2;
-use machine_sinclair_zx_spectrum_plus2a::SpectrumPlus2A;
-use machine_sinclair_zx_spectrum_plus2b::SpectrumPlus2B;
-use machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
+use emu198x_common_sinclair_zx_spectrum::SPECTRUM_PALETTE;
+use emu198x_machine_sinclair_zx_spectrum_128k::Spectrum128K;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With16k;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+use emu198x_machine_sinclair_zx_spectrum_plus2::SpectrumPlus2;
+use emu198x_machine_sinclair_zx_spectrum_plus2a::SpectrumPlus2A;
+use emu198x_machine_sinclair_zx_spectrum_plus2b::SpectrumPlus2B;
+use emu198x_machine_sinclair_zx_spectrum_plus3::SpectrumPlus3;
 use std::path::{Path, PathBuf};
 
 const FRAME_WIDTH: u32 = 352;
@@ -273,8 +273,8 @@ fn golden_spectrum_plus2_boot() {
     compare_or_update("spectrum-plus2", &machine.framebuffer);
 }
 
-fn load_plus3_roms<V: common_sinclair_zx_spectrum_amstrad_class::AmstradVariant>(
-    machine: &mut common_sinclair_zx_spectrum_amstrad_class::SpectrumAmstradClassCore<V>,
+fn load_plus3_roms<V: emu198x_common_sinclair_zx_spectrum_amstrad_class::AmstradVariant>(
+    machine: &mut emu198x_common_sinclair_zx_spectrum_amstrad_class::SpectrumAmstradClassCore<V>,
     dir: &Path,
 ) -> bool {
     for i in 0..4 {

@@ -1,7 +1,7 @@
 //! Fixed Timex TS2068 board over shared wiring.
-pub use common_timex_2068::TIMING_TS2068;
-pub use common_timex_2068::memory;
-use common_timex_2068::{Timex2068, TimexBoard, TimexModel};
+pub use emu198x_common_timex_2068::TIMING_TS2068;
+pub use emu198x_common_timex_2068::memory;
+use emu198x_common_timex_2068::{Timex2068, TimexBoard, TimexModel};
 /// Physical board selection.
 pub struct Board;
 impl TimexBoard for Board {
@@ -14,7 +14,7 @@ pub type TimexTS2068 = Timex2068<Board>;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use common_timex_2068::{MemoryBus, SpectrumDriver};
+    use emu198x_common_timex_2068::{MemoryBus, SpectrumDriver};
     fn guest() -> TimexTS2068 {
         let mut m = TimexTS2068::new();
         let mut rom = [0; 16384];

@@ -19,15 +19,15 @@
 //! are checked in; `EMU198X_SPECTRON_RESULTS_DIR` overrides their location.
 //! Missing reference PNGs fail rather than skip.
 
-use common_sinclair_zx_spectrum::keyboard::SpectrumKey;
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum::tape::TapeBlock;
-use common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
+use emu198x_common_sinclair_zx_spectrum::keyboard::SpectrumKey;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::tape::TapeBlock;
+use emu198x_common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
+use emu198x_machine_sinclair_zx_spectrum_128k::Spectrum128K;
 use format198x_sinclair_zx_spectrum_tap::{TapBlock, decode};
-use machine_sinclair_zx_spectrum_128k::Spectrum128K;
 use std::path::{Path, PathBuf};
 
-#[path = "../../common-sinclair-zx-spectrum/test-support/spectron.rs"]
+#[path = "../../emu198x-common-sinclair-zx-spectrum/test-support/spectron.rs"]
 mod spectron;
 use spectron::{assert_screen_matches_spectron, write_indexed_png};
 
@@ -241,7 +241,7 @@ fn run_to_completion(tap_filename: &str) -> Option<Spectrum128K> {
 /// HALT2INT prints through ROM 1 (48 BASIC). Reading that ROM bank
 /// directly keeps glyph decoding independent of the final paging state.
 fn screen_text_lines(machine: &Spectrum128K) -> Vec<String> {
-    common_sinclair_zx_spectrum::screen_text::decode_screen_text(
+    emu198x_common_sinclair_zx_spectrum::screen_text::decode_screen_text(
         // Glyphs from ROM 1 (48 BASIC) explicitly, so decoding does
         // not depend on whichever bank is paged in at capture time.
         |addr| machine.memory.read_rom_byte(1, addr),

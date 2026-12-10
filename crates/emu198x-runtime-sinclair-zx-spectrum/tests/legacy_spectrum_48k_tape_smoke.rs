@@ -21,15 +21,15 @@
 //! Missing reference PNGs fail rather than skip. See the reference inventory
 //! in `test-data/spectrum/spectron-results/README.md` for tape provenance.
 
-use common_sinclair_zx_spectrum::keyboard::SpectrumKey;
-use common_sinclair_zx_spectrum::memory::MemoryBus;
-use common_sinclair_zx_spectrum::tape::TapeBlock;
-use common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
+use emu198x_common_sinclair_zx_spectrum::keyboard::SpectrumKey;
+use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::tape::TapeBlock;
+use emu198x_common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
 use format198x_sinclair_zx_spectrum_tap::{TapBlock, decode};
-use machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
 use std::path::{Path, PathBuf};
 
-#[path = "../../common-sinclair-zx-spectrum/test-support/spectron.rs"]
+#[path = "../../emu198x-common-sinclair-zx-spectrum/test-support/spectron.rs"]
 mod spectron;
 use spectron::{assert_screen_matches_spectron, write_indexed_png};
 
@@ -158,7 +158,7 @@ fn read_indexed_png(path: &Path) -> Vec<u8> {
 /// screen cells against the loaded ROM's glyph table gives the test a stable
 /// semantic assertion without locking unrelated diagnostic fields.
 fn screen_text_lines(machine: &SpectrumIssue3With48k) -> Vec<String> {
-    common_sinclair_zx_spectrum::screen_text::decode_screen_text(
+    emu198x_common_sinclair_zx_spectrum::screen_text::decode_screen_text(
         |addr| machine.read(addr),
         |addr| machine.read(addr),
     )
