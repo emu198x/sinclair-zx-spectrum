@@ -55,7 +55,7 @@ emu198x-zilog-z80 = "0.9.1"
 [dev-dependencies]
 sha2 = { workspace = true }
 emu198x-common-sinclair-zx-spectrum-128k-class = { path = "../emu198x-common-sinclair-zx-spectrum-128k-class", version = "0.53.0" }
-emu198x-test-skip = { path = "../emu198x-test-skip", version = "0.1.0" }
+emu198x-test-skip = "0.1"
 criterion = { workspace = true }
 emu198x-common-sinclair-zx-spectrum = { path = "../emu198x-common-sinclair-zx-spectrum", version = "0.53.0", features = ["sna", "szx", "z80"] }
 png = { workspace = true }
