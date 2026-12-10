@@ -14,7 +14,7 @@ emu198x-common-sinclair-zx-spectrum = { path = "../emu198x-common-sinclair-zx-sp
 emu198x-common-sinclair-zx-spectrum-amstrad-class = { path = "../emu198x-common-sinclair-zx-spectrum-amstrad-class", version = "0.53.0" }
 
 [dev-dependencies]
-emu198x-test-skip = { path = "../emu198x-test-skip", version = "0.1.0" }
+emu198x-test-skip = "0.1"
 
 [lints]
 workspace = true
