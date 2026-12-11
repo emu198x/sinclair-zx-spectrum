@@ -1,6 +1,7 @@
 //! EDSK Rev5 integral multiple-sized fields contain preserved versions.
-//! Deterministic copy rotation follows accepted marginal-encoding-model policy,
-//! not a claim about physical flux. No ROM execution is claimed by this test.
+//! Deterministic copy rotation follows the µPD765A crate's disk model
+//! (<https://github.com/emu198x/nec-upd765a/blob/main/docs/disk-model.md>), not a
+//! claim about physical flux. No ROM execution is claimed by this test.
 use emu198x_common_sinclair_zx_spectrum_amstrad_class::{Plus3Marker, SpectrumAmstradClassCore};
 type Core = SpectrumAmstradClassCore<Plus3Marker>;
 
