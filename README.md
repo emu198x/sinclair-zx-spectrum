@@ -2,6 +2,40 @@
 
 The Sinclair ZX Spectrum family: shared Spectrum wiring and the 48K, 128K and Amstrad classes, every Sinclair and Amstrad board from the Issue 1 to the +3, the Pentagon, Scorpion and Timex clones, and the headless runtime.
 
+## Start with a green border
+
+Use the Issue 3 board to run a 48K Spectrum headlessly from your own Rust
+program. In a new Cargo binary, add this dependency:
+
+```toml
+[dependencies]
+emu198x-machine-sinclair-zx-spectrum-issue3 = "=0.53.3"
+```
+
+Replace `src/main.rs` with:
+
+```rust
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+
+fn main() {
+    let mut rom = [0; 16 * 1024];
+    // LD A,4; OUT ($FE),A; JR back to the JR.
+    rom[..6].copy_from_slice(&[0x3e, 4, 0xd3, 0xfe, 0x18, 0xfe]);
+    let mut spectrum = SpectrumIssue3With48k::with_board_rom(rom);
+    spectrum.run_frame();
+    assert_eq!(spectrum.border_color(), 4);
+    println!("Green border: {}", spectrum.border_color());
+}
+```
+
+`cargo run` prints `Green border: 4`. This example supplies its own ROM bytes;
+it doesn't need Sinclair firmware or an Emu198x installation. The Z80 writes
+colour 4 (green) to port `$FE`, then loops in place. For model selection and
+media handling instead of a single board, start with the
+[Spectrum runtime](crates/emu198x-runtime-sinclair-zx-spectrum).
+
+## Crates
+
 | Crate | Registry |
 |---|---|
 | [`emu198x-common-sinclair-zx-spectrum`](crates/emu198x-common-sinclair-zx-spectrum) | [crates.io](https://crates.io/crates/emu198x-common-sinclair-zx-spectrum) |
