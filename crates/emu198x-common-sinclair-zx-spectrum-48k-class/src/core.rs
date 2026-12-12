@@ -40,6 +40,8 @@ use crate::variant::Variant48kClass;
 
 const AUDIO_SAMPLE_RATE: u32 = 44_100;
 
+type CpuBusObserver = Box<dyn FnMut(u32, &Z80) + Send + Sync>;
+
 fn cpu_hz() -> u32 {
     (TIMING_48K.master_hz / u64::from(TIMING_48K.cpu_divisor)) as u32
 }
@@ -66,6 +68,8 @@ pub struct SpectrumMachineCore<M: MemoryBus, V: Variant48kClass> {
     /// machine, not what a debugger happened to be collecting.
     #[serde(skip)]
     io_trace: IoTrace,
+    #[serde(skip)]
+    cpu_bus_observer: Option<CpuBusObserver>,
     ula: FerrantiUla,
     memory: M,
     keyboard: KeyboardMatrix,
@@ -133,6 +137,7 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
             board: V::BOARD,
             z80: Z80::new(),
             io_trace: IoTrace::default(),
+            cpu_bus_observer: None,
             ula: FerrantiUla::new(revision),
             memory,
             keyboard: KeyboardMatrix::new(),
@@ -327,6 +332,14 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
     #[must_use]
     pub fn z80_mut(&mut self) -> &mut Z80 {
         &mut self.z80
+    }
+
+    /// Observes CPU pins on each granted master half-cycle after bus service.
+    ///
+    /// The timestamp is relative to the current video frame. The observer is
+    /// host diagnostic state and is excluded from snapshots.
+    pub fn observe_cpu_bus(&mut self, observer: impl FnMut(u32, &Z80) + Send + Sync + 'static) {
+        self.cpu_bus_observer = Some(Box::new(observer));
     }
 
     /// Returns the Ferranti ULA. Used by waypoint tests that need
@@ -836,6 +849,9 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumDriver for SpectrumMachineCore<M,
             self.io_trace.record(read_pc, read_port, read_data, false);
         }
         self.handle_bus();
+        if let Some(observe) = &mut self.cpu_bus_observer {
+            observe(self.hc, &self.z80);
+        }
     }
 
     #[inline(always)]
@@ -1601,6 +1617,22 @@ mod io_trace_tests {
         let mut machine = Spectrum48k::new();
         machine.port_write(0x00FE, 0x02);
         assert!(machine.take_io_trace().is_empty());
+    }
+
+    #[test]
+    fn bus_observation_leaves_snapshot_bytes_unchanged_and_stops_on_restore() {
+        let mut observed = Spectrum48k::new();
+        let mut plain = Spectrum48k::new();
+        observed.observe_cpu_bus(|_, _| {});
+        observed.advance_halfcycles(137);
+        plain.advance_halfcycles(137);
+        let bytes = serde_json::to_vec(&observed).expect("encode observed machine");
+        assert_eq!(
+            bytes,
+            serde_json::to_vec(&plain).expect("encode plain machine")
+        );
+        let restored: Spectrum48k = serde_json::from_slice(&bytes).expect("decode");
+        assert!(restored.cpu_bus_observer.is_none());
     }
 
     /// The buffer is host-side and deliberately outside the snapshot.
