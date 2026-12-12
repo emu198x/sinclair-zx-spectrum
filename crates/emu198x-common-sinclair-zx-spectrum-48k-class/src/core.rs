@@ -40,7 +40,10 @@ use crate::variant::Variant48kClass;
 
 const AUDIO_SAMPLE_RATE: u32 = 44_100;
 
-type CpuBusObserver = Box<dyn FnMut(u32, &Z80) + Send + Sync>;
+// A callback can own mutable host state. Poison it on panic so a caller
+// that catches the unwind cannot silently reuse a partial trace. The
+// machine keeps its unwind-safety traits without restricting observers.
+type CpuBusObserver = Box<std::sync::Mutex<dyn FnMut(u32, &Z80) + Send + Sync>>;
 
 fn cpu_hz() -> u32 {
     (TIMING_48K.master_hz / u64::from(TIMING_48K.cpu_divisor)) as u32
@@ -339,7 +342,7 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
     /// The timestamp is relative to the current video frame. The observer is
     /// host diagnostic state and is excluded from snapshots.
     pub fn observe_cpu_bus(&mut self, observer: impl FnMut(u32, &Z80) + Send + Sync + 'static) {
-        self.cpu_bus_observer = Some(Box::new(observer));
+        self.cpu_bus_observer = Some(Box::new(std::sync::Mutex::new(observer)));
     }
 
     /// Returns the Ferranti ULA. Used by waypoint tests that need
@@ -849,8 +852,8 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumDriver for SpectrumMachineCore<M,
             self.io_trace.record(read_pc, read_port, read_data, false);
         }
         self.handle_bus();
-        if let Some(observe) = &mut self.cpu_bus_observer {
-            observe(self.hc, &self.z80);
+        if let Some(observe) = &self.cpu_bus_observer {
+            observe.lock().expect("CPU bus observer panicked")(self.hc, &self.z80);
         }
     }
 
