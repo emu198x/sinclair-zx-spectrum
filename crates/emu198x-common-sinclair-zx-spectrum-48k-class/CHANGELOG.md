@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.4](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-common-sinclair-zx-spectrum-48k-class-v0.53.3...emu198x-common-sinclair-zx-spectrum-48k-class-v0.53.4) - 2026-12-12
+
+### Added
+
+- expose granted 48K CPU half-cycles for performance replay
+
+### Fixed
+
+- preserve unwind safety when tracing CPU bus activity
+
 ### Changed
 
 - First release under the `emu198x-common-sinclair-zx-spectrum-48k-class` name. Until now the crate was
