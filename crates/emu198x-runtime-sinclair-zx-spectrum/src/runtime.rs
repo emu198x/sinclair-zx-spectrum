@@ -1022,14 +1022,10 @@ impl<M: SpectrumMachine> SpectrumRuntime<M> {
                 .iter()
                 .map(|&v| u16::from(v))
                 .collect();
-            // Only the measured 48K family model is claimed here. Other ULA
-            // and SCLD variants need their own electrical models.
-            let signal = (matches!(
-                self.profile.profile_id.as_str(),
-                "sinclair-zx-spectrum-16k-pal"
-                    | "sinclair-zx-spectrum-48k-pal"
-                    | "sinclair-zx-spectrum-plus-pal"
-            ) && self.machine.frame_halfcycles()
+            let signal = (Model::ALL.iter().any(|model| {
+                model.has_composite_signal()
+                    && model.profile_id() == self.profile.profile_id.as_str()
+            }) && self.machine.frame_halfcycles()
                 == emu198x_common_sinclair_zx_spectrum::timing::TIMING_48K.halfcycles_per_frame
                 && M::FRAME_WIDTH == 352)
                 .then_some(emu198x_shell::SignalFrame {

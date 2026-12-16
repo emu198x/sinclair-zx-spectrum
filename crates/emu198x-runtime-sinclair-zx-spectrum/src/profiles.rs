@@ -105,6 +105,19 @@ impl Model {
         }
     }
 
+    /// Whether the machine's composite output is modelled, so that its frames
+    /// carry a signal a television or monitor can decode.
+    ///
+    /// Only the boards with a 6C ULA are claimed: they are what the levels in
+    /// `signal` describe. The 5C ULAs of Issues 1 and 2, the later Spectrums
+    /// and the clones need electrical models of their own.
+    pub(crate) fn has_composite_signal(self) -> bool {
+        self.physical_board().is_some_and(|board| {
+            board.ula_family()
+                == emu198x_common_sinclair_zx_spectrum_48k_class::UlaRevision::Ferranti6C
+        })
+    }
+
     /// Fitted RAM for a classic physical board profile.
     #[must_use]
     pub const fn ram_kib(self) -> Option<u16> {
