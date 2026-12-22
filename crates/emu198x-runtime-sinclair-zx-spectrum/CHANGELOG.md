@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.6](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.53.5...emu198x-runtime-sinclair-zx-spectrum-v0.53.6) - 2026-12-22
+
+### Added
+
+- install BASIC in the 128K editor from a browser host
+- read paging state and RAM banks on the 128K machines
+
+### Fixed
+
+- put long BASIC programs in the bank BASIC runs with
+
 ## [0.53.5](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.53.4...emu198x-runtime-sinclair-zx-spectrum-v0.53.5) - 2026-12-16
 
 ### Fixed

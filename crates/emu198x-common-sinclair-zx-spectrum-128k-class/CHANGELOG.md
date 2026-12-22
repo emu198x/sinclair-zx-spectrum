@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.5](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-common-sinclair-zx-spectrum-128k-class-v0.53.4...emu198x-common-sinclair-zx-spectrum-128k-class-v0.53.5) - 2026-12-22
+
+### Added
+
+- read paging state and RAM banks on the 128K machines
+
 ## [0.53.4](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-common-sinclair-zx-spectrum-128k-class-v0.53.3...emu198x-common-sinclair-zx-spectrum-128k-class-v0.53.4) - 2026-12-12
 
 ### Dependencies
