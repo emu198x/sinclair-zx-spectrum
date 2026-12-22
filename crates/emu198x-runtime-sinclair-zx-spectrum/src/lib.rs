@@ -39,7 +39,7 @@ pub use autoload::{
 };
 pub use basic_loader::{
     DEFAULT_BASIC_LOADER_BOOT_FRAMES, LoadBasicError, LoadBasicResult, load_basic_program,
-    load_basic_program_with_writer,
+    load_basic_program_on_model_with_writer, load_basic_program_with_writer,
 };
 pub use emu198x_common_sinclair_zx_spectrum::BlockSeek;
 pub use emu198x_common_sinclair_zx_spectrum::{AudioControls, SpeakerChannel};
