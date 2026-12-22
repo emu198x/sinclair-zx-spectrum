@@ -129,6 +129,11 @@ impl MemoryPentagon {
         &self.ram[bank]
     }
 
+    /// A RAM bank to write, whatever is paged in.
+    pub fn ram_bank_mut(&mut self, bank: usize) -> &mut [u8; 16384] {
+        &mut self.ram[bank]
+    }
+
     pub fn current_bank(&self) -> u8 {
         self.paging & 0x07
     }

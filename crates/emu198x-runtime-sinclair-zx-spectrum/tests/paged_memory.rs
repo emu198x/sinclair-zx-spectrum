@@ -42,6 +42,14 @@ fn a_bank_reads_the_same_paged_in_or_out() {
         assert_eq!(machine.read_ram_bank(8, 0), None);
         assert_eq!(machine.read_ram_bank(0, 0x4000), None);
         assert_eq!(query(&machine, "paging.port_7ffd"), Some(json!(0)));
+
+        // BASIC runs with bank 0 at $C000, whatever the editor has there.
+        machine.port_write(0x7FFD, 7);
+        machine.write_basic_byte(0xC123, 0x66);
+        assert_eq!(machine.read_byte(0xC123), 0);
+        assert_eq!(machine.read_ram_bank(0, 0x0123), Some(0x66));
+        assert!(!machine.write_ram_bank(8, 0, 1));
+        assert!(!machine.write_ram_bank(0, 0x4000, 1));
     }
 }
 
@@ -60,7 +68,9 @@ fn a_locked_latch_keeps_the_value_that_locked_it() {
 
 #[test]
 fn a_48k_has_no_banks_or_paging() {
-    let machine = machine(Model::SpectrumIssue3Ram48kPal);
+    let mut machine = machine(Model::SpectrumIssue3Ram48kPal);
     assert_eq!(machine.read_ram_bank(0, 0), None);
+    machine.write_basic_byte(0xC123, 0x66);
+    assert_eq!(machine.read_byte(0xC123), 0x66);
     assert_eq!(query(&machine, "paging.port_7ffd"), None);
 }
