@@ -70,6 +70,19 @@ pub trait SpectrumLiveAccess {
     /// Direct chip-RAM byte read. Used by basic-loader tests to
     /// verify the installed program; not on any production path.
     fn read_byte(&self, addr: u16) -> u8;
+    /// Writes one byte of a 16 KiB RAM bank, whether or not it is paged in.
+    /// Returns whether the machine has that bank and offset.
+    fn write_ram_bank(&mut self, _bank: u8, _offset: u16, _value: u8) -> bool {
+        false
+    }
+    /// Writes one byte where a BASIC program will find it. From `$C000` that
+    /// is bank 0, which BASIC runs with. The 128K editor has its own bank 7
+    /// there while it waits for a key, so a plain write would miss.
+    fn write_basic_byte(&mut self, addr: u16, value: u8) {
+        if addr < 0xC000 || !self.write_ram_bank(0, addr - 0xC000, value) {
+            self.write_byte(addr, value);
+        }
+    }
     /// Reads one byte of a 16 KiB RAM bank, whether or not it is paged in.
     /// `None` for a machine without `$7FFD` banks, a bank it does not have,
     /// or an offset past the end of the bank.
@@ -172,6 +185,10 @@ impl<M: SpectrumMachine> SpectrumLiveAccess for SpectrumRuntime<M> {
 
     fn read_ram_bank(&self, bank: u8, offset: u16) -> Option<u8> {
         self.machine().read_ram_bank(bank, offset)
+    }
+
+    fn write_ram_bank(&mut self, bank: u8, offset: u16, value: u8) -> bool {
+        self.machine_mut().write_ram_bank(bank, offset, value)
     }
 
     fn tape_is_playing(&self) -> bool {
@@ -1130,6 +1147,10 @@ impl SpectrumLiveAccess for SpectrumRuntimeKind {
 
     fn read_ram_bank(&self, bank: u8, offset: u16) -> Option<u8> {
         match_kind!(self, |rt| rt.read_ram_bank(bank, offset))
+    }
+
+    fn write_ram_bank(&mut self, bank: u8, offset: u16, value: u8) -> bool {
+        match_kind!(self, |rt| rt.write_ram_bank(bank, offset, value))
     }
 
     fn tape_is_playing(&self) -> bool {

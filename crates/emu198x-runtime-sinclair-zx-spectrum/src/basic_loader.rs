@@ -126,12 +126,13 @@ where
         run,
         max_boot_frames,
         native_editor,
-        |session, addr, byte| session.machine_mut().write_byte(addr, byte),
+        |session, addr, byte| session.machine_mut().write_basic_byte(addr, byte),
     )
 }
 
 /// Installs BASIC into the 48K editor through a driver with direct RAM access.
 /// The writer must update the same machine that the driver runs and queries.
+/// Use [`SpectrumLiveAccess::write_basic_byte`] for it.
 /// This keeps browser and native hosts on the same ROM boot and RUN path.
 ///
 /// # Errors

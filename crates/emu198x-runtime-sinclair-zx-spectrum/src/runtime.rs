@@ -370,6 +370,12 @@ pub trait SpectrumMachine: Serialize + for<'de> Deserialize<'de> + SpectrumDrive
         None
     }
 
+    /// Writes one byte of a 16 KiB RAM bank, whether or not it is paged in.
+    /// Returns whether the machine has that bank and offset.
+    fn write_ram_bank(&mut self, _bank: u8, _offset: u16, _value: u8) -> bool {
+        false
+    }
+
     /// Writes one byte into the machine's CPU-visible address space.
     /// Writes to ROM regions are silently dropped by the underlying
     /// memory bus. Used by host-side helpers that poke RAM directly,

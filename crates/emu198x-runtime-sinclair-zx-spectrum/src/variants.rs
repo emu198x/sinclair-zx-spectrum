@@ -876,6 +876,18 @@ impl SpectrumMachine for Spectrum128K {
             .get(usize::from(offset))
             .copied()
     }
+
+    fn write_ram_bank(&mut self, bank: u8, offset: u16, value: u8) -> bool {
+        if bank >= 8 {
+            return false;
+        }
+        let bank = self.memory.ram_bank_mut(usize::from(bank));
+        let Some(byte) = bank.get_mut(usize::from(offset)) else {
+            return false;
+        };
+        *byte = value;
+        true
+    }
     fn write_byte(&mut self, addr: u16, value: u8) {
         self.memory.write(addr, value);
     }
@@ -1115,6 +1127,18 @@ impl SpectrumMachine for SpectrumPlus2 {
             .then(|| self.memory.ram_bank(usize::from(bank)))?
             .get(usize::from(offset))
             .copied()
+    }
+
+    fn write_ram_bank(&mut self, bank: u8, offset: u16, value: u8) -> bool {
+        if bank >= 8 {
+            return false;
+        }
+        let bank = self.memory.ram_bank_mut(usize::from(bank));
+        let Some(byte) = bank.get_mut(usize::from(offset)) else {
+            return false;
+        };
+        *byte = value;
+        true
     }
     fn write_byte(&mut self, addr: u16, value: u8) {
         self.memory.write(addr, value);
@@ -1422,6 +1446,18 @@ impl<V: AmstradVariant> SpectrumMachine for SpectrumAmstradClassCore<V> {
             .get(usize::from(offset))
             .copied()
     }
+
+    fn write_ram_bank(&mut self, bank: u8, offset: u16, value: u8) -> bool {
+        if bank >= 8 {
+            return false;
+        }
+        let bank = self.memory.ram_bank_mut(usize::from(bank));
+        let Some(byte) = bank.get_mut(usize::from(offset)) else {
+            return false;
+        };
+        *byte = value;
+        true
+    }
     fn write_byte(&mut self, addr: u16, value: u8) {
         self.memory.write(addr, value);
     }
@@ -1705,6 +1741,18 @@ impl SpectrumMachine for Pentagon128 {
             .then(|| self.memory.ram_bank(usize::from(bank)))?
             .get(usize::from(offset))
             .copied()
+    }
+
+    fn write_ram_bank(&mut self, bank: u8, offset: u16, value: u8) -> bool {
+        if bank >= 8 {
+            return false;
+        }
+        let bank = self.memory.ram_bank_mut(usize::from(bank));
+        let Some(byte) = bank.get_mut(usize::from(offset)) else {
+            return false;
+        };
+        *byte = value;
+        true
     }
     fn write_byte(&mut self, addr: u16, value: u8) {
         self.memory.write(addr, value);
