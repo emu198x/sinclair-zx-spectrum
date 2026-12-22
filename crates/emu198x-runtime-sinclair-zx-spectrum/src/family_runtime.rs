@@ -601,6 +601,10 @@ impl FamilyRuntime for SpectrumRuntimeKind {
         crate::profile_for(model)
     }
 
+    fn known_firmware(model: crate::Model) -> &'static [emu198x_shell::KnownFirmware] {
+        crate::known_firmware::known_firmware(model)
+    }
+
     fn rom_convention() -> emu198x_shell::RomConvention {
         // The bundles sit directly under the root, each in its own
         // directory, so the root is the ROM directory.

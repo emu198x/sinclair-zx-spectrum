@@ -17,6 +17,7 @@ mod board_runtime;
 mod debug;
 mod family_runtime;
 mod input;
+mod known_firmware;
 mod pentagon_128;
 mod profiles;
 mod profiling;

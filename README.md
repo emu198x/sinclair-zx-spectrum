@@ -34,6 +34,11 @@ colour 4 (green) to port `$FE`, then loops in place. For model selection and
 media handling instead of a single board, start with the
 [Spectrum runtime](crates/emu198x-runtime-sinclair-zx-spectrum).
 
+The runtime recognises the ROMs in MAME's `spectrum`, `spec128`, `specpls2`,
+`specpl2a`, `specpls3`, `pentagon`, `scorpio`, `tc2048` and `ts2068` sets by
+checksum, so it finds them in the ROM directory as zips or loose files under any
+name. The Pentagon's optional TR-DOS ROM is still found by name only.
+
 ## Crates
 
 | Crate | Registry |
