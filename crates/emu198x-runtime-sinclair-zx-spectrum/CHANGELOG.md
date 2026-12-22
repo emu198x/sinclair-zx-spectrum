@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.0](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.53.6...emu198x-runtime-sinclair-zx-spectrum-v0.54.0) - 2026-12-22
+
+### Added
+
+- [**breaking**] recognise ROMs by checksum and move to shell 0.45
+
 ## [0.53.6](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.53.5...emu198x-runtime-sinclair-zx-spectrum-v0.53.6) - 2026-12-22
 
 ### Added
