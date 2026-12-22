@@ -360,6 +360,20 @@ impl Model {
         }
     }
 
+    /// Whether BASIC programs are typed into the 128K-era editor, which
+    /// spells keywords out, and not the 48K's one-key keyword editor.
+    #[must_use]
+    pub const fn has_native_editor(self) -> bool {
+        matches!(
+            self,
+            Self::Spectrum128KPal
+                | Self::SpectrumPlus2
+                | Self::SpectrumPlus2A
+                | Self::SpectrumPlus2B
+                | Self::SpectrumPlus3
+        )
+    }
+
     /// The model a variant id names.
     #[must_use]
     pub fn from_variant_id(id: &str) -> Option<Self> {

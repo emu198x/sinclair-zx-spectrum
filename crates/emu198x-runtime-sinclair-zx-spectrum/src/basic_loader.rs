@@ -116,15 +116,10 @@ where
     R: MachineCore + SpectrumLiveAccess,
     Q: SessionQueryProvider<R>,
 {
-    let native_editor = [
-        Model::Spectrum128KPal,
-        Model::SpectrumPlus2,
-        Model::SpectrumPlus2A,
-        Model::SpectrumPlus2B,
-        Model::SpectrumPlus3,
-    ]
-    .iter()
-    .any(|model| model.profile_id() == session.machine().profile().profile_id.as_str());
+    let native_editor = Model::ALL
+        .into_iter()
+        .filter(|model| model.has_native_editor())
+        .any(|model| model.profile_id() == session.machine().profile().profile_id.as_str());
     load_basic_program_in_editor(
         session,
         program,
@@ -149,6 +144,30 @@ pub fn load_basic_program_with_writer<D: SessionDriver>(
     write: impl FnMut(&mut D, u16, u8),
 ) -> Result<LoadBasicResult, LoadBasicError> {
     load_basic_program_in_editor(session, program, run, max_boot_frames, false, write)
+}
+
+/// Installs BASIC as [`load_basic_program_with_writer`] does, in the editor
+/// `model` starts from: the native editor on the machines that have one (see
+/// [`Model::has_native_editor`]), the keyword editor on the rest.
+///
+/// # Errors
+/// Returns the same validation, boot and prompt errors as [`load_basic_program`].
+pub fn load_basic_program_on_model_with_writer<D: SessionDriver>(
+    session: &mut D,
+    model: Model,
+    program: &BasicProgram,
+    run: bool,
+    max_boot_frames: u32,
+    write: impl FnMut(&mut D, u16, u8),
+) -> Result<LoadBasicResult, LoadBasicError> {
+    load_basic_program_in_editor(
+        session,
+        program,
+        run,
+        max_boot_frames,
+        model.has_native_editor(),
+        write,
+    )
 }
 
 fn load_basic_program_in_editor<D: SessionDriver>(
