@@ -1,4 +1,4 @@
-{"t":"header","format":"debug198x","format_version":"0.1","tool":"asm198x","tool_version":"0.0.53","cpu":"z80","dialect":"pasmo","sources":["test-data/sinclair/zx-spectrum/routine-profile/calls.asm"]}
+{"t":"header","format":"debug198x","format_version":"0.1","tool":"asm198x","tool_version":"0.0.94","cpu":"z80","dialect":"pasmonext","sources":["test-data/sinclair/zx-spectrum/routine-profile/calls.asm"]}
 {"t":"section","id":0,"name":"main","base":49152}
 {"t":"symbol","name":"main","kind":"entry","section":0,"offset":0}
 {"t":"symbol","name":"end_main","kind":"label","section":0,"offset":7}

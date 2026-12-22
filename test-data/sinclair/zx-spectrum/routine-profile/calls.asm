@@ -1,5 +1,5 @@
 ; Explicit routine extents: main..end_main and work..end_work.
-; asm198x --dialect pasmo --debug test-data/sinclair/zx-spectrum/routine-profile/calls.asm -o test-data/sinclair/zx-spectrum/routine-profile/calls.bin
+; asm198x --dialect pasmonext --cpu z80 --debug test-data/sinclair/zx-spectrum/routine-profile/calls.asm -o test-data/sinclair/zx-spectrum/routine-profile/calls.bin
         org $c000
 main:   call work
         call work
