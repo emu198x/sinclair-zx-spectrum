@@ -110,6 +110,25 @@ impl MemoryPentagon {
         }
     }
 
+    /// The value the `$7FFD` latch holds. Writes made while paging is locked
+    /// never reach it.
+    #[must_use]
+    pub const fn port_7ffd(&self) -> u8 {
+        self.paging
+    }
+
+    /// Whether bit 5 of `$7FFD` has locked paging until reset.
+    #[must_use]
+    pub const fn is_paging_locked(&self) -> bool {
+        self.locked
+    }
+
+    /// A RAM bank, whatever is paged in.
+    #[must_use]
+    pub fn ram_bank(&self, bank: usize) -> &[u8; 16384] {
+        &self.ram[bank]
+    }
+
     pub fn current_bank(&self) -> u8 {
         self.paging & 0x07
     }

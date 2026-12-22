@@ -142,6 +142,20 @@ impl MemoryPlus {
         self.paging_1ffd = val;
     }
 
+    /// The value the `$7FFD` latch holds. Writes made while paging is locked
+    /// never reach it.
+    #[must_use]
+    pub const fn port_7ffd(&self) -> u8 {
+        self.paging_7ffd
+    }
+
+    /// The value the `$1FFD` latch holds. Writes made while paging is locked
+    /// never reach it.
+    #[must_use]
+    pub const fn port_1ffd(&self) -> u8 {
+        self.paging_1ffd
+    }
+
     /// Is special paging mode active?
     fn special_mode(&self) -> bool {
         self.paging_1ffd & 0x01 != 0

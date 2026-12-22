@@ -362,6 +362,14 @@ pub trait SpectrumMachine: Serialize + for<'de> Deserialize<'de> + SpectrumDrive
     /// reads ROM glyphs at $3D00 and screen RAM at $4000.
     fn read_byte(&self, addr: u16) -> u8;
 
+    /// Reads one byte of a 16 KiB RAM bank, whether or not it is paged in.
+    /// `None` for a machine without `$7FFD` banks, a bank it does not have,
+    /// or an offset past the end of the bank.
+    #[must_use]
+    fn read_ram_bank(&self, _bank: u8, _offset: u16) -> Option<u8> {
+        None
+    }
+
     /// Writes one byte into the machine's CPU-visible address space.
     /// Writes to ROM regions are silently dropped by the underlying
     /// memory bus. Used by host-side helpers that poke RAM directly,

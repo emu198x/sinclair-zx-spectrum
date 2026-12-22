@@ -70,6 +70,12 @@ pub trait SpectrumLiveAccess {
     /// Direct chip-RAM byte read. Used by basic-loader tests to
     /// verify the installed program; not on any production path.
     fn read_byte(&self, addr: u16) -> u8;
+    /// Reads one byte of a 16 KiB RAM bank, whether or not it is paged in.
+    /// `None` for a machine without `$7FFD` banks, a bank it does not have,
+    /// or an offset past the end of the bank.
+    fn read_ram_bank(&self, _bank: u8, _offset: u16) -> Option<u8> {
+        None
+    }
     /// `true` while tape transport is active. Used by autoload tests
     /// to confirm the helper started playback before returning.
     fn tape_is_playing(&self) -> bool;
@@ -162,6 +168,10 @@ impl<M: SpectrumMachine> SpectrumLiveAccess for SpectrumRuntime<M> {
 
     fn read_byte(&self, addr: u16) -> u8 {
         self.machine().read_byte(addr)
+    }
+
+    fn read_ram_bank(&self, bank: u8, offset: u16) -> Option<u8> {
+        self.machine().read_ram_bank(bank, offset)
     }
 
     fn tape_is_playing(&self) -> bool {
@@ -1116,6 +1126,10 @@ impl SpectrumLiveAccess for SpectrumRuntimeKind {
 
     fn read_byte(&self, addr: u16) -> u8 {
         match_kind!(self, |rt| rt.read_byte(addr))
+    }
+
+    fn read_ram_bank(&self, bank: u8, offset: u16) -> Option<u8> {
+        match_kind!(self, |rt| rt.read_ram_bank(bank, offset))
     }
 
     fn tape_is_playing(&self) -> bool {
