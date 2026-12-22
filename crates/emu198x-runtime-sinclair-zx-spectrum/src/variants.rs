@@ -338,21 +338,42 @@ const SPECTRUM_48K_QUERY_PATHS: &[&str] = &[
 // Issue 2 / Issue 3 boards, so it exposes exactly the same query
 // surface. Kept as its own constant rather than aliased so any future
 // 16K-only path lands in one obvious place.
-const SPECTRUM_128K_QUERY_PATHS: &[&str] = &["boot.detected", "boot.reason", "boot.row"];
+const SPECTRUM_128K_QUERY_PATHS: &[&str] = &[
+    "boot.detected",
+    "boot.reason",
+    "boot.row",
+    "paging.port_7ffd",
+    "paging.locked",
+];
 
 // +2 shares the 128K's chip set and so exposes the same query surface.
 // Distinct constant so any future +2-only path lands in one place.
-const SPECTRUM_PLUS2_QUERY_PATHS: &[&str] = &["boot.detected", "boot.reason", "boot.row"];
+const SPECTRUM_PLUS2_QUERY_PATHS: &[&str] = &[
+    "boot.detected",
+    "boot.reason",
+    "boot.row",
+    "paging.port_7ffd",
+    "paging.locked",
+];
 
 const SPECTRUM_PLUS_QUERY_PATHS: &[&str] = &[
     "boot.detected",
     "boot.reason",
     "boot.row",
     "plus.disk_slot_supported",
+    "paging.port_7ffd",
+    "paging.port_1ffd",
+    "paging.locked",
 ];
 
-const PENTAGON_128_QUERY_PATHS: &[&str] =
-    &["boot.detected", "boot.reason", "boot.row", "kempston.state"];
+const PENTAGON_128_QUERY_PATHS: &[&str] = &[
+    "boot.detected",
+    "boot.reason",
+    "boot.row",
+    "kempston.state",
+    "paging.port_7ffd",
+    "paging.locked",
+];
 
 const SCORPION_ZS256_QUERY_PATHS: &[&str] =
     &["boot.detected", "boot.reason", "boot.row", "kempston.state"];
@@ -428,6 +449,26 @@ fn resolve_ay_path(ay: &Ay3_8912, path: &str) -> Result<Option<QueryResult>, Que
         return Ok(None);
     }
     Ok(chip_field(path, "ay", ay_snapshot(ay)))
+}
+
+/// Resolves the `paging.*` paths: what the paging latches hold and whether
+/// they are locked. `port_1ffd` is `None` on a machine without that port.
+fn paging_value(
+    path: &str,
+    port_7ffd: u8,
+    port_1ffd: Option<u8>,
+    locked: bool,
+) -> Option<QueryResult> {
+    let value = match path {
+        "paging.port_7ffd" => json!(port_7ffd),
+        "paging.port_1ffd" => json!(port_1ffd?),
+        "paging.locked" => json!(locked),
+        _ => return None,
+    };
+    Some(QueryResult {
+        path: path.to_owned(),
+        value,
+    })
 }
 
 /// The 48K's machine interface, for every board that runs the 48K's ROM and
@@ -829,6 +870,12 @@ impl SpectrumMachine for Spectrum128K {
     fn read_byte(&self, addr: u16) -> u8 {
         self.memory.read(addr)
     }
+    fn read_ram_bank(&self, bank: u8, offset: u16) -> Option<u8> {
+        (bank < 8)
+            .then(|| self.memory.ram_bank(usize::from(bank)))?
+            .get(usize::from(offset))
+            .copied()
+    }
     fn write_byte(&mut self, addr: u16, value: u8) {
         self.memory.write(addr, value);
     }
@@ -870,6 +917,14 @@ impl SpectrumMachine for Spectrum128K {
     fn resolve_variant_query(&self, path: &str) -> Result<Option<QueryResult>, QueryError> {
         if COMMON_BOOT_PATHS.contains(&path) {
             return resolve_boot_path(self, SPECTRUM_128K_BANNERS, path);
+        }
+        if let Some(value) = paging_value(
+            path,
+            self.memory.port_7ffd(),
+            None,
+            self.memory.is_paging_locked(),
+        ) {
+            return Ok(Some(value));
         }
         if is_chip(path, "ay") {
             return resolve_ay_path(&self.ay, path);
@@ -1055,6 +1110,12 @@ impl SpectrumMachine for SpectrumPlus2 {
     fn read_byte(&self, addr: u16) -> u8 {
         self.memory.read(addr)
     }
+    fn read_ram_bank(&self, bank: u8, offset: u16) -> Option<u8> {
+        (bank < 8)
+            .then(|| self.memory.ram_bank(usize::from(bank)))?
+            .get(usize::from(offset))
+            .copied()
+    }
     fn write_byte(&mut self, addr: u16, value: u8) {
         self.memory.write(addr, value);
     }
@@ -1094,6 +1155,14 @@ impl SpectrumMachine for SpectrumPlus2 {
     fn resolve_variant_query(&self, path: &str) -> Result<Option<QueryResult>, QueryError> {
         if COMMON_BOOT_PATHS.contains(&path) {
             return resolve_boot_path(self, SPECTRUM_PLUS2_BANNERS, path);
+        }
+        if let Some(value) = paging_value(
+            path,
+            self.memory.port_7ffd(),
+            None,
+            self.memory.is_paging_locked(),
+        ) {
+            return Ok(Some(value));
         }
         if is_chip(path, "ay") {
             return resolve_ay_path(&self.ay, path);
@@ -1347,6 +1416,12 @@ impl<V: AmstradVariant> SpectrumMachine for SpectrumAmstradClassCore<V> {
     fn read_byte(&self, addr: u16) -> u8 {
         self.memory.read(addr)
     }
+    fn read_ram_bank(&self, bank: u8, offset: u16) -> Option<u8> {
+        (bank < 8)
+            .then(|| self.memory.ram_bank(usize::from(bank)))?
+            .get(usize::from(offset))
+            .copied()
+    }
     fn write_byte(&mut self, addr: u16, value: u8) {
         self.memory.write(addr, value);
     }
@@ -1388,6 +1463,14 @@ impl<V: AmstradVariant> SpectrumMachine for SpectrumAmstradClassCore<V> {
     fn resolve_variant_query(&self, path: &str) -> Result<Option<QueryResult>, QueryError> {
         if COMMON_BOOT_PATHS.contains(&path) {
             return resolve_boot_path(self, SPECTRUM_PLUS_BANNERS, path);
+        }
+        if let Some(value) = paging_value(
+            path,
+            self.memory.port_7ffd(),
+            Some(self.memory.port_1ffd()),
+            self.memory.is_paging_locked(),
+        ) {
+            return Ok(Some(value));
         }
         if is_chip(path, "ay") {
             return resolve_ay_path(&self.ay, path);
@@ -1617,6 +1700,12 @@ impl SpectrumMachine for Pentagon128 {
     fn read_byte(&self, addr: u16) -> u8 {
         self.memory.read(addr)
     }
+    fn read_ram_bank(&self, bank: u8, offset: u16) -> Option<u8> {
+        (bank < 8)
+            .then(|| self.memory.ram_bank(usize::from(bank)))?
+            .get(usize::from(offset))
+            .copied()
+    }
     fn write_byte(&mut self, addr: u16, value: u8) {
         self.memory.write(addr, value);
     }
@@ -1689,6 +1778,14 @@ impl SpectrumMachine for Pentagon128 {
     fn resolve_variant_query(&self, path: &str) -> Result<Option<QueryResult>, QueryError> {
         if COMMON_BOOT_PATHS.contains(&path) {
             return resolve_boot_path(self, PENTAGON_128_BANNERS, path);
+        }
+        if let Some(value) = paging_value(
+            path,
+            self.memory.port_7ffd(),
+            None,
+            self.memory.is_paging_locked(),
+        ) {
+            return Ok(Some(value));
         }
         if is_chip(path, "ay") {
             return resolve_ay_path(&self.ay, path);

@@ -104,6 +104,13 @@ impl Memory128K {
         }
     }
 
+    /// The value the `$7FFD` latch holds. Writes made while paging is locked
+    /// never reach it.
+    #[must_use]
+    pub const fn port_7ffd(&self) -> u8 {
+        self.paging
+    }
+
     /// Currently selected RAM bank at $C000 (bits 0-2 of $7FFD).
     pub fn current_bank(&self) -> u8 {
         self.paging & 0x07
