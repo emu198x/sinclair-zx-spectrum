@@ -810,16 +810,14 @@ impl<M: SpectrumMachine> SpectrumRuntime<M> {
     /// captures independently. This decodes that signal into standard-speed
     /// blocks and serialises them as a reloadable `.tap`. Returns `None` when
     /// nothing has been recorded.
-    #[must_use]
-    pub fn flush_tape_image(&self) -> Option<Vec<u8>> {
-        let blocks = self.machine.recorded_tape_blocks();
-        if blocks.is_empty() {
-            return None;
-        }
-
-        let tap_blocks: Vec<_> = blocks.into_iter().map(recorded_block_to_tap).collect();
-
-        Some(format198x_sinclair_zx_spectrum_tap::encode(&tap_blocks))
+    ///
+    /// # Errors
+    ///
+    /// Returns a message if a recorded block is too long for a `.tap` file,
+    /// which holds up to 65,533 bytes of data in a block. The ROM can save
+    /// more: `SAVE "x" CODE 0,65535` does.
+    pub fn flush_tape_image(&self) -> Result<Option<Vec<u8>>, String> {
+        recording_to_tap(self.machine.recorded_tape_blocks())
     }
 
     /// Discards any captured tape `SAVE` signal.
@@ -1332,6 +1330,16 @@ fn is_tzx(bytes: &[u8]) -> bool {
     bytes.len() >= 8 && &bytes[..7] == b"ZXTape!" && bytes[7] == 0x1A
 }
 
+fn recording_to_tap(blocks: Vec<TapeBlock>) -> Result<Option<Vec<u8>>, String> {
+    if blocks.is_empty() {
+        return Ok(None);
+    }
+    let blocks: Vec<_> = blocks.into_iter().map(recorded_block_to_tap).collect();
+    format198x_sinclair_zx_spectrum_tap::encode(&blocks)
+        .map(Some)
+        .map_err(|error| error.to_string())
+}
+
 fn recorded_block_to_tap(block: TapeBlock) -> format198x_sinclair_zx_spectrum_tap::TapBlock {
     use format198x_sinclair_zx_spectrum_tap::{Parity, TapBlock};
 
@@ -1432,11 +1440,25 @@ mod tests {
                 data: vec![0xFF, 0x42, 0],
             },
         ];
-        let blocks: Vec<_> = recorded.into_iter().map(recorded_block_to_tap).collect();
         assert_eq!(
-            format198x_sinclair_zx_spectrum_tap::encode(&blocks),
-            [1, 0, 0xFF, 3, 0, 0xFF, 0x42, 0]
+            recording_to_tap(recorded.into()),
+            Ok(Some(vec![1, 0, 0xFF, 3, 0, 0xFF, 0x42, 0]))
         );
+        assert_eq!(recording_to_tap(Vec::new()), Ok(None));
+    }
+
+    /// `SAVE "x" CODE 0,65535` puts 65,537 bytes in one block.
+    #[test]
+    fn tap_export_refuses_a_block_too_long_for_the_format() {
+        let recorded = |len| {
+            vec![TapeBlock {
+                flag: 0xFF,
+                data: vec![0xFF; len],
+            }]
+        };
+        assert!(recording_to_tap(recorded(65_535)).is_ok());
+        let error = recording_to_tap(recorded(65_537)).expect_err("too long");
+        assert!(error.contains("65537"), "{error}");
     }
 
     /// `tap_blocks_to_tape_blocks` returns an empty vector for an

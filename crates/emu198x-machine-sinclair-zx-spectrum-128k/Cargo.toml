@@ -15,7 +15,7 @@ emu198x-common-sinclair-zx-spectrum-128k-class = { path = "../emu198x-common-sin
 
 [dev-dependencies]
 emu198x-test-skip = "0.1"
-format198x-sinclair-zx-spectrum-tap = "0.3.0"
+format198x-sinclair-zx-spectrum-tap = "0.4.0"
 png = { workspace = true }
 
 [lints]

@@ -696,8 +696,11 @@ impl SpectrumRuntimeKind {
 
     /// Flushes any captured tape `SAVE` on the active variant to `.tap` bytes,
     /// or `None` if nothing was recorded (or the variant does not yet capture).
-    #[must_use]
-    pub fn flush_tape_image(&self) -> Option<Vec<u8>> {
+    ///
+    /// # Errors
+    ///
+    /// Returns a message if a recorded block is too long for a `.tap` file.
+    pub fn flush_tape_image(&self) -> Result<Option<Vec<u8>>, String> {
         match_kind!(self, |rt| rt.flush_tape_image())
     }
 
