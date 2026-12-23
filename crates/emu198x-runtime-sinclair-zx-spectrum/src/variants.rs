@@ -278,26 +278,10 @@ const TIMEX_TC2048_BANNERS: &[&str] = &[
     "1982 Sinclair Research Ltd",
 ];
 
-// BLOCKED 2026-05-01 (refined 2026-05-01 by `probe_ts2068_screen_ram`):
-// the TS2068 boot screen lives in **Timex 64-column high-resolution
-// mode**, not the standard 32-column Sinclair layout. The probe shows
-//   * standard pixel area $4000-$57FF: 3072/6144 nonzero (~50%)
-//   * secondary pixel area $6000-$77FF: 3072/6144 nonzero (~50%)
-//   * sample row 23: `39 00 39 00 39 00 39 00 …`
-// The alternating `$39 $00` pattern is the SCLD (Timex hi-res
-// controller) interleaving the two bitmap planes — even-indexed
-// bytes from $4000-$57FF, odd-indexed from $6000-$77FF — to compose
-// a 512×192 monochrome image. Our screen-text decoder reads only the
-// 32-column standard layout, so it sees the even-indexed half of an
-// interleaved hi-res bitmap and renders alternating `?` cells.
-//
-// Banner detection here can't use the standard $3D00 glyph table at
-// all — there are no character cells to decode. The next contributor
-// could either (a) add a Timex-mode-aware screen-text decoder that
-// reconstructs the 512-pixel-wide bitmap and OCRs it, or (b) detect
-// the boot via PC range / I/O register state (port $FF, the SCLD
-// mode register) rather than a screen scan.
-const TIMEX_TS2068_BANNERS: &[&str] = &[];
+// The 2068s' HOME ROM draws two copyright lines, Sinclair's on row 21 and
+// Timex's on row 23, in the standard 32-column screen
+// (`tests/autoload_clones.rs`).
+const TIMEX_TS2068_BANNERS: &[&str] = &["1983 Timex Computer Corp"];
 
 const COMMON_BOOT_PATHS: &[&str] = &["boot.detected", "boot.reason", "boot.row"];
 
