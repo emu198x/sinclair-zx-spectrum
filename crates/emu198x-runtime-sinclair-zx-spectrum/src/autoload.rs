@@ -5,7 +5,8 @@
 //!
 //! A 48K reaches a BASIC editor, so the helper types `LOAD ""` into it.
 //! Stock 128K machines offer a tape loader in their boot menu. The Pentagon
-//! menu offers 48 BASIC, where the helper can type the same LOAD command.
+//! and Scorpion menus offer 48 BASIC, where the helper can type the same LOAD
+//! command.
 //! The screen determines which path the helper uses.
 
 use emu198x_shell::session::BootWaitResult;
@@ -54,6 +55,9 @@ const TAPE_PROMPT_MARKER: &str = "BREAK";
 /// between loading and not for the +3.
 const TAPE_PROMPT_WAIT_FRAMES: u32 = 4_000;
 
+/// The banner 48 BASIC draws when a clone's menu opens it, less its year.
+const BASIC_48_BANNER: &str = "Sinclair Research Ltd";
+
 /// Labels the 128K family gives its tape-loader menu entry.
 ///
 /// `Loader` is the +2A/+3 spelling; ordered longest-first so the more
@@ -63,7 +67,7 @@ const MENU_LOADER_LABELS: &[&str] = &["Tape Loader", "Loader"];
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum BootMenu {
     TapeLoader,
-    PentagonBasic,
+    Basic48,
 }
 pub(crate) const KEY_EDGE_FRAMES: u32 = 2;
 const COMMAND_SETTLE_FRAMES: u32 = 10;
@@ -188,18 +192,17 @@ where
         });
     }
 
-    if menu == Some(BootMenu::PentagonBasic) {
-        // Power-on highlights 128 TR-DOS. Three cursor-down presses reach
+    if menu == Some(BootMenu::Basic48) {
+        // Power-on highlights 128 TR-DOS on both clones. Three cursor-down presses reach
         // 48 BASIC; ENTER then opens its keyword editor.
         for _ in 0..3 {
             tap_shift_combo(session, "caps", "6")?;
         }
         tap_key(session, "enter")?;
         // The 48 BASIC ROM paints its own banner before accepting ENTER
-        // at the editor. Wait for that handoff so the key reaches it.
-        if wait_for_prompt_or_banner(session, Some("© 1990 Sinclair Research Ltd"))?.trim_end()
-            == "© 1990 Sinclair Research Ltd"
-        {
+        // at the editor, dated 1990 on the Pentagon and 1982 on the
+        // Scorpion. Wait for that handoff so the key reaches it.
+        if wait_for_prompt_or_banner(session, Some(BASIC_48_BANNER))?.contains(BASIC_48_BANNER) {
             tap_key(session, "enter")?;
         }
     } else if !basic_prompt_ready(session)? {
@@ -308,9 +311,9 @@ where
     {
         return Ok(Some(BootMenu::TapeLoader));
     }
-    let pentagon =
+    let clone_menu =
         first.trim() == "128 TRDOS" && menu_label(MENU_FIRST_ENTRY_ROW + 3).trim() == "48 BASIC";
-    Ok(pentagon.then_some(BootMenu::PentagonBasic))
+    Ok(clone_menu.then_some(BootMenu::Basic48))
 }
 
 /// Run frames until row 23 shows the `K` keyword-entry cursor.
@@ -362,7 +365,10 @@ where
     loop {
         let line = decoded_prompt_line(session)?;
         let prompt = line.trim_end();
-        if prompt == "K" || Some(prompt) == banner || waited >= PROMPT_WAIT_FRAMES {
+        if prompt == "K"
+            || banner.is_some_and(|banner| prompt.contains(banner))
+            || waited >= PROMPT_WAIT_FRAMES
+        {
             return Ok(line);
         }
         session.run_frames(PROMPT_POLL_FRAMES)?;
