@@ -75,6 +75,7 @@ fn save_captures_a_reloadable_tap() {
     let tap = session
         .machine()
         .flush_tape_image()
+        .expect("the recording fits a .tap file")
         .expect("a SAVE should have produced a tape image");
     let blocks = decode(&tap).expect("the flushed image should parse as a .tap");
     let recorded = session.machine().machine().recorded_tape_blocks();
