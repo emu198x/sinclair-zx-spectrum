@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.55.1](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.55.0...emu198x-runtime-sinclair-zx-spectrum-v0.55.1) - 2026-12-23
+
+### Fixed
+
+- *(spectrum)* load tapes by themselves on the Scorpion and the Timex 2068s
+
 ## [0.55.0](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.54.0...emu198x-runtime-sinclair-zx-spectrum-v0.55.0) - 2026-12-23
 
 ### Fixed
