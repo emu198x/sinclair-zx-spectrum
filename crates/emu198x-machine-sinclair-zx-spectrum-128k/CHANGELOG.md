@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.0](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-machine-sinclair-zx-spectrum-128k-v0.53.5...emu198x-machine-sinclair-zx-spectrum-128k-v0.54.0) - 2026-12-23
+
+### Fixed
+
+- *(spectrum)* [**breaking**] report a saved block too long for a TAP file
+
 ## [0.53.5](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-machine-sinclair-zx-spectrum-128k-v0.53.4...emu198x-machine-sinclair-zx-spectrum-128k-v0.53.5) - 2026-12-22
 
 ### Dependencies

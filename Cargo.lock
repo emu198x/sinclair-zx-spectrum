@@ -539,7 +539,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-machine-sinclair-zx-spectrum-128k"
-version = "0.53.5"
+version = "0.54.0"
 dependencies = [
  "emu198x-common-sinclair-zx-spectrum",
  "emu198x-common-sinclair-zx-spectrum-128k-class",
@@ -777,7 +777,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-runtime-sinclair-zx-spectrum"
-version = "0.54.0"
+version = "0.55.0"
 dependencies = [
  "criterion",
  "emu198x-common-sinclair-zx-spectrum",
