@@ -5,7 +5,7 @@ edition.workspace = true
 # Published, and versioned on its own, since 2026-12-10, when its family
 # moved to its own repository
 # (decisions/workspace-shape.md, § Amendment 2026-11-02).
-version = "0.54.0"
+version = "0.55.0"
 license.workspace = true
 repository.workspace = true
 
@@ -33,7 +33,7 @@ format198x-sinclair-zx-spectrum-mdr = "0.1.0"
 emu198x-gi-ay-3-8912 = "0.1.0"
 emu198x-machine-pentagon-128 = { path = "../emu198x-machine-pentagon-128", version = "0.53.5" }
 emu198x-machine-scorpion-zs256 = { path = "../emu198x-machine-scorpion-zs256", version = "0.53.4" }
-emu198x-machine-sinclair-zx-spectrum-128k = { path = "../emu198x-machine-sinclair-zx-spectrum-128k", version = "0.53.5" }
+emu198x-machine-sinclair-zx-spectrum-128k = { path = "../emu198x-machine-sinclair-zx-spectrum-128k", version = "0.54.0" }
 emu198x-machine-sinclair-zx-spectrum-plus2 = { path = "../emu198x-machine-sinclair-zx-spectrum-plus2", version = "0.53.5" }
 emu198x-machine-sinclair-zx-spectrum-plus2a = { path = "../emu198x-machine-sinclair-zx-spectrum-plus2a", version = "0.53.5" }
 emu198x-machine-sinclair-zx-spectrum-plus2b = { path = "../emu198x-machine-sinclair-zx-spectrum-plus2b", version = "0.53.5" }
