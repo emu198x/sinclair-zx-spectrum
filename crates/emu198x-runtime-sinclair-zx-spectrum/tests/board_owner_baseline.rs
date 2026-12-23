@@ -6,6 +6,8 @@
 //! Amstrad v20 adds physical WAIT state and rejects v19: its old byte-preservation
 //! assertion is replaced by that approved boundary, while every frozen native
 //! output comparison and exact current continuation remains enforced.
+//! The TS2068's 32-line top border was drawn 16 rows above the screen when these
+//! were captured. It is moved back up before comparing, and nothing else is.
 use emu198x_runtime_sinclair_zx_spectrum::{
     Model, SpectrumLiveAccess, SpectrumRuntimeKind, profile_for,
 };
@@ -98,6 +100,26 @@ fn sha256(bytes: &[u8]) -> String {
 
 fn assert_hash(bytes: &[u8], expected: &str, id: &str, field: &str) {
     assert_eq!(sha256(bytes), expected, "{id}: {field}");
+}
+
+const TS2068_ROW: usize = 704;
+const TS2068_PIXELS: usize = TS2068_ROW * 296;
+
+/// Puts the TS2068's top border back where the captures have it.
+fn detach_top_border(pixels: &mut [u8]) {
+    let row = pixels.len() / 296;
+    assert!(pixels[..16 * row].iter().all(|&byte| byte == 0));
+    pixels.copy_within(16 * row..48 * row, 0);
+    pixels[32 * row..48 * row].fill(0);
+}
+
+/// As [`detach_top_border`], for the framebuffer inside a save.
+fn detach_saved_top_border(save: &mut [u8]) {
+    let length = postcard::to_allocvec(&TS2068_PIXELS).expect("length prefix");
+    let mut at = (0..save.len() - TS2068_PIXELS).filter(|&at| save[at..].starts_with(&length));
+    let start = at.next().expect("saved framebuffer") + length.len();
+    assert_eq!(at.next(), None, "one framebuffer in a save");
+    detach_top_border(&mut save[start..start + TS2068_PIXELS]);
 }
 
 // v20 adds a physical-board enum immediately before the old machine body.
@@ -269,8 +291,12 @@ fn original_profiles_keep_frozen_native_output_and_exact_continuation() {
                     )));
                     assert_eq!(r.snapshot().expect("atomic v19 rejection"), state);
                 } else if matching_old_population {
+                    let mut save = legacy_metadata(&state, &r, model, &case.profile);
+                    if model == Model::TimexTS2068 {
+                        detach_saved_top_border(&mut save);
+                    }
                     assert_hash(
-                        &legacy_metadata(&state, &r, model, &case.profile),
+                        &save,
                         &case.state_sha256,
                         &case.id,
                         "initial save body with original metadata",
@@ -286,9 +312,14 @@ fn original_profiles_keep_frozen_native_output_and_exact_continuation() {
                     "{}: exact round trip",
                     case.id
                 );
-                let frames = [frame(&mut r), frame(&mut r)];
+                let mut frames = [frame(&mut r), frame(&mut r)];
                 let resumed = [frame(&mut restored), frame(&mut restored)];
                 assert_eq!(resumed, frames, "{}: first resumed native output", case.id);
+                if model == Model::TimexTS2068 {
+                    for output in &mut frames {
+                        detach_top_border(&mut output.3);
+                    }
+                }
                 assert_hash(
                     &postcard::to_allocvec(&frames).expect("native outputs"),
                     &case.frames_sha256,
@@ -305,8 +336,12 @@ fn original_profiles_keep_frozen_native_output_and_exact_continuation() {
                         case.id
                     );
                 } else if matching_old_population {
+                    let mut save = legacy_metadata(&final_state, &r, model, &case.profile);
+                    if model == Model::TimexTS2068 {
+                        detach_saved_top_border(&mut save);
+                    }
                     assert_hash(
-                        &legacy_metadata(&final_state, &r, model, &case.profile),
+                        &save,
                         &case.final_sha256,
                         &case.id,
                         "final save body with original metadata",
