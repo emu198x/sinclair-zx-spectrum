@@ -11,7 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- *(spectrum)* [**breaking**] report a saved block too long for a TAP file
+- Report a saved block that is too long for a `.tap` file. `SAVE "x" CODE
+  0,65535` puts 65,537 bytes in one block, and exporting the recording used to
+  write a corrupt file with no error.
+
+### Breaking changes
+
+- `flush_tape_image` returns `Result<Option<Vec<u8>>, String>`, on both
+  `SpectrumRuntimeKind` and the runtime it wraps. To upgrade, pass on the
+  error; `Ok(None)` still means nothing has been saved.
 
 ## [0.54.0](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.53.6...emu198x-runtime-sinclair-zx-spectrum-v0.54.0) - 2026-12-22
 
