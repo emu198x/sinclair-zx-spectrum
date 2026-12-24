@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.8](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-machine-pentagon-128-v0.53.7...emu198x-machine-pentagon-128-v0.53.8) - 2026-12-24
+
+### Added
+
+- offer the packages under MIT or Apache-2.0
+
 ## [0.53.7](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-machine-pentagon-128-v0.53.6...emu198x-machine-pentagon-128-v0.53.7) - 2026-12-24
 
 ### Fixed
