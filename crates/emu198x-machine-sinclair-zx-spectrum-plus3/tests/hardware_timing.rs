@@ -5,6 +5,10 @@
 //! support module. The sources give the total wait for an opcode fetch, not
 //! where in the cycle it falls, so only totals are checked here.
 
+// Counting coverage makes these take many minutes, so CI runs them in a job of
+// their own, in a release build.
+#![cfg(not(coverage))]
+
 #[path = "../../emu198x-common-sinclair-zx-spectrum/tests/hardware_timing_support/mod.rs"]
 mod support;
 

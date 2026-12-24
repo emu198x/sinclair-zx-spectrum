@@ -5,6 +5,10 @@
 //! shared support module. Smith does not give this ULA's interrupt timing, so
 //! the waits are placed against the picture and the /INT lead is not checked.
 
+// Counting coverage makes these take many minutes, so CI runs them in a job of
+// their own, in a release build.
+#![cfg(not(coverage))]
+
 #[path = "../../emu198x-common-sinclair-zx-spectrum/tests/hardware_timing_support/mod.rs"]
 mod support;
 

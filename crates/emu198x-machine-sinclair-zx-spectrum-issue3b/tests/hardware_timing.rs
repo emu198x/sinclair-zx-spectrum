@@ -3,6 +3,10 @@
 //! The expected times, page references and what is not covered are in the
 //! shared support module.
 
+// Counting coverage makes these take many minutes, so CI runs them in a job of
+// their own, in a release build.
+#![cfg(not(coverage))]
+
 #[path = "../../emu198x-common-sinclair-zx-spectrum/tests/hardware_timing_support/mod.rs"]
 mod support;
 

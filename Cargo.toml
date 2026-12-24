@@ -28,6 +28,8 @@ thiserror = "2"
 twox-hash = { version = "2.1", default-features = false, features = ["std", "xxhash64"] }
 
 [workspace.lints.rust]
+# cargo-llvm-cov sets this.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(coverage)'] }
 unsafe_code = "forbid"
 unused_must_use = "deny"
 

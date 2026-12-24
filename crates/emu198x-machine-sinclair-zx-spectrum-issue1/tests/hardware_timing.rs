@@ -6,6 +6,10 @@
 //! The Issue 1 has the dead cockroach but not the spider, so its ULA waits for
 //! odd ports as well as even ones (Smith ch. 24, p. 250).
 
+// Counting coverage makes these take many minutes, so CI runs them in a job of
+// their own, in a release build.
+#![cfg(not(coverage))]
+
 #[path = "../../emu198x-common-sinclair-zx-spectrum/tests/hardware_timing_support/mod.rs"]
 mod support;
 
