@@ -72,7 +72,7 @@ const DATA_ADDR: u16 = 0x9000;
 /// T-states against Zilog's 16. That was contention: `B` is both the loop
 /// counter and the port address's high byte, and `BC = 0x40FF` puts the
 /// port in the **contended page**, so the memory gate fired on the I/O
-/// M-cycle exactly as `contention_arming` documents for `$40FF`.
+/// M-cycle.
 ///
 /// Two changes came out of it. The port is now `$C0FF` — uncontended, and
 /// still leaving `B` non-zero so the repeat forms repeat. And every case

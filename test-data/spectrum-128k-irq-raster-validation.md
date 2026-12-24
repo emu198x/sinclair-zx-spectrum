@@ -1,5 +1,8 @@
 # Spectrum 128K interrupt and raster coordinates
 
+> This records a past check. The Fuse comparison tests it names were removed on
+> 2026-12-24. The `hardware_timing` and `interrupt_edges` tests replaced them.
+
 The former two-T-state discrepancy compared the interrupt anchor with
 libspectrum's `top_left_pixel` raster label (14362). That comparison was
 removed when the Sinclair bus phases and Z80 IRQ deadline were corrected

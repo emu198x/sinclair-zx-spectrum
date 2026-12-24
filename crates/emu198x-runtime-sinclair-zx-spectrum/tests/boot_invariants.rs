@@ -40,7 +40,7 @@ fn null_host() -> HostIo<'static> {
 
 // `EMU198X_SPECTRUM_48K_ROM` first, so CI can provision one copy and
 // point every Spectrum test at it; the home directory is the developer
-// fallback. Matches `z80test.rs` and `float_bus_oracle.rs`.
+// fallback. Matches `z80test.rs`.
 fn home_rom_48k() -> Option<PathBuf> {
     let path = match std::env::var_os("EMU198X_SPECTRUM_48K_ROM") {
         Some(path) => PathBuf::from(path),
