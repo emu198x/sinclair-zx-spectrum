@@ -26,3 +26,23 @@ jobs:
       coverage-floor: 86
       # emu198x-shell's audio and gamepad backends.
       linux-packages: pkg-config libasound2-dev libudev-dev
+
+  # The timing tests step whole frames one clock tick at a time. Under coverage
+  # they took the test run from 10 minutes to over 45, so they run here instead.
+  hardware-timing:
+    name: Hardware timing
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read pinned toolchain
+        id: toolchain
+        run: echo "channel=$(awk -F'"' '/^channel/{print $2}' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+
+      - name: Run the timing tests
+        run: cargo test --locked --release --workspace --test hardware_timing
