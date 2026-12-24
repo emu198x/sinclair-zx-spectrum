@@ -1,5 +1,8 @@
 # Sinclair 128K I/O contention validation
 
+> This records a past check. The Fuse comparison tests it names were removed on
+> 2026-12-24. The `hardware_timing` and `interrupt_edges` tests replaced them.
+
 The 128K/+2 wrapper now uses the port lookup rules already established on
 48K. FUSE 1.7.0 `machines/spec128.c` selects the same ULA decode and contention
 functions; `peripherals/ula.c` defines the early/late lookups. The 128K's page

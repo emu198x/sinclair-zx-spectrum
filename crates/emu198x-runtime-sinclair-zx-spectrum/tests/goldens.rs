@@ -47,7 +47,7 @@ fn rom_root() -> Option<PathBuf> {
 
 /// The 48K ROM: `EMU198X_SPECTRUM_48K_ROM` first so CI can provision one
 /// copy for every Spectrum test, then the developer's home directory.
-/// Matches `z80test.rs` and `float_bus_oracle.rs`.
+/// Matches `z80test.rs`.
 fn spectrum_48k_rom() -> Option<PathBuf> {
     if let Some(path) = std::env::var_os("EMU198X_SPECTRUM_48K_ROM") {
         return Some(PathBuf::from(path));
