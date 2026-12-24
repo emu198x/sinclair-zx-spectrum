@@ -1,9 +1,12 @@
 //! The published dumps of the Spectrum firmware, by chip, size and SHA-1.
 //!
-//! The names and checksums are those of MAME's ROM sets `spectrum`, `spec128`,
-//! `specpls2`, `specpl2a`, `specpls3`, `pentagon`, `scorpio`, `tc2048` and
-//! `ts2068`. `emu198x-shell` finds a chip by them whatever its file is called,
-//! on its own or in a set's zip.
+//! `emu198x-shell` finds a chip by these whatever its file is called, on its
+//! own or in a set's zip.
+//!
+//! The checksums match dumps in TOSEC's "Sinclair ZX Spectrum - Firmware" sets,
+//! whole or split into chips. The exception is the Spanish +3 pair, `40094.ic7`
+//! and `40101.ic8`, which I have found only in MAME's `specpls3` set. The file
+//! names are the ones MAME's sets use, so that those zips are recognised.
 
 use emu198x_shell::{DumpPart, KnownFirmware};
 
@@ -107,7 +110,8 @@ const PLUS_2: &[KnownFirmware] = &[
     ),
 ];
 
-/// Version 4.0 in English and Spanish, on two 32 KB chips.
+/// Version 4.0 in English and Spanish, on two 32 KB chips. The Spanish pair's
+/// checksums come from MAME alone; no other dump has been compared.
 const PLUS_3: &[KnownFirmware] = &[
     KnownFirmware::new(
         "sinclair-zx-spectrum-plus3-rom-0",
