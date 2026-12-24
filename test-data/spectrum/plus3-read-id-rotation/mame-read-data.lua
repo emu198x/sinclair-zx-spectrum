@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT OR Apache-2.0
 -- Capture Read Data requests through the +3 controller ports.
 local machine = manager.machine
 local cpu = assert(machine.devices[":maincpu"])
