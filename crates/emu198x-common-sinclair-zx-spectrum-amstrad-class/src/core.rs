@@ -556,6 +556,10 @@ impl<V: AmstradVariant> SpectrumAmstradClassCore<V> {
             self.divmmc.write(port, data);
         }
         self.multiface.observe_io_write(port, data);
+        // A press made in all-RAM mode pulls /NMI when that mode ends.
+        if self.multiface.nmi_asserted() {
+            self.z80.nmi = true;
+        }
         if self.multiface.claims_port(port) {
             self.multiface.write(port, data);
         }
@@ -774,6 +778,19 @@ fn mix_ay_into_audio(audio: &mut [f32], ay: &[f32]) {
 mod tests {
     use super::*;
     use crate::variant::{Plus2AMarker, Plus2BMarker};
+
+    #[test]
+    fn a_press_in_all_ram_mode_pulls_nmi_when_the_mode_ends() {
+        let mut machine = SpectrumAmstradClassCore::<Plus3Marker>::new();
+        machine
+            .attach_multiface(&[0; 0x2000])
+            .expect("an 8 KB ROM attaches");
+        machine.io_write(0x1ffd, 1);
+        assert!(!machine.press_nmi_button());
+        assert!(!machine.z80.nmi);
+        machine.io_write(0x1ffd, 0);
+        assert!(machine.z80.nmi);
+    }
 
     #[test]
     fn plus3_absent_external_drive_does_not_assert_track_zero() {
