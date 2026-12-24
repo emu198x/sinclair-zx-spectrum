@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.55.6](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.55.5...emu198x-runtime-sinclair-zx-spectrum-v0.55.6) - 2026-12-24
+
+### Fixed
+
+- *(spectrum)* follow the Scorpion's own guide and circuit for paging and ports
+
 ## [0.55.5](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.55.4...emu198x-runtime-sinclair-zx-spectrum-v0.55.5) - 2026-12-24
 
 ### Fixed
