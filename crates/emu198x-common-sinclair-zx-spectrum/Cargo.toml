@@ -11,7 +11,7 @@ repository.workspace = true
 
 [dependencies]
 emu198x-bus-sinclair-zx-spectrum = "0.1.1"
-emu198x-sinclair-zx-spectrum-ula = "0.3.0"
+emu198x-sinclair-zx-spectrum-ula = "0.3.4"
 emu198x-tape-playback = "0.2.0"
 format198x-sinclair-zx-spectrum-sna = { version = "0.2.0", optional = true }
 format198x-sinclair-zx-spectrum-szx = { version = "0.2.0", optional = true }
@@ -20,7 +20,7 @@ emu198x-gi-ay-3-8912 = "0.1.0"
 serde = { workspace = true }
 serde-big-array = { workspace = true }
 thiserror = { workspace = true }
-emu198x-zilog-z80 = "0.9.0"
+emu198x-zilog-z80 = "0.9.2"
 
 [dev-dependencies]
 flate2 = { workspace = true }
