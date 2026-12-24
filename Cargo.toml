@@ -16,7 +16,7 @@ repository = "https://github.com/emu198x/sinclair-zx-spectrum"
 
 [workspace.dependencies]
 criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
-emu198x-shell = "0.45.0"
+emu198x-shell = "0.45.4"
 flate2 = "1"
 png = "0.18"
 postcard = { version = "1.1", default-features = false, features = ["alloc"] }

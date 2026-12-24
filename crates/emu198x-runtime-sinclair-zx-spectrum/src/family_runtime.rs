@@ -745,6 +745,11 @@ impl SpectrumRuntimeKind {
 }
 
 impl MachineCore for SpectrumRuntimeKind {
+    fn memory_windows(&self) -> Vec<emu198x_shell::MemoryWindow> {
+        use crate::profiling::ProfileMachine;
+        match_kind!(self, |rt| rt.machine().ram_windows())
+    }
+
     fn cycle_profile_timing(&self) -> Option<emu198x_shell::static_cycles::CycleTiming> {
         match_kind!(self, |rt| rt.cycle_profile_timing())
     }
