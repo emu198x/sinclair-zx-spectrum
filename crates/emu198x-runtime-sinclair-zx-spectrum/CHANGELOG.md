@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.55.3](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.55.2...emu198x-runtime-sinclair-zx-spectrum-v0.55.3) - 2026-12-24
+
+### Added
+
+- tell the debugger which RAM bank is switched in
+
 ## [0.55.2](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.55.1...emu198x-runtime-sinclair-zx-spectrum-v0.55.2) - 2026-12-24
 
 ### Fixed
