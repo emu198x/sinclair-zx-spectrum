@@ -201,9 +201,10 @@ fn scorpion_reports_all_sixteen_banks() {
 }
 
 #[test]
-fn scorpion_paging_instruction_keeps_its_old_bank_and_lock_is_observed() {
+fn scorpion_1ffd_paging_instruction_keeps_its_old_bank_and_ignores_the_lock() {
     // OUT ($1FFD),$10 sets the high bank bit and leaves $7FFD alone, so
-    // execution continues in bank 8; the $7FFD lock also freezes $1FFD.
+    // execution continues in bank 8. $7FFD bit 5 locks only $7FFD (Scorpion
+    // ZS 256 Turbo user guide; yellow-board circuit, D48's clock).
     for locked in [false, true] {
         let mut runtime = ScorpionZS256Runtime::blank();
         let machine = runtime.machine_mut();
@@ -226,8 +227,8 @@ fn scorpion_paging_instruction_keeps_its_old_bank_and_lock_is_observed() {
         conserved(&counts);
         assert_eq!(counts.mapped_addresses[1].mapping.page, 0);
         assert_eq!(
-            counts.mapped_addresses[2].mapping.page,
-            if locked { 0 } else { 8 }
+            counts.mapped_addresses[2].mapping.page, 8,
+            "locked {locked}"
         );
     }
 }
