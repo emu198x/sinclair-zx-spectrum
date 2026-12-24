@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.55.4](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.55.3...emu198x-runtime-sinclair-zx-spectrum-v0.55.4) - 2026-12-24
+
+### Dependencies
+
+- updated the following local packages: emu198x-common-sinclair-zx-spectrum-128k-class, emu198x-common-sinclair-zx-spectrum-48k-class, emu198x-common-sinclair-zx-spectrum-amstrad-class, emu198x-machine-sinclair-zx-spectrum-128k, emu198x-machine-sinclair-zx-spectrum-issue1, emu198x-machine-sinclair-zx-spectrum-issue2, emu198x-machine-sinclair-zx-spectrum-issue3, emu198x-machine-sinclair-zx-spectrum-issue3b, emu198x-machine-sinclair-zx-spectrum-issue4a, emu198x-machine-sinclair-zx-spectrum-issue4b, emu198x-machine-sinclair-zx-spectrum-issue5-6c001e6, emu198x-machine-sinclair-zx-spectrum-issue5-6c001e7, emu198x-machine-sinclair-zx-spectrum-issue6a, emu198x-machine-sinclair-zx-spectrum-plus2, emu198x-machine-sinclair-zx-spectrum-plus2a, emu198x-machine-sinclair-zx-spectrum-plus2b, emu198x-machine-sinclair-zx-spectrum-plus3
+
 ## [0.55.3](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.55.2...emu198x-runtime-sinclair-zx-spectrum-v0.55.3) - 2026-12-24
 
 ### Added

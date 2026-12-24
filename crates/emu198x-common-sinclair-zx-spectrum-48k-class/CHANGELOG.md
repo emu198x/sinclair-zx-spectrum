@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.6](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-common-sinclair-zx-spectrum-48k-class-v0.53.5...emu198x-common-sinclair-zx-spectrum-48k-class-v0.53.6) - 2026-12-24
+
+### Fixed
+
+- *(spectrum)* let a Multiface 3 button press wait for all-RAM mode to end
+
 ## [0.53.5](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-common-sinclair-zx-spectrum-48k-class-v0.53.4...emu198x-common-sinclair-zx-spectrum-48k-class-v0.53.5) - 2026-12-24
 
 ### Fixed
