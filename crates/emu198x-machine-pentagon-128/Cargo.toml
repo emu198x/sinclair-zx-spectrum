@@ -12,7 +12,7 @@ repository.workspace = true
 [dependencies]
 emu198x-peripheral-sinclair-zx-spectrum-beta-disk = "0.1.1"
 emu198x-common-sinclair-zx-spectrum = { path = "../emu198x-common-sinclair-zx-spectrum", version = "0.53.5", features = ["z80"] }
-emu198x-gi-ay-3-8912 = "0.1.0"
+emu198x-gi-ay-3-8912 = "0.1.4"
 emu198x-pentagon-ula = "0.2.2"
 emu198x-peripheral-kempston-sinclair-zx-spectrum-joystick = "0.1.0"
 serde = { workspace = true }
