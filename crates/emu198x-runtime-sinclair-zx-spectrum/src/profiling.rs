@@ -5,7 +5,7 @@ use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
 use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
 use emu198x_common_sinclair_zx_spectrum_48k_class::{SpectrumMachineCore, Variant48kClass};
 use emu198x_shell::{
-    MachineError,
+    MachineError, MemoryWindow,
     cycle_profile::{
         CycleCounts, ExecutionCost, MappedExecutionCost, ProfileMapping, ProfileMemory,
         validate_ticks,
@@ -17,6 +17,22 @@ pub(crate) trait ProfileMachine: SpectrumDriver {
     fn cpu(&self) -> &emu198x_zilog_z80::Z80;
     fn cpu_mut(&mut self) -> &mut emu198x_zilog_z80::Z80;
     fn mapping(&self, address: u16) -> Option<ProfileMapping>;
+
+    /// The 16K windows with a RAM bank in them now. ROM is left out: its
+    /// numbers overlap the RAM banks', which are what assemblers' pages mean.
+    fn ram_windows(&self) -> Vec<MemoryWindow> {
+        [0x0000, 0x4000, 0x8000, 0xc000]
+            .into_iter()
+            .filter_map(|address| self.mapping(address))
+            .filter(|mapping| mapping.memory == ProfileMemory::Ram)
+            .map(|mapping| MemoryWindow {
+                slot: mapping.slot,
+                page: mapping.page,
+                base: mapping.base,
+                size: 0x4000,
+            })
+            .collect()
+    }
 }
 
 impl<M: MemoryBus, V: Variant48kClass> ProfileMachine for SpectrumMachineCore<M, V> {
@@ -164,6 +180,10 @@ impl<B: emu198x_common_timex_2068::TimexBoard> ProfileMachine
     }
     fn cpu_mut(&mut self) -> &mut emu198x_zilog_z80::Z80 {
         &mut self.z80
+    }
+    /// Its 8K chunks aren't banks with numbers an assembler would write.
+    fn ram_windows(&self) -> Vec<MemoryWindow> {
+        Vec::new()
     }
     fn mapping(&self, address: u16) -> Option<ProfileMapping> {
         use emu198x_common_timex_2068::memory::MemorySource;
