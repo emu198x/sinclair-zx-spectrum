@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT OR Apache-2.0
 -- Observe one Read ID through the +3 FDC ports after a known motor-on interval.
 local machine = manager.machine
 local cpu = assert(machine.devices[":maincpu"])

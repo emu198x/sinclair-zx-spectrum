@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT OR Apache-2.0
 -- Observe the +3's first Write Data request and verify the sector by reading it.
 local machine = manager.machine
 local cpu = assert(machine.devices[":maincpu"])
