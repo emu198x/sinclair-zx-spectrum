@@ -10,9 +10,9 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-emu198x-amstrad-ula-40077 = "0.3.2"
+emu198x-amstrad-ula-40077 = "0.3.4"
 emu198x-common-sinclair-zx-spectrum = { path = "../emu198x-common-sinclair-zx-spectrum", version = "0.53.5" }
-emu198x-gi-ay-3-8912 = "0.1.0"
+emu198x-gi-ay-3-8912 = "0.1.4"
 emu198x-peripheral-sinclair-zx-spectrum-divmmc = "0.1.0"
 emu198x-nec-upd765a = "0.1.5"
 serde = { workspace = true }
