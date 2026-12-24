@@ -737,9 +737,9 @@ dependencies = [
 
 [[package]]
 name = "emu198x-peripheral-romantic-robot-sinclair-zx-spectrum-multiface"
-version = "0.1.1"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d9581c999c01746ce7c052165c091d5b73045233cc10b7e52676e30928e33b70"
+checksum = "d9d7703feddd721eabae03f1edc41a79b064839fdf2aeb6dd79a0a050659baf0"
 dependencies = [
  "emu198x-bus-sinclair-zx-spectrum",
  "serde",
