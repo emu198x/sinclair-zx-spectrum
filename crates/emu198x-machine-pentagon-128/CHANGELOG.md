@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.7](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-machine-pentagon-128-v0.53.6...emu198x-machine-pentagon-128-v0.53.7) - 2026-12-24
+
+### Fixed
+
+- *(spectrum)* move every model to the rewritten video and sound chips
+
 ## [0.53.6](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-machine-pentagon-128-v0.53.5...emu198x-machine-pentagon-128-v0.53.6) - 2026-12-24
 
 ### Fixed
