@@ -1800,7 +1800,8 @@ mod interface1_tests {
         m.attach_interface1(&interface1_rom())
             .expect("an 8 KB ROM attaches");
         assert!(!m.is_floating_bus_port(0x00EF));
-        assert_eq!(m.port_read(0x00EF), 0xE7);
+        // WR PROT, bit 0, is low with no cartridge (Interface 1 service manual).
+        assert_eq!(m.port_read(0x00EF), 0xE6);
     }
 }
 

@@ -47,7 +47,7 @@ emu198x-common-timex-2068 = { path = "../emu198x-common-timex-2068", version = "
 emu198x-peripheral-sinclair-zx-spectrum-divmmc = "0.1.0"
 emu198x-peripheral-kempston-sinclair-zx-spectrum-joystick = "0.1.0"
 emu198x-peripheral-kempston-sinclair-zx-spectrum-mouse = "0.1.0"
-emu198x-peripheral-sinclair-zx-spectrum-interface1 = "0.1.0"
+emu198x-peripheral-sinclair-zx-spectrum-interface1 = "0.2"
 postcard = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
