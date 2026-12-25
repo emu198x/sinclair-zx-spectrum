@@ -7,7 +7,7 @@ fn check<M: MachineCore>(mut r: M, expected: u32) -> String {
     assert_eq!(version, expected, "{}", r.profile().profile_id.as_str());
     r.restore(&original).expect("matching current snapshot");
     assert_eq!(r.snapshot().expect("round trip"), original);
-    for rejected in [17, 18, 19, 20, 21, 22, 23, 24, 25]
+    for rejected in [17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
         .into_iter()
         .filter(|version| {
             *version != expected
@@ -30,29 +30,29 @@ fn every_current_profile_keeps_its_selected_save_version() {
         .stack_size(16 * 1024 * 1024)
         .spawn(|| {
             let mut checked = vec![
-                check(SpectrumIssue1Ram16kRuntime::blank(), 20),
-                check(SpectrumIssue1Ram48kRuntime::blank(), 20),
-                check(SpectrumIssue2Ram16kRuntime::blank(), 20),
-                check(SpectrumIssue2Ram48kRuntime::blank(), 20),
-                check(SpectrumIssue3Ram16kRuntime::blank(), 20),
-                check(SpectrumIssue3Ram48kRuntime::blank(), 20),
-                check(SpectrumIssue3BRam16kRuntime::blank(), 20),
-                check(SpectrumIssue3BRam48kRuntime::blank(), 20),
-                check(SpectrumIssue4ARam16kRuntime::blank(), 20),
-                check(SpectrumIssue4ARam48kRuntime::blank(), 20),
-                check(SpectrumIssue4BRam16kRuntime::blank(), 20),
-                check(SpectrumIssue4BRam48kRuntime::blank(), 20),
-                check(SpectrumIssue5Ula6c001e6Ram16kRuntime::blank(), 20),
-                check(SpectrumIssue5Ula6c001e6Ram48kRuntime::blank(), 20),
-                check(SpectrumIssue5Ula6c001e7Ram16kRuntime::blank(), 20),
-                check(SpectrumIssue5Ula6c001e7Ram48kRuntime::blank(), 20),
-                check(SpectrumIssue6ARam16kRuntime::blank(), 20),
-                check(SpectrumIssue6ARam48kRuntime::blank(), 20),
+                check(SpectrumIssue1Ram16kRuntime::blank(), 26),
+                check(SpectrumIssue1Ram48kRuntime::blank(), 26),
+                check(SpectrumIssue2Ram16kRuntime::blank(), 26),
+                check(SpectrumIssue2Ram48kRuntime::blank(), 26),
+                check(SpectrumIssue3Ram16kRuntime::blank(), 26),
+                check(SpectrumIssue3Ram48kRuntime::blank(), 26),
+                check(SpectrumIssue3BRam16kRuntime::blank(), 26),
+                check(SpectrumIssue3BRam48kRuntime::blank(), 26),
+                check(SpectrumIssue4ARam16kRuntime::blank(), 26),
+                check(SpectrumIssue4ARam48kRuntime::blank(), 26),
+                check(SpectrumIssue4BRam16kRuntime::blank(), 26),
+                check(SpectrumIssue4BRam48kRuntime::blank(), 26),
+                check(SpectrumIssue5Ula6c001e6Ram16kRuntime::blank(), 26),
+                check(SpectrumIssue5Ula6c001e6Ram48kRuntime::blank(), 26),
+                check(SpectrumIssue5Ula6c001e7Ram16kRuntime::blank(), 26),
+                check(SpectrumIssue5Ula6c001e7Ram48kRuntime::blank(), 26),
+                check(SpectrumIssue6ARam16kRuntime::blank(), 26),
+                check(SpectrumIssue6ARam48kRuntime::blank(), 26),
                 check(TimexTC2048Runtime::blank(), 18),
                 check(TimexTC2068Runtime::blank(), 18),
                 check(TimexTS2068Runtime::blank(), 18),
-                check(Spectrum128kRuntime::blank(), 19),
-                check(SpectrumPlus2Runtime::blank(), 19),
+                check(Spectrum128kRuntime::blank(), 26),
+                check(SpectrumPlus2Runtime::blank(), 26),
                 check(SpectrumPlus2ARuntime::blank(), 20),
                 check(SpectrumPlus2BRuntime::blank(), 20),
                 check(SpectrumPlus3Runtime::blank(), 25),

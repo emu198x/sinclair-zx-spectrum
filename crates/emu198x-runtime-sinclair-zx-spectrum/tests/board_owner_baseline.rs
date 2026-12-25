@@ -122,8 +122,25 @@ fn detach_saved_top_border(save: &mut [u8]) {
     detach_top_border(&mut save[start..start + TS2068_PIXELS]);
 }
 
+/// Puts an empty Interface 1 back as it was saved before v26: a blank 8 KB ROM,
+/// then eight drives. The 48K, 128K and +2 machines have one.
+fn old_interface1(save: &[u8]) -> Vec<u8> {
+    // Not attached, no ROM, not paged.
+    let mut new = vec![0, 0, 0];
+    new.extend([0, 0, 0, 0, 8, 8, 0xFF, 0].repeat(8));
+    let mut old = vec![0];
+    old.extend(postcard::to_allocvec(&vec![0_u8; 8192]).expect("blank ROM"));
+    old.push(0);
+    old.extend([0, 0, 0, 0, 0, 0, 15, 15].repeat(8));
+
+    let mut at = (0..=save.len() - new.len()).filter(|&at| save[at..].starts_with(&new));
+    let start = at.next().expect("an empty Interface 1");
+    assert_eq!(at.next(), None, "one Interface 1 in a save");
+    [&save[..start], &old, &save[start + new.len()..]].concat()
+}
+
 // v20 adds a physical-board enum immediately before the old machine body.
-// v21 appends the Beta spindle phase. All other saved bytes remain pinned.
+// v21 appends the Beta spindle phase, and v26 changes the empty Interface 1. All other saved bytes remain pinned.
 fn legacy_metadata(
     bytes: &[u8],
     runtime: &SpectrumRuntimeKind,
@@ -146,12 +163,17 @@ fn legacy_metadata(
         return legacy;
     }
     if model.physical_board().is_none() {
-        return bytes.to_vec();
+        let mut legacy = bytes.to_vec();
+        if legacy[0] == 26 {
+            legacy[0] = 19;
+            return old_interface1(&legacy);
+        }
+        return legacy;
     }
     type Prefix = (u32, String, emu198x_shell::MachineTime, [u8; 8]);
     let ((version, profile, time, keys), body) =
         postcard::take_from_bytes::<Prefix>(bytes).expect("current envelope prefix");
-    assert_eq!(version, 20);
+    assert_eq!(version, 26);
     assert_eq!(profile, model.profile_id());
     let (board, old_body) = postcard::take_from_bytes::<
         emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard,
@@ -161,7 +183,7 @@ fn legacy_metadata(
     let mut legacy =
         postcard::to_allocvec(&(19_u32, old_profile, time, keys)).expect("old metadata");
     legacy.extend_from_slice(old_body);
-    legacy
+    old_interface1(&legacy)
 }
 
 #[test]

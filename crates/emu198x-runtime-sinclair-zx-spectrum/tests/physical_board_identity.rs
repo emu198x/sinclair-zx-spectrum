@@ -51,7 +51,7 @@ fn every_foreign_board_or_ram_population_is_rejected_atomically() {
         let save = original.snapshot().expect("source save");
         let ((version, _, time, keys), body) =
             postcard::take_from_bytes::<Prefix>(&save).expect("prefix");
-        assert_eq!(version, 20);
+        assert_eq!(version, 26);
         for (target_index, &target) in models.iter().enumerate() {
             let mut forged = postcard::to_allocvec(&(version, target.profile_id(), time, keys))
                 .expect("relabelled envelope");
@@ -139,7 +139,7 @@ fn all_original_v17_profiles_are_rejected_before_payload_decode() {
                 .expect_err("v17 lacks independent physical identity");
             assert!(
                 matches!(error, emu198x_shell::MachineError::InvalidSnapshot { ref reason }
-                if reason == "unsupported snapshot version 17; expected 20"),
+                if reason == "unsupported snapshot version 17; expected 26"),
                 "{error}"
             );
             assert_eq!(machine.snapshot().expect("unchanged"), before);
@@ -150,7 +150,7 @@ fn all_original_v17_profiles_are_rejected_before_payload_decode() {
                 .expect_err("before decoding the absent body");
             assert!(
                 matches!(short_error, emu198x_shell::MachineError::InvalidSnapshot { ref reason }
-                if reason == "unsupported snapshot version 17; expected 20"),
+                if reason == "unsupported snapshot version 17; expected 26"),
                 "{short_error}"
             );
             checked += 1;
@@ -191,7 +191,7 @@ fn all_original_v19_profiles_are_rejected_before_payload_decode() {
                 .expect_err("v19 lacks independent physical identity");
             assert!(
                 matches!(error, emu198x_shell::MachineError::InvalidSnapshot { ref reason }
-                if reason == "unsupported snapshot version 19; expected 20"),
+                if reason == "unsupported snapshot version 19; expected 26"),
                 "{error}"
             );
             assert_eq!(machine.snapshot().expect("unchanged"), before);
@@ -202,7 +202,7 @@ fn all_original_v19_profiles_are_rejected_before_payload_decode() {
                 .expect_err("before decoding the absent body");
             assert!(
                 matches!(short_error, emu198x_shell::MachineError::InvalidSnapshot { ref reason }
-                if reason == "unsupported snapshot version 19; expected 20"),
+                if reason == "unsupported snapshot version 19; expected 26"),
                 "{short_error}"
             );
             checked += 1;

@@ -84,17 +84,22 @@ use crate::runtime::{DiskCacheEntry, SpectrumMachine, SpectrumRuntime};
 /// snow state (the row a snowed fetch pair reads, and whether a refresh is
 /// under way), from the shared ULA engine 0.3. Version 17 lacks it and is
 /// rejected before decoding. 18 is skipped because it is the Timex's.
-const SNAPSHOT_VERSION: u32 = 19;
-// Approved 2026-11-03 after the snow fix: physical owners add an independent
-// board tag at v20. Amstrad also uses v20 for its physical WAIT state;
-// Timex keeps v18 and other profiles keep v19.
-const PHYSICAL_BOARD_SNAPSHOT_VERSION: u32 = 20;
+///
+/// **Version 20** (approved 2026-11-03): the 48K boards add an independent
+/// board tag. Amstrad also uses 20, for its physical WAIT state.
+///
+/// **Version 26** (approved 2026-12-25): the 48K, 128K and +2 machines save
+/// each Microdrive's own fields, from Interface 1 0.2. Versions 19 and 20 hold
+/// the old list, so they are rejected before decoding. 21 to 25 are skipped
+/// because they are the Beta Disk's and the +3's.
+const SNAPSHOT_VERSION: u32 = 26;
 // Approved physical WAIT output changes the Amstrad chip payload.
 const AMSTRAD_SNAPSHOT_VERSION: u32 = 20;
 const TIMEX_SNAPSHOT_VERSION: u32 = 18;
 // Beta Disk snapshots append the spindle phase. The machine prefix is the
 // same as version 19, which decodes with an index phase of zero.
 const BETA_DISK_SNAPSHOT_VERSION: u32 = 21;
+const BETA_DISK_WITHOUT_PHASE_SNAPSHOT_VERSION: u32 = 19;
 // +3 v25 permits a pending initial Write Data search. v24 added searches
 // after a completed Read Data sector.
 // v23 first stored initial MFM Read Data searches, and v22 stored Read ID.
@@ -109,7 +114,6 @@ fn version_for_profile(profile: &str) -> u32 {
         .into_iter()
         .find(|model| model.profile_id() == profile)
     {
-        Some(model) if model.physical_board().is_some() => PHYSICAL_BOARD_SNAPSHOT_VERSION,
         Some(crate::Model::TimexTC2048 | crate::Model::TimexTC2068 | crate::Model::TimexTS2068) => {
             TIMEX_SNAPSHOT_VERSION
         }
@@ -212,7 +216,8 @@ pub(crate) fn decode<M: SpectrumMachine>(
     })?;
 
     let expected_version = version_for_profile(runtime.profile().profile_id.as_str());
-    let legacy_beta = expected_version == BETA_DISK_SNAPSHOT_VERSION && version == SNAPSHOT_VERSION;
+    let legacy_beta = expected_version == BETA_DISK_SNAPSHOT_VERSION
+        && version == BETA_DISK_WITHOUT_PHASE_SNAPSHOT_VERSION;
     let legacy_plus3_without_timing =
         expected_version == PLUS3_SNAPSHOT_VERSION && version == AMSTRAD_SNAPSHOT_VERSION;
     let legacy_plus3_with_timing = expected_version == PLUS3_SNAPSHOT_VERSION
@@ -331,7 +336,7 @@ mod tests {
 
         let old = Pentagon128Runtime::blank();
         let bytes = postcard::to_allocvec(&SpectrumRuntimeSnapshotRefV7 {
-            version: SNAPSHOT_VERSION,
+            version: BETA_DISK_WITHOUT_PHASE_SNAPSHOT_VERSION,
             profile_id: Model::Pentagon128.profile_id(),
             time: MachineTime::default(),
             keyboard_rows: *old.keyboard_rows(),
@@ -419,8 +424,27 @@ mod tests {
         assert!(
             error
                 .to_string()
-                .contains("unsupported snapshot version 4; expected 20")
+                .contains("unsupported snapshot version 4; expected 26")
         );
+    }
+
+    #[test]
+    fn saves_with_the_old_microdrive_layout_are_rejected() {
+        let old = |bytes: &mut Vec<u8>, version| {
+            assert_eq!(bytes[0], 26);
+            bytes[0] = version;
+        };
+        let mut runtime = SpectrumIssue3Ram48kRuntime::blank();
+        let mut bytes = runtime.snapshot().expect("a 48K save");
+        old(&mut bytes, 20);
+        let error = runtime.restore(&bytes).expect_err("a 48K save from v20");
+        assert!(error.to_string().contains("version 20; expected 26"));
+
+        let mut runtime = Spectrum128kRuntime::new(Model::Spectrum128KPal, Spectrum128K::new());
+        let mut bytes = runtime.snapshot().expect("a 128K save");
+        old(&mut bytes, 19);
+        let error = runtime.restore(&bytes).expect_err("a 128K save from v19");
+        assert!(error.to_string().contains("version 19; expected 26"));
     }
 
     #[test]

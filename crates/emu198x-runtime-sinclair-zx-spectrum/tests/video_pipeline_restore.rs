@@ -139,9 +139,7 @@ fn legacy_v16_is_rejected_before_payload_decode_without_mutation() {
             let error = r.restore(&[16]).expect_err("v16 lacks causal state");
             let expected = if model == Model::SpectrumPlus3 {
                 25
-            } else if model.physical_board().is_some()
-                || matches!(model, Model::SpectrumPlus2A | Model::SpectrumPlus2B)
-            {
+            } else if matches!(model, Model::SpectrumPlus2A | Model::SpectrumPlus2B) {
                 20
             } else if matches!(
                 model,
@@ -151,7 +149,7 @@ fn legacy_v16_is_rejected_before_payload_decode_without_mutation() {
             } else if matches!(model, Model::Pentagon128 | Model::ScorpionZS256) {
                 21
             } else {
-                19
+                26
             };
             assert!(
                 matches!(error,emu198x_shell::MachineError::InvalidSnapshot {reason} if reason==format!("unsupported snapshot version 16; expected {expected}"))
