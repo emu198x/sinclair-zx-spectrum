@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.56.0](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.55.7...emu198x-runtime-sinclair-zx-spectrum-v0.56.0) - 2026-12-25
+
+### Added
+
+- *(spectrum)* [**breaking**] save each Microdrive's own fields
+
 ## [0.55.7](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.55.6...emu198x-runtime-sinclair-zx-spectrum-v0.55.7) - 2026-12-24
 
 ### Added
