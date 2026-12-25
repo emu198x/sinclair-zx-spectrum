@@ -5,7 +5,7 @@ edition.workspace = true
 # Published, and versioned on its own, since 2026-12-10, when its family
 # moved to its own repository
 # (decisions/workspace-shape.md, § Amendment 2026-11-02).
-version = "0.54.4"
+version = "0.54.5"
 license.workspace = true
 # Pictures of other people's programs. See docs/provenance.md.
 exclude = ["tests/goldens/super-halt-invaders.png"]
@@ -13,7 +13,7 @@ repository.workspace = true
 
 [dependencies]
 emu198x-common-sinclair-zx-spectrum = { path = "../emu198x-common-sinclair-zx-spectrum", version = "0.53.7" }
-emu198x-common-sinclair-zx-spectrum-128k-class = { path = "../emu198x-common-sinclair-zx-spectrum-128k-class", version = "0.53.9" }
+emu198x-common-sinclair-zx-spectrum-128k-class = { path = "../emu198x-common-sinclair-zx-spectrum-128k-class", version = "0.54.0" }
 
 [dev-dependencies]
 emu198x-test-skip = "0.1"
