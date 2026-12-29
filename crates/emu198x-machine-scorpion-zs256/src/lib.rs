@@ -209,7 +209,10 @@ impl ScorpionZS256 {
                     self.z80.data_in = self.memory.read(self.z80.addr);
                 }
             }
-            Some(BusOp::MemWrite) => self.memory.write(self.z80.addr, self.z80.data),
+            Some(BusOp::MemWrite) => {
+                self.settle_before_write(self.z80.addr);
+                self.memory.write(self.z80.addr, self.z80.data);
+            }
             Some(BusOp::IoRead) => self.z80.data_in = self.io_read(self.z80.addr),
             Some(BusOp::IoWrite) => self.io_write(self.z80.addr, self.z80.data),
             Some(BusOp::IntAck) => self.z80.data_in = 0xFF,
@@ -307,6 +310,9 @@ impl ScorpionZS256 {
             return;
         }
         if port & 0x0001 == 0 {
+            if data & 0x07 != self.ula.border_color() {
+                self.settle();
+            }
             self.ula.write_fe(data);
             let beeper = data & 0x10 != 0;
             if beeper != self.speaker.beeper {
@@ -324,7 +330,11 @@ impl ScorpionZS256 {
         // All four have A1 low, so they stay reachable while TR-DOS is
         // switched in (D32.3 on the yellow-board circuit).
         match port & D53_PORT_MASK {
-            PORT_7FFD => self.memory.write_7ffd(data),
+            PORT_7FFD => {
+                // Bit 3 chooses which screen the ULA fetches.
+                self.settle();
+                self.memory.write_7ffd(data);
+            }
             PORT_1FFD => self.memory.write_1ffd(data),
             PORT_FFFD => self.ay.select_register(data),
             PORT_BFFD => self.ay.write_data(data),
@@ -415,7 +425,7 @@ impl SpectrumDriver for ScorpionZS256 {
 
     #[inline(always)]
     fn tick_ula(&mut self) {
-        self.ula.tick(
+        self.ula.tick_owing(
             &self.memory,
             self.z80.addr,
             self.z80.mreq,
@@ -451,6 +461,11 @@ impl SpectrumDriver for ScorpionZS256 {
             let tstate = position.tstate(&TIMING_SCORPION);
             self.audio.set_level(tstate, self.speaker.level());
         }
+    }
+
+    #[inline(always)]
+    fn settle(&mut self) {
+        self.ula.settle(&self.memory, &mut self.framebuffer);
     }
 
     #[inline(always)]

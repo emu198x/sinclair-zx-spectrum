@@ -437,6 +437,7 @@ impl<V: AmstradVariant> SpectrumAmstradClassCore<V> {
                 if !self.multiface.write_memory(self.z80.addr, self.z80.data)
                     && !self.divmmc.write_memory(self.z80.addr, self.z80.data)
                 {
+                    self.settle_before_write(self.z80.addr);
                     self.memory.write(self.z80.addr, self.z80.data);
                 }
             }
@@ -582,6 +583,9 @@ impl<V: AmstradVariant> SpectrumAmstradClassCore<V> {
         }
 
         if port & 0x0001 == 0 {
+            if data & 0x07 != self.ula.border_color() {
+                self.settle();
+            }
             self.ula.write_fe(data);
             let beeper = data & 0x10 != 0;
             if beeper != self.speaker.beeper {
@@ -602,6 +606,8 @@ impl<V: AmstradVariant> SpectrumAmstradClassCore<V> {
         //   $7FFD: A15=0, A14=1, A1=0
         //   $1FFD: A15=0, A14=0, A12=1, A1=0
         if port & 0xC002 == 0x4000 {
+            // Bit 3 chooses which screen the ULA fetches.
+            self.settle();
             self.memory.write_7ffd(data);
         }
         if port & 0xF002 == 0x1000 {
@@ -693,7 +699,7 @@ impl<V: AmstradVariant> SpectrumDriver for SpectrumAmstradClassCore<V> {
     }
     #[inline(always)]
     fn tick_ula(&mut self) {
-        self.ula.tick(
+        self.ula.tick_owing(
             &self.memory,
             self.z80.addr,
             self.z80.mreq,
@@ -740,6 +746,11 @@ impl<V: AmstradVariant> SpectrumDriver for SpectrumAmstradClassCore<V> {
             self.speaker.ear = ear;
             self.audio.set_level(tstate, self.speaker.level());
         }
+    }
+
+    #[inline(always)]
+    fn settle(&mut self) {
+        self.ula.settle(&self.memory, &mut self.framebuffer);
     }
 
     #[inline(always)]
