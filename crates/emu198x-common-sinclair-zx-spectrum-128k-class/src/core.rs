@@ -449,6 +449,7 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
                     && !self.interface1.write_memory(self.z80.addr, self.z80.data)
                     && !self.divmmc.write_memory(self.z80.addr, self.z80.data)
                 {
+                    self.settle_before_write(self.z80.addr);
                     self.memory.write(self.z80.addr, self.z80.data);
                 }
             }
@@ -456,6 +457,7 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
                 self.z80.data_in = if self.is_floating_bus_port(self.z80.addr) {
                     // This value can change before the CPU latches it. Record
                     // the completed read in tick_cpu_and_bus, not this edge.
+                    self.settle();
                     self.ula.floating_bus()
                 } else {
                     self.io_read(self.z80.addr)
@@ -529,6 +531,7 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
             // ULA's display-bus phase.
             0xFF
         } else {
+            self.settle();
             self.ula.floating_bus()
         }
     }
@@ -537,6 +540,8 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
     // Sinclair ZX Spectrum 128 Service Manual §4.12.11–12.
     fn latch_paging(&mut self, port: u16, data: u8) {
         if port & 0x8002 == 0 {
+            // Bit 3 chooses which screen the ULA fetches.
+            self.settle();
             self.memory.write_7ffd(data);
         }
     }
@@ -559,6 +564,9 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
             self.interface1.write(port, data);
         }
         if port & 0x0001 == 0 {
+            if data & 0x07 != self.ula.border_color() {
+                self.settle();
+            }
             self.ula.write_fe(data);
             let beeper = data & 0x10 != 0;
             if beeper != self.speaker.beeper {
@@ -639,7 +647,7 @@ impl<V: Class128kVariant> SpectrumDriver for Spectrum128kClassCore<V> {
     }
     #[inline(always)]
     fn tick_ula(&mut self) {
-        self.ula.tick(
+        self.ula.tick_owing(
             &self.memory,
             self.z80.addr,
             self.z80.mreq,
@@ -663,6 +671,7 @@ impl<V: Class128kVariant> SpectrumDriver for Spectrum128kClassCore<V> {
         if floating_read {
             // ULA has ticked on this master edge. Supply its current pins
             // before the CPU can latch them, including after contention.
+            self.settle();
             self.z80.data_in = self.ula.floating_bus();
         }
         let read_data = self.z80.data_in;
@@ -697,6 +706,11 @@ impl<V: Class128kVariant> SpectrumDriver for Spectrum128kClassCore<V> {
             self.speaker.ear = ear;
             self.audio.set_level(tstate, self.speaker.level());
         }
+    }
+
+    #[inline(always)]
+    fn settle(&mut self) {
+        self.ula.settle(&self.memory, &mut self.framebuffer);
     }
 
     #[inline(always)]

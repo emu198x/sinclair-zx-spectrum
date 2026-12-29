@@ -136,6 +136,25 @@ pub trait SpectrumDriver {
     /// change later.
     fn tick_peripherals(&mut self) {}
 
+    /// Finish any drawing the ULA was allowed to leave owed.
+    ///
+    /// `tick_ula` may count half-cycles and draw them later. The loops below
+    /// call this before they return, so nothing outside a running machine
+    /// ever sees a chip behind. The machine itself must call it before any
+    /// access that could change or notice undrawn pixels.
+    fn settle(&mut self) {}
+
+    /// Finish the ULA's drawing before a memory write that could change it.
+    ///
+    /// Only the first $1B00 bytes of a 16 KB bank are ever displayed,
+    /// wherever paging has put that bank.
+    #[inline(always)]
+    fn settle_before_write(&mut self, address: u16) {
+        if address & 0x3FFF < 0x1B00 {
+            self.settle();
+        }
+    }
+
     /// End-of-frame ULA housekeeping.
     ///
     /// Typical body: `self.ula.end_frame();`. Called once, after the
@@ -172,10 +191,18 @@ pub trait SpectrumDriver {
     fn run_frame(&mut self) {
         let frame_hc = self.frame_timing().halfcycles_per_frame;
 
+        let divisor = self.frame_timing().cpu_divisor;
+        while self.hc() < frame_hc && !self.hc().is_multiple_of(divisor) {
+            step_halfcycle(self);
+        }
+        while self.hc() + divisor <= frame_hc {
+            step_tstate(self, divisor);
+        }
         while self.hc() < frame_hc {
-            self.tick_one_halfcycle();
+            step_halfcycle(self);
         }
 
+        self.settle();
         self.end_frame_ula();
         self.on_end_frame();
         *self.hc_mut() -= frame_hc;
@@ -186,36 +213,8 @@ pub trait SpectrumDriver {
     /// number of half-cycles (timing tests, single-step tools) use
     /// this in a loop and handle frame wrap themselves.
     fn tick_one_halfcycle(&mut self) {
-        let position = self.frame_position();
-        let hc = position.halfcycles();
-        let divisor = self.frame_timing().cpu_divisor;
-        debug_assert!(
-            divisor >= 2,
-            "CPU divisor must provide two half-cycle phases"
-        );
-        let phase = hc % divisor;
-        // For an odd divisor, choose the earlier edge. The current
-        // machine model observes only these scheduled edges, so the
-        // opposite 3/2 polarity is behaviourally equivalent.
-        let second_halfcycle_phase = divisor / 2;
-
-        if phase == 0 || phase == second_halfcycle_phase {
-            self.tick_ula();
-
-            // Present the ULA's current pin before this CPU edge. The Z80
-            // maintains its own sample history and response deadline.
-            self.feed_irq();
-
-            if !self.contended() || self.cpu_clock_active() {
-                self.tick_cpu_and_bus();
-            }
-
-            if phase == second_halfcycle_phase {
-                self.on_tstate(position);
-                self.tick_peripherals();
-            }
-        }
-        *self.hc_mut() += 1;
+        step_halfcycle(self);
+        self.settle();
     }
 
     /// Advance the machine by an exact number of master-clock ticks,
@@ -224,18 +223,74 @@ pub trait SpectrumDriver {
     fn advance_halfcycles(&mut self, halfcycles: u32) {
         let frame_hc = self.frame_timing().halfcycles_per_frame;
         for _ in 0..halfcycles {
-            self.tick_one_halfcycle();
+            step_halfcycle(self);
             if self.hc() >= frame_hc {
+                self.settle();
                 self.end_frame_ula();
                 self.on_end_frame();
                 *self.hc_mut() -= frame_hc;
             }
         }
+        self.settle();
     }
 
     /// Advance the machine by an exact number of CPU T-states.
     fn advance_tstates(&mut self, tstates: u32) {
         self.advance_halfcycles(tstates * self.frame_timing().cpu_divisor);
+    }
+}
+
+/// One master-clock tick, which may leave the ULA's drawing owed.
+fn step_halfcycle<M: SpectrumDriver + ?Sized>(machine: &mut M) {
+    let position = machine.frame_position();
+    let hc = position.halfcycles();
+    let divisor = machine.frame_timing().cpu_divisor;
+    debug_assert!(
+        divisor >= 2,
+        "CPU divisor must provide two half-cycle phases"
+    );
+    let phase = hc % divisor;
+    // For an odd divisor, choose the earlier edge. The current
+    // machine model observes only these scheduled edges, so the
+    // opposite 3/2 polarity is behaviourally equivalent.
+    let second_halfcycle_phase = divisor / 2;
+
+    if phase == 0 || phase == second_halfcycle_phase {
+        step_edge(machine);
+
+        if phase == second_halfcycle_phase {
+            machine.on_tstate(position);
+            machine.tick_peripherals();
+        }
+    }
+    *machine.hc_mut() += 1;
+}
+
+/// One whole CPU T-state from its first edge: the same calls in the same order
+/// as `divisor` calls of [`step_halfcycle`], without re-deriving the phase.
+#[inline(always)]
+fn step_tstate<M: SpectrumDriver + ?Sized>(machine: &mut M, divisor: u32) {
+    let second = divisor / 2;
+    step_edge(machine);
+    *machine.hc_mut() += second;
+    let position = machine.frame_position();
+    step_edge(machine);
+    machine.on_tstate(position);
+    machine.tick_peripherals();
+    *machine.hc_mut() += divisor - second;
+}
+
+/// One edge of the CPU's clock, as the ULA grants or withholds it.
+#[inline(always)]
+fn step_edge<M: SpectrumDriver + ?Sized>(machine: &mut M) {
+    machine.tick_ula();
+
+    // Present the ULA's current pin before this CPU edge. The Z80
+    // maintains its own sample history and response deadline.
+    machine.feed_irq();
+
+    if !machine.contended() || machine.cpu_clock_active() {
+        machine.tick_cpu_and_bus();
     }
 }
 

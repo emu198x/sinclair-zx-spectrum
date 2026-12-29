@@ -13,11 +13,20 @@ rediscovering it.
 ## The one idea
 
 **The crystal drives everything, and the ULA decides whether the CPU gets a
-clock tick.** Nothing schedules the CPU. Nothing catches up afterwards.
-Contention is not a delay added to an instruction — it is a clock pulse the
+clock tick.** Nothing schedules the CPU, and its clock never catches up
+afterwards. Contention is not a delay added to an instruction — it is a clock pulse the
 Z80 never receives.
 
 Every other rule below follows from that.
+
+Only drawing may wait. The ULA decides the clock on every half-cycle, but it can
+leave the pixels for those half-cycles owed and draw them together, as long as it
+draws them before anything could show the difference: a write to screen memory, a
+border or screen change, a floating-bus read, a saved state, a capture or the end
+of a frame. The suite's
+[limits on catching up](https://github.com/emu198x/emu198x/blob/main/decisions/schedule-idle-work-on-the-master-clock.md#catching-up-and-its-limits)
+govern this. `tests/owed_drawing.rs` in the runtime crate races it against a
+machine that settles after every half-cycle.
 
 ## The clock
 

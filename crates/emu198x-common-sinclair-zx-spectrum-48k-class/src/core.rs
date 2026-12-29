@@ -561,6 +561,9 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
 
     /// Writes to port `$FE`.
     pub fn write_fe(&mut self, value: u8) {
+        if value & 0x07 != self.ula.border_color() {
+            self.settle();
+        }
         self.ula.write_fe(value);
         self.sync_beeper_level(value);
         // MIC (bit 3) carries the tape SAVE signal. It only toggles during a
@@ -659,10 +662,13 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
                     .or_else(|| self.divmmc.read_memory(addr))
                 {
                     Some(value) => value,
-                    None => V::BOARD.cpu_memory_address(addr, false).map_or_else(
-                        || self.ula.floating_bus(),
-                        |decoded| self.memory.read(decoded),
-                    ),
+                    None => match V::BOARD.cpu_memory_address(addr, false) {
+                        Some(decoded) => self.memory.read(decoded),
+                        None => {
+                            self.settle();
+                            self.ula.floating_bus()
+                        }
+                    },
                 };
                 if self.z80.m1 {
                     self.interface1.after_m1(addr);
@@ -678,6 +684,7 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
                     && !self.divmmc.write_memory(self.z80.addr, self.z80.data)
                     && let Some(decoded) = V::BOARD.cpu_memory_address(self.z80.addr, true)
                 {
+                    self.settle_before_write(decoded);
                     self.memory.write(decoded, self.z80.data);
                 }
             }
@@ -685,6 +692,7 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
                 self.z80.data_in = if self.is_floating_bus_port(self.z80.addr) {
                     // This value can change before the CPU latches it. Record
                     // the completed read in tick_cpu_and_bus, not this edge.
+                    self.settle();
                     self.ula.floating_bus()
                 } else {
                     self.io_read(self.z80.addr)
@@ -738,6 +746,7 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
         if port & 0x01 == 0 {
             self.read_fe(port)
         } else {
+            self.settle();
             self.ula.floating_bus()
         }
     }
@@ -818,7 +827,7 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumDriver for SpectrumMachineCore<M,
         } else {
             self.z80.addr
         };
-        self.ula.tick(
+        self.ula.tick_owing(
             &self.memory,
             addr,
             self.z80.mreq,
@@ -844,6 +853,7 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumDriver for SpectrumMachineCore<M,
         if floating_read {
             // ULA has ticked on this master edge. Supply its current pins
             // before the CPU can latch them, including after contention.
+            self.settle();
             self.z80.data_in = self.ula.floating_bus();
         }
         let read_data = self.z80.data_in;
@@ -868,6 +878,11 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumDriver for SpectrumMachineCore<M,
         self.tape_release.advance(&mut self.tape, 1, release_after);
         self.recorder.advance(1);
         self.sync_ear_level();
+    }
+
+    #[inline(always)]
+    fn settle(&mut self) {
+        self.ula.settle(&self.memory, &mut self.framebuffer);
     }
 
     #[inline(always)]

@@ -203,7 +203,10 @@ impl Pentagon128 {
                     self.z80.data_in = self.memory.read(self.z80.addr);
                 }
             }
-            Some(BusOp::MemWrite) => self.memory.write(self.z80.addr, self.z80.data),
+            Some(BusOp::MemWrite) => {
+                self.settle_before_write(self.z80.addr);
+                self.memory.write(self.z80.addr, self.z80.data);
+            }
             Some(BusOp::IoRead) => self.z80.data_in = self.io_read(self.z80.addr),
             Some(BusOp::IoWrite) => self.io_write(self.z80.addr, self.z80.data),
             Some(BusOp::IntAck) => self.z80.data_in = 0xFF,
@@ -250,6 +253,9 @@ impl Pentagon128 {
             return;
         }
         if port & 0x0001 == 0 {
+            if data & 0x07 != self.ula.border_color() {
+                self.settle();
+            }
             self.ula.write_fe(data);
             let beeper = data & 0x10 != 0;
             if beeper != self.speaker.beeper {
@@ -265,6 +271,8 @@ impl Pentagon128 {
             self.recorder.set_mic_level(data & 0x08 != 0);
         }
         if port & 0x8002 == 0x0000 {
+            // Bit 3 chooses which screen the ULA fetches.
+            self.settle();
             self.memory.write_7ffd(data);
         }
         if port & 0xC002 == 0xC000 {
@@ -359,7 +367,7 @@ impl SpectrumDriver for Pentagon128 {
 
     #[inline(always)]
     fn tick_ula(&mut self) {
-        self.ula.tick(
+        self.ula.tick_owing(
             &self.memory,
             self.z80.addr,
             self.z80.mreq,
@@ -395,6 +403,11 @@ impl SpectrumDriver for Pentagon128 {
             let tstate = position.tstate(&TIMING_PENTAGON);
             self.audio.set_level(tstate, self.speaker.level());
         }
+    }
+
+    #[inline(always)]
+    fn settle(&mut self) {
+        self.ula.settle(&self.memory, &mut self.framebuffer);
     }
 
     #[inline(always)]
