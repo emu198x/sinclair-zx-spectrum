@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.1](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-common-sinclair-zx-spectrum-128k-class-v0.54.0...emu198x-common-sinclair-zx-spectrum-128k-class-v0.54.1) - 2026-12-29
+
+### Performance
+
+- draw the Spectrum's picture in runs, not dot by dot
+
 ## [0.54.0](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-common-sinclair-zx-spectrum-128k-class-v0.53.9...emu198x-common-sinclair-zx-spectrum-128k-class-v0.54.0) - 2026-12-25
 
 ### Added
