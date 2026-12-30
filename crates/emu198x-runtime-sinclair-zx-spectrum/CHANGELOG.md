@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.56.3](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.56.2...emu198x-runtime-sinclair-zx-spectrum-v0.56.3) - 2026-12-30
+
+### Fixed
+
+- *(runtime)* mount TRD disks that leave out the unused end
+
 ## [0.56.2](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.56.1...emu198x-runtime-sinclair-zx-spectrum-v0.56.2) - 2026-12-30
 
 ### Performance
