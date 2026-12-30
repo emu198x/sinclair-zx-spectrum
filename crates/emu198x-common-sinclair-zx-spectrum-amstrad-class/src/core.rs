@@ -40,7 +40,7 @@ use emu198x_peripheral_romantic_robot_sinclair_zx_spectrum_multiface::{
     Multiface, MultifaceModel, MultifaceRomError,
 };
 use emu198x_peripheral_sinclair_zx_spectrum_divmmc::{DivMmc, DivMmcEepromError};
-use emu198x_zilog_z80::{BusOp, Z80};
+use emu198x_zilog_z80::{BusOp, BusRun, Z80};
 
 use crate::memory::MemoryPlus;
 use crate::variant::{AmstradVariant, Plus3Marker};
@@ -406,8 +406,14 @@ impl<V: AmstradVariant> SpectrumAmstradClassCore<V> {
         // T3Rise — every half-cycle that iorq+rd were both high),
         // which silently advanced the µPD765A's result FIFO past
         // multi-byte status replies and stuck the +3 disk Loader.
-        match self.z80.bus_request() {
-            Some(BusOp::MemRead) => {
+        if let Some(op) = self.z80.bus_request() {
+            self.serve(op);
+        }
+    }
+
+    fn serve(&mut self, op: BusOp) {
+        match op {
+            BusOp::MemRead => {
                 let addr = self.z80.addr;
                 if self.z80.m1 {
                     // Paging in at $0066 releases the Multiface's /NMI.
@@ -430,7 +436,7 @@ impl<V: AmstradVariant> SpectrumAmstradClassCore<V> {
                     self.divmmc.after_m1(addr);
                 }
             }
-            Some(BusOp::MemWrite) => {
+            BusOp::MemWrite => {
                 if let Some(w) = &mut self.write_watch {
                     w.maybe_record(self.z80.regs.pc, self.z80.addr, self.z80.data);
                 }
@@ -441,16 +447,15 @@ impl<V: AmstradVariant> SpectrumAmstradClassCore<V> {
                     self.memory.write(self.z80.addr, self.z80.data);
                 }
             }
-            Some(BusOp::IoRead) => {
+            BusOp::IoRead => {
                 self.z80.data_in = self.io_read(self.z80.addr);
             }
-            Some(BusOp::IoWrite) => {
+            BusOp::IoWrite => {
                 self.io_write(self.z80.addr, self.z80.data);
             }
-            Some(BusOp::IntAck) => {
+            BusOp::IntAck => {
                 self.z80.data_in = 0xFF;
             }
-            None => {}
         }
     }
 
@@ -724,6 +729,65 @@ impl<V: AmstradVariant> SpectrumDriver for SpectrumAmstradClassCore<V> {
     #[inline(always)]
     fn feed_irq(&mut self) {
         self.z80.irq = self.ula.interrupt_active();
+    }
+
+    #[inline(always)]
+    fn free_run(&self) -> (u32, bool) {
+        let ear = self.tape_release.input_level(&self.tape);
+        if self.z80.iorq
+            || self.tape.is_playing()
+            || self.tape_release.pending()
+            || ear != self.speaker.ear
+        {
+            return (0, false);
+        }
+        let free = self.ula.free_run();
+        if V::HAS_FDC {
+            // One fewer half-cycle, as a run can start in mid-T-state.
+            let quiet = self.fdc.quiet_ticks().saturating_mul(2).saturating_sub(1);
+            return (free.half_cycles.min(quiet), free.contended);
+        }
+        (free.half_cycles, free.contended)
+    }
+
+    #[inline(always)]
+    fn run_cpu(&mut self, half_cycles: u32, contended: bool) -> BusRun {
+        self.z80.wait = false;
+        self.z80.irq = self.ula.interrupt_active();
+        if contended {
+            let memory = &self.memory;
+            self.z80
+                .run_to_bus_or(half_cycles, |addr| memory.is_contended(addr))
+        } else {
+            self.z80.run_to_bus_or(half_cycles, |_| false)
+        }
+    }
+
+    #[inline(always)]
+    fn serve_bus(&mut self, op: BusOp) {
+        self.serve(op);
+    }
+
+    #[inline(always)]
+    fn pass_ula(&mut self, run: BusRun) {
+        self.ula
+            .pass_unheld(run.half_cycles, run.mreq_before, run.iorq_before);
+    }
+
+    #[inline(always)]
+    fn pass_tstates(&mut self, tstates: u32, end: u32) {
+        // The first T-state after a tape stops starts its release.
+        let release_after = TIMING_PLUS2A.tstates_per_frame;
+        self.tape_release.advance(&mut self.tape, 1, release_after);
+        self.tape_release
+            .advance(&mut self.tape, tstates - 1, release_after);
+        self.recorder.advance(tstates);
+        // The AY's clock is every other T-state, the even ones.
+        self.ay.run(end.div_ceil(2) - (end - tstates).div_ceil(2));
+        if V::HAS_FDC {
+            self.update_fdc_inputs();
+            self.fdc.run(tstates);
+        }
     }
 
     #[inline(always)]
