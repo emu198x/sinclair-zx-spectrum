@@ -39,6 +39,8 @@
 //! family writes its own loop, and why within-family sharing is
 //! explicitly allowed.
 
+use emu198x_zilog_z80::{BusOp, BusRun};
+
 use crate::timing::{FramePosition, FrameTiming};
 
 /// Shared per-frame run loop implemented by every Spectrum variant.
@@ -155,6 +157,28 @@ pub trait SpectrumDriver {
         }
     }
 
+    /// How many CPU half-cycles nothing but the CPU can matter in, and whether
+    /// a contended address ends them. A machine that has nothing to gain, or
+    /// has something that needs every half-cycle, answers zero.
+    fn free_run(&self) -> (u32, bool) {
+        (0, false)
+    }
+
+    /// Run the CPU alone for up to that long.
+    fn run_cpu(&mut self, _half_cycles: u32, _contended: bool) -> BusRun {
+        BusRun::default()
+    }
+
+    /// Serve the bus request that ended [`Self::run_cpu`].
+    fn serve_bus(&mut self, _op: BusOp) {}
+
+    /// Count the half-cycles of [`Self::run_cpu`] in the ULA.
+    fn pass_ula(&mut self, _run: BusRun) {}
+
+    /// Everything [`Self::on_tstate`] and [`Self::tick_peripherals`] would do
+    /// over `tstates` T-states, of which `end` is the first one not included.
+    fn pass_tstates(&mut self, _tstates: u32, _end: u32) {}
+
     /// End-of-frame ULA housekeeping.
     ///
     /// Typical body: `self.ula.end_frame();`. Called once, after the
@@ -195,6 +219,7 @@ pub trait SpectrumDriver {
         while self.hc() < frame_hc && !self.hc().is_multiple_of(divisor) {
             step_halfcycle(self);
         }
+        run_ahead(self, frame_hc.saturating_sub(STEPPED_TSTATES * divisor));
         while self.hc() + divisor <= frame_hc {
             step_tstate(self, divisor);
         }
@@ -240,6 +265,97 @@ pub trait SpectrumDriver {
     }
 }
 
+/// T-states stepped at the end of a frame. The ULA keeps some latches only to
+/// describe the bus cycle under way, and [`run_ahead`] leaves them behind.
+/// They are right again after one whole bus cycle, however long it follows an
+/// internal one.
+const STEPPED_TSTATES: u32 = 32;
+
+/// Run from a T-state boundary to the last one before `until`, letting the CPU
+/// go straight to its next bus request wherever nothing can hold it up or
+/// notice.
+fn run_ahead<M: SpectrumDriver + ?Sized>(machine: &mut M, until: u32) {
+    let divisor = machine.frame_timing().cpu_divisor;
+    while machine.hc() + divisor <= until {
+        let (free, contended) = machine.free_run();
+        let mut left = free.min((until - machine.hc()) / divisor * 2);
+        let mut clock = HalfcycleClock::new(machine.hc(), divisor);
+        while left > 0 {
+            let run = machine.run_cpu(left, contended);
+            if run.half_cycles == 0 {
+                break;
+            }
+            left -= run.half_cycles;
+            machine.pass_ula(run);
+            // The request comes on the last half-cycle, before that T-state
+            // ends.
+            clock.advance(run.half_cycles - 1);
+            *machine.hc_mut() = clock.hc();
+            let port = matches!(
+                run.request,
+                Some(BusOp::IoRead | BusOp::IoWrite | BusOp::IntAck)
+            );
+            if port {
+                clock.settle(machine);
+            }
+            if let Some(op) = run.request {
+                machine.serve_bus(op);
+            }
+            clock.advance(1);
+            *machine.hc_mut() = clock.hc();
+            if port {
+                break;
+            }
+        }
+        clock.settle(machine);
+        if clock.second_half {
+            step_second_half(machine, divisor);
+        } else {
+            step_tstate(machine, divisor);
+        }
+    }
+}
+
+/// Where a run of CPU half-cycles has got to.
+struct HalfcycleClock {
+    tstate: u32,
+    second_half: bool,
+    divisor: u32,
+    /// T-states that have ended and not been passed on.
+    owed: u32,
+}
+
+impl HalfcycleClock {
+    fn new(hc: u32, divisor: u32) -> Self {
+        Self {
+            tstate: hc / divisor,
+            second_half: false,
+            divisor,
+            owed: 0,
+        }
+    }
+
+    #[inline(always)]
+    fn advance(&mut self, half_cycles: u32) {
+        let halves = half_cycles + u32::from(self.second_half);
+        self.tstate += halves / 2;
+        self.owed += halves / 2;
+        self.second_half = halves & 1 != 0;
+    }
+
+    #[inline(always)]
+    fn hc(&self) -> u32 {
+        self.tstate * self.divisor + u32::from(self.second_half) * (self.divisor / 2)
+    }
+
+    #[inline(always)]
+    fn settle<M: SpectrumDriver + ?Sized>(&mut self, machine: &mut M) {
+        if self.owed != 0 {
+            machine.pass_tstates(std::mem::take(&mut self.owed), self.tstate);
+        }
+    }
+}
+
 /// One master-clock tick, which may leave the ULA's drawing owed.
 fn step_halfcycle<M: SpectrumDriver + ?Sized>(machine: &mut M) {
     let position = machine.frame_position();
@@ -270,14 +386,19 @@ fn step_halfcycle<M: SpectrumDriver + ?Sized>(machine: &mut M) {
 /// as `divisor` calls of [`step_halfcycle`], without re-deriving the phase.
 #[inline(always)]
 fn step_tstate<M: SpectrumDriver + ?Sized>(machine: &mut M, divisor: u32) {
-    let second = divisor / 2;
     step_edge(machine);
-    *machine.hc_mut() += second;
+    *machine.hc_mut() += divisor / 2;
+    step_second_half(machine, divisor);
+}
+
+/// The rest of a T-state, from its second edge.
+#[inline(always)]
+fn step_second_half<M: SpectrumDriver + ?Sized>(machine: &mut M, divisor: u32) {
     let position = machine.frame_position();
     step_edge(machine);
     machine.on_tstate(position);
     machine.tick_peripherals();
-    *machine.hc_mut() += divisor - second;
+    *machine.hc_mut() += divisor - divisor / 2;
 }
 
 /// One edge of the CPU's clock, as the ULA grants or withholds it.

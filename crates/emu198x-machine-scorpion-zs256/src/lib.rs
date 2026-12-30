@@ -30,7 +30,7 @@ use emu198x_gi_ay_3_8912::Ay3_8912;
 use emu198x_peripheral_kempston_sinclair_zx_spectrum_joystick::KempstonJoystick;
 use emu198x_peripheral_sinclair_zx_spectrum_beta_disk::BetaDisk;
 use emu198x_scorpion_ula::ScorpionUla;
-use emu198x_zilog_z80::{BusOp, Z80};
+use emu198x_zilog_z80::{BusOp, BusRun, Z80};
 
 use crate::memory::MemoryScorpion;
 
@@ -195,11 +195,17 @@ impl ScorpionZS256 {
     }
 
     fn handle_bus(&mut self) {
+        if let Some(op) = self.z80.bus_request() {
+            self.serve(op);
+        }
+    }
+
+    fn serve(&mut self, op: BusOp) {
         // Z80 strobes remain asserted across several half-cycles. Collapse
         // them to one host transaction so stateful Beta-disk reads advance
         // once per IN rather than once per asserted phase.
-        match self.z80.bus_request() {
-            Some(BusOp::MemRead) => {
+        match op {
+            BusOp::MemRead => {
                 if self.z80.m1 {
                     self.notify_beta_of_fetch(self.z80.addr);
                 }
@@ -209,14 +215,13 @@ impl ScorpionZS256 {
                     self.z80.data_in = self.memory.read(self.z80.addr);
                 }
             }
-            Some(BusOp::MemWrite) => {
+            BusOp::MemWrite => {
                 self.settle_before_write(self.z80.addr);
                 self.memory.write(self.z80.addr, self.z80.data);
             }
-            Some(BusOp::IoRead) => self.z80.data_in = self.io_read(self.z80.addr),
-            Some(BusOp::IoWrite) => self.io_write(self.z80.addr, self.z80.data),
-            Some(BusOp::IntAck) => self.z80.data_in = 0xFF,
-            None => {}
+            BusOp::IoRead => self.z80.data_in = self.io_read(self.z80.addr),
+            BusOp::IoWrite => self.io_write(self.z80.addr, self.z80.data),
+            BusOp::IntAck => self.z80.data_in = 0xFF,
         }
     }
 
@@ -444,6 +449,50 @@ impl SpectrumDriver for ScorpionZS256 {
     #[inline(always)]
     fn feed_irq(&mut self) {
         self.z80.irq = self.ula.interrupt_active();
+    }
+
+    #[inline(always)]
+    fn free_run(&self) -> (u32, bool) {
+        let ear = self.tape_release.input_level(&self.tape);
+        if self.z80.iorq
+            || self.tape.is_playing()
+            || self.tape_release.pending()
+            || ear != self.speaker.ear
+        {
+            return (0, false);
+        }
+        (self.ula.free_half_cycles(), false)
+    }
+
+    #[inline(always)]
+    fn run_cpu(&mut self, half_cycles: u32, _contended: bool) -> BusRun {
+        self.z80.irq = self.ula.interrupt_active();
+        self.z80.run_to_bus_or(half_cycles, |_| false)
+    }
+
+    #[inline(always)]
+    fn serve_bus(&mut self, op: BusOp) {
+        self.serve(op);
+    }
+
+    #[inline(always)]
+    fn pass_ula(&mut self, run: BusRun) {
+        self.ula.pass(run.half_cycles, run.iorq_before);
+    }
+
+    #[inline(always)]
+    fn pass_tstates(&mut self, tstates: u32, end: u32) {
+        for _ in 0..tstates {
+            self.beta.tick_tstate();
+        }
+        // The first T-state after a tape stops starts its release.
+        let release_after = TIMING_SCORPION.tstates_per_frame;
+        self.tape_release.advance(&mut self.tape, 1, release_after);
+        self.tape_release
+            .advance(&mut self.tape, tstates - 1, release_after);
+        self.recorder.advance(tstates);
+        // The AY's clock is every other T-state, the even ones.
+        self.ay.run(end.div_ceil(2) - (end - tstates).div_ceil(2));
     }
 
     #[inline(always)]

@@ -33,7 +33,7 @@ use emu198x_common_sinclair_zx_spectrum::ula::Ula;
 use emu198x_common_sinclair_zx_spectrum::ula_engine;
 use emu198x_peripheral_kempston_sinclair_zx_spectrum_joystick::KempstonJoystick;
 use emu198x_timex_scld::TimexScld;
-use emu198x_zilog_z80::{BusOp, Z80};
+use emu198x_zilog_z80::{BusOp, BusRun, Z80};
 
 use crate::memory::MemoryTC2048;
 
@@ -180,13 +180,24 @@ impl TimexTC2048 {
     }
 
     fn handle_bus(&mut self) {
-        match self.z80.bus_request() {
-            Some(BusOp::MemRead) => self.z80.data_in = self.memory.read(self.z80.addr),
-            Some(BusOp::MemWrite) => self.memory.write(self.z80.addr, self.z80.data),
-            Some(BusOp::IoRead) => self.z80.data_in = self.io_read(self.z80.addr),
-            Some(BusOp::IoWrite) => self.io_write(self.z80.addr, self.z80.data),
-            Some(BusOp::IntAck) => self.z80.data_in = 0xFF,
-            None => {}
+        if let Some(op) = self.z80.bus_request() {
+            self.serve(op);
+        }
+    }
+
+    fn serve(&mut self, op: BusOp) {
+        match op {
+            BusOp::MemRead => self.z80.data_in = self.memory.read(self.z80.addr),
+            BusOp::MemWrite => {
+                // Either display file, wherever it is mapped.
+                if self.z80.addr & 0x1FFF < 0x1B00 {
+                    self.settle();
+                }
+                self.memory.write(self.z80.addr, self.z80.data);
+            }
+            BusOp::IoRead => self.z80.data_in = self.io_read(self.z80.addr),
+            BusOp::IoWrite => self.io_write(self.z80.addr, self.z80.data),
+            BusOp::IntAck => self.z80.data_in = 0xFF,
         }
     }
 
@@ -226,6 +237,7 @@ impl TimexTC2048 {
     fn io_write_untraced(&mut self, port: u16, data: u8) {
         match port & 0xFF {
             0xFE => {
+                self.settle();
                 self.ula.write_fe(data);
                 let beeper = data & 0x10 != 0;
                 if beeper != self.speaker.beeper {
@@ -240,7 +252,10 @@ impl TimexTC2048 {
                 // MIC (bit 3) carries the tape SAVE signal.
                 self.recorder.set_mic_level(data & 0x08 != 0);
             }
-            0xFF => self.ula.write_ff(data),
+            0xFF => {
+                self.settle();
+                self.ula.write_ff(data);
+            }
             _ => {}
         }
     }
@@ -322,7 +337,7 @@ impl SpectrumDriver for TimexTC2048 {
     }
     #[inline(always)]
     fn tick_ula(&mut self) {
-        self.ula.tick(
+        self.ula.tick_owing(
             &self.memory,
             self.z80.addr,
             self.z80.mreq,
@@ -349,6 +364,53 @@ impl SpectrumDriver for TimexTC2048 {
     }
 
     #[inline(always)]
+    fn free_run(&self) -> (u32, bool) {
+        let ear = self.tape_release.input_level(&self.tape);
+        if self.z80.iorq
+            || self.tape.is_playing()
+            || self.tape_release.pending()
+            || ear != self.speaker.ear
+        {
+            return (0, false);
+        }
+        let free = self.ula.free_run();
+        (free.half_cycles, free.contended)
+    }
+
+    #[inline(always)]
+    fn run_cpu(&mut self, half_cycles: u32, contended: bool) -> BusRun {
+        self.z80.irq = self.ula.interrupt_active();
+        if contended {
+            let memory = &self.memory;
+            self.z80
+                .run_to_bus_or(half_cycles, |addr| memory.is_contended(addr))
+        } else {
+            self.z80.run_to_bus_or(half_cycles, |_| false)
+        }
+    }
+
+    #[inline(always)]
+    fn serve_bus(&mut self, op: BusOp) {
+        self.serve(op);
+    }
+
+    #[inline(always)]
+    fn pass_ula(&mut self, run: BusRun) {
+        self.ula
+            .pass_unheld(run.half_cycles, run.mreq_before, run.iorq_before);
+    }
+
+    #[inline(always)]
+    fn pass_tstates(&mut self, tstates: u32, _end: u32) {
+        // The first T-state after a tape stops starts its release.
+        let release_after = TIMING_48K.tstates_per_frame;
+        self.tape_release.advance(&mut self.tape, 1, release_after);
+        self.tape_release
+            .advance(&mut self.tape, tstates - 1, release_after);
+        self.recorder.advance(tstates);
+    }
+
+    #[inline(always)]
     fn on_tstate(&mut self, _position: emu198x_common_sinclair_zx_spectrum::timing::FramePosition) {
         let release_after = TIMING_48K.tstates_per_frame;
         self.tape_release.advance(&mut self.tape, 1, release_after);
@@ -363,6 +425,11 @@ impl SpectrumDriver for TimexTC2048 {
             .tstate(&TIMING_48K);
             self.audio.set_level(tstate, self.speaker.level());
         }
+    }
+
+    #[inline(always)]
+    fn settle(&mut self) {
+        self.ula.settle(&self.memory, &mut self.framebuffer);
     }
 
     #[inline(always)]
