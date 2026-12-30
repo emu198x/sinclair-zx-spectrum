@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.56.2](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.56.1...emu198x-runtime-sinclair-zx-spectrum-v0.56.2) - 2026-12-30
+
+### Performance
+
+- run the ZX Spectrum family with a third of the processor time
+
 ## [0.56.1](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.56.0...emu198x-runtime-sinclair-zx-spectrum-v0.56.1) - 2026-12-29
 
 ### Performance
