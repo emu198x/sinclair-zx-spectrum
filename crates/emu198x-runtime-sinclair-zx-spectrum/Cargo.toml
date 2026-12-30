@@ -13,7 +13,7 @@ repository.workspace = true
 
 [dependencies]
 format198x-sinclair-zx-spectrum-scl = "0.1.0"
-format198x-sinclair-zx-spectrum-trd = "0.1.1"
+format198x-sinclair-zx-spectrum-trd = "0.1.5"
 emu198x-machine-sinclair-zx-spectrum-issue1 = { path = "../emu198x-machine-sinclair-zx-spectrum-issue1", version = "0.54.2" }
 emu198x-machine-sinclair-zx-spectrum-issue2 = { path = "../emu198x-machine-sinclair-zx-spectrum-issue2", version = "0.54.2" }
 emu198x-machine-sinclair-zx-spectrum-issue3 = { path = "../emu198x-machine-sinclair-zx-spectrum-issue3", version = "0.54.2" }

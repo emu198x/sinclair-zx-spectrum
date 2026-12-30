@@ -63,6 +63,48 @@ fn trd_with_a_sinclair_filename_remains_a_trd() {
     assert!(runtime.machine().beta.has_disk(0));
 }
 
+/// A disk cut off after the catalogue track and the one sector of its file.
+fn short_trd(name: &[u8; 8]) -> Vec<u8> {
+    let mut image = trd();
+    image.truncate(4096 + 256);
+    image[..8].copy_from_slice(name);
+    image[8..16].copy_from_slice(b"C\x00\x80\x00\x01\x01\x00\x01");
+    image[16] = 0;
+    for (index, byte) in image[4096..].iter_mut().enumerate() {
+        *byte = u8::try_from(index).expect("one sector");
+    }
+    image
+}
+
+/// Reads the first bytes of a sector on track 0.
+fn read_sector(runtime: &mut ScorpionZS256Runtime, side: u8, sector: u8) -> [u8; 4] {
+    let beta = &mut runtime.machine_mut().beta;
+    beta.write(0xff, if side == 0 { 0x1c } else { 0x0c });
+    beta.write(0x5f, sector);
+    beta.write(0x1f, 0x80);
+    std::array::from_fn(|_| beta.read(0x7f))
+}
+
+#[test]
+fn a_trd_without_its_unused_end_mounts() {
+    for name in [b"EXAMPLE ", b"SINCLAIR"] {
+        let mut runtime = ScorpionZS256Runtime::blank();
+        mount(&mut runtime, &short_trd(name), false).expect("mount a cut-short disk");
+        assert_eq!(read_sector(&mut runtime, 0, 1), name[..4]);
+        assert_eq!(read_sector(&mut runtime, 1, 1), [0, 1, 2, 3]);
+        assert_eq!(read_sector(&mut runtime, 1, 2), [0; 4]);
+    }
+}
+
+#[test]
+fn a_trd_that_lacks_a_files_data_is_refused() {
+    let mut runtime = ScorpionZS256Runtime::blank();
+    let image = short_trd(b"EXAMPLE ");
+    let error = mount(&mut runtime, &image[..4096], false).expect_err("no file data");
+    assert!(error.to_string().contains("EXAMPLE"), "{error}");
+    assert!(!runtime.machine().beta.has_disk(0));
+}
+
 #[test]
 fn malformed_scl_cannot_replace_a_mounted_archive() {
     let mut runtime = ScorpionZS256Runtime::blank();
