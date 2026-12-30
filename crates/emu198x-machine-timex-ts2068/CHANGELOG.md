@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.9](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-machine-timex-ts2068-v0.53.8...emu198x-machine-timex-ts2068-v0.53.9) - 2026-12-30
+
+### Dependencies
+
+- updated the following local packages: emu198x-common-sinclair-zx-spectrum, emu198x-common-timex-2068
+
 ## [0.53.8](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-machine-timex-ts2068-v0.53.7...emu198x-machine-timex-ts2068-v0.53.8) - 2026-12-29
 
 ### Dependencies
