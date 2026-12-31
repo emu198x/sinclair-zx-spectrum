@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.56.4](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.56.3...emu198x-runtime-sinclair-zx-spectrum-v0.56.4) - 2026-12-31
+
+### Added
+
+- *(runtime)* write to Beta disks and export them as TRD
+- *(runtime)* play Interface 2 ROM cartridges
+
 ## [0.56.3](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.56.2...emu198x-runtime-sinclair-zx-spectrum-v0.56.3) - 2026-12-30
 
 ### Fixed
