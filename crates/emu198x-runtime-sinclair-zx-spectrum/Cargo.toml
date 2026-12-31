@@ -5,7 +5,7 @@ edition.workspace = true
 # Published, and versioned on its own, since 2026-12-10, when its family
 # moved to its own repository
 # (decisions/workspace-shape.md, § Amendment 2026-11-02).
-version = "0.56.4"
+version = "0.56.5"
 license.workspace = true
 # Pictures of other people's programs. See docs/provenance.md.
 exclude = ["tests/physical_board_legacy/48k/goldens/btime.png", "tests/physical_board_legacy/48k/goldens/floatspy.png", "tests/physical_board_legacy/48k/goldens/ptime.png"]
@@ -26,7 +26,7 @@ emu198x-machine-sinclair-zx-spectrum-issue6a = { path = "../emu198x-machine-sinc
 emu198x-tape-playback = { version = "0.2.0", features = ["csw", "pzx"] }
 emu198x-common-sinclair-zx-spectrum = { path = "../emu198x-common-sinclair-zx-spectrum", version = "0.53.10", features = ["tzx"] }
 emu198x-common-sinclair-zx-spectrum-48k-class = { path = "../emu198x-common-sinclair-zx-spectrum-48k-class", version = "0.54.3" }
-emu198x-common-sinclair-zx-spectrum-amstrad-class = { path = "../emu198x-common-sinclair-zx-spectrum-amstrad-class", version = "0.53.12" }
+emu198x-common-sinclair-zx-spectrum-amstrad-class = { path = "../emu198x-common-sinclair-zx-spectrum-amstrad-class", version = "0.53.13" }
 emu198x-shell = { workspace = true }
 emu198x-nec-upd765a = { version = "0.1.10", features = ["dsk"] }
 format198x-sinclair-zx-spectrum-bas = "0.1.3"
@@ -37,9 +37,9 @@ emu198x-machine-pentagon-128 = { path = "../emu198x-machine-pentagon-128", versi
 emu198x-machine-scorpion-zs256 = { path = "../emu198x-machine-scorpion-zs256", version = "0.53.11" }
 emu198x-machine-sinclair-zx-spectrum-128k = { path = "../emu198x-machine-sinclair-zx-spectrum-128k", version = "0.55.3" }
 emu198x-machine-sinclair-zx-spectrum-plus2 = { path = "../emu198x-machine-sinclair-zx-spectrum-plus2", version = "0.54.3" }
-emu198x-machine-sinclair-zx-spectrum-plus2a = { path = "../emu198x-machine-sinclair-zx-spectrum-plus2a", version = "0.53.12" }
-emu198x-machine-sinclair-zx-spectrum-plus2b = { path = "../emu198x-machine-sinclair-zx-spectrum-plus2b", version = "0.53.12" }
-emu198x-machine-sinclair-zx-spectrum-plus3 = { path = "../emu198x-machine-sinclair-zx-spectrum-plus3", version = "0.53.12" }
+emu198x-machine-sinclair-zx-spectrum-plus2a = { path = "../emu198x-machine-sinclair-zx-spectrum-plus2a", version = "0.53.13" }
+emu198x-machine-sinclair-zx-spectrum-plus2b = { path = "../emu198x-machine-sinclair-zx-spectrum-plus2b", version = "0.53.13" }
+emu198x-machine-sinclair-zx-spectrum-plus3 = { path = "../emu198x-machine-sinclair-zx-spectrum-plus3", version = "0.53.13" }
 emu198x-machine-timex-tc2048 = { path = "../emu198x-machine-timex-tc2048", version = "0.53.10" }
 emu198x-machine-timex-ts2068 = { path = "../emu198x-machine-timex-ts2068", version = "0.53.10" }
 emu198x-machine-timex-tc2068 = { path = "../emu198x-machine-timex-tc2068", version = "0.53.10" }

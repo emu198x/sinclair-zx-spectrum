@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.13](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-machine-sinclair-zx-spectrum-plus3-v0.53.12...emu198x-machine-sinclair-zx-spectrum-plus3-v0.53.13) - 2026-12-31
+
+### Fixed
+
+- *(runtime)* make every +3 disk command wait for the disk to turn
+
 ## [0.53.12](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-machine-sinclair-zx-spectrum-plus3-v0.53.11...emu198x-machine-sinclair-zx-spectrum-plus3-v0.53.12) - 2026-12-31
 
 ### Dependencies
