@@ -108,14 +108,19 @@ const TIMEX_SNAPSHOT_VERSION: u32 = 18;
 const BETA_DISK_SNAPSHOT_VERSION: u32 = 28;
 const BETA_DISK_WITHOUT_WRITES_SNAPSHOT_VERSION: u32 = 21;
 const BETA_DISK_WITHOUT_PHASE_SNAPSHOT_VERSION: u32 = 19;
-// +3 v25 permits a pending initial Write Data search. v24 added searches
+// +3 v29 permits a wait for the disk to turn in every command that has one,
+// and the wait for the index before Read Track and Format Track. A transfer
+// that an older version saved part-way through carries on, and the sectors
+// after it are searched for. 26 to 28 are skipped because they are other
+// machines'. v25 permits a pending initial Write Data search. v24 added searches
 // after a completed Read Data sector.
 // v23 first stored initial MFM Read Data searches, and v22 stored Read ID.
 // v20 has the same controller prefix and starts at index from the saved latch.
 const PLUS3_READ_ID_SNAPSHOT_VERSION: u32 = 22;
 const PLUS3_INITIAL_READ_DATA_SNAPSHOT_VERSION: u32 = 23;
 const PLUS3_READ_DATA_CONTINUATION_SNAPSHOT_VERSION: u32 = 24;
-const PLUS3_SNAPSHOT_VERSION: u32 = 25;
+const PLUS3_INITIAL_WRITE_DATA_SNAPSHOT_VERSION: u32 = 25;
+const PLUS3_SNAPSHOT_VERSION: u32 = 29;
 
 fn version_for_profile(profile: &str) -> u32 {
     match crate::Model::ALL
@@ -252,6 +257,7 @@ pub(crate) fn decode<M: SpectrumMachine>(
             PLUS3_READ_ID_SNAPSHOT_VERSION
                 | PLUS3_INITIAL_READ_DATA_SNAPSHOT_VERSION
                 | PLUS3_READ_DATA_CONTINUATION_SNAPSHOT_VERSION
+                | PLUS3_INITIAL_WRITE_DATA_SNAPSHOT_VERSION
         );
     let without_rom_cartridge =
         expected_version == SNAPSHOT_VERSION && version == WITHOUT_ROM_CARTRIDGE_SNAPSHOT_VERSION;
@@ -350,6 +356,9 @@ pub(crate) fn decode<M: SpectrumMachine>(
             return Err(MachineError::InvalidSnapshot {
                 reason: "invalid floppy search snapshot state".to_owned(),
             });
+        }
+        if version != expected_version {
+            snapshot.machine.align_plus3_read_track();
         }
     }
 
@@ -512,7 +521,7 @@ mod tests {
         assert!(
             error
                 .to_string()
-                .contains("unsupported snapshot version 5; expected 25")
+                .contains("unsupported snapshot version 5; expected 29")
         );
         assert_eq!(runtime.snapshot().expect("runtime unchanged"), before);
     }
@@ -2159,7 +2168,7 @@ mod tests {
             .restore(&old)
             .expect_err("v12 lacks the Kempston mouse");
         assert!(matches!(err, MachineError::InvalidSnapshot { reason }
-            if reason == "unsupported snapshot version 12; expected 25"));
+            if reason == "unsupported snapshot version 12; expected 29"));
         assert_eq!(runtime.snapshot().expect("unchanged"), before);
     }
 
@@ -2172,7 +2181,7 @@ mod tests {
             .restore(&old)
             .expect_err("v11 carries the FDC's removed enabled flag");
         assert!(matches!(err, MachineError::InvalidSnapshot { reason }
-            if reason == "unsupported snapshot version 11; expected 25"));
+            if reason == "unsupported snapshot version 11; expected 29"));
         assert_eq!(runtime.snapshot().expect("unchanged"), before);
     }
 
@@ -2185,7 +2194,7 @@ mod tests {
             .restore(&old)
             .expect_err("v9 lacks programmed ND state");
         assert!(matches!(err, MachineError::InvalidSnapshot { reason }
-            if reason == "unsupported snapshot version 9; expected 25"));
+            if reason == "unsupported snapshot version 9; expected 29"));
         assert_eq!(runtime.snapshot().expect("unchanged"), before);
     }
 
@@ -2196,7 +2205,7 @@ mod tests {
         let old = postcard::to_allocvec(&15_u32).expect("old version");
         let err = runtime.restore(&old).expect_err("v15 has no DivMMC");
         assert!(matches!(err, MachineError::InvalidSnapshot { reason }
-            if reason == "unsupported snapshot version 15; expected 25"));
+            if reason == "unsupported snapshot version 15; expected 29"));
         assert_eq!(runtime.snapshot().expect("unchanged"), before);
     }
 
@@ -2209,7 +2218,7 @@ mod tests {
             .restore(&old)
             .expect_err("v8 lacks independent SDS inputs");
         assert!(matches!(err, MachineError::InvalidSnapshot { reason }
-            if reason == "unsupported snapshot version 8; expected 25"));
+            if reason == "unsupported snapshot version 8; expected 29"));
         assert_eq!(runtime.snapshot().expect("unchanged"), before);
     }
 
@@ -2220,7 +2229,7 @@ mod tests {
         let old = postcard::to_allocvec(&7_u32).expect("old version");
         let err = runtime.restore(&old).expect_err("v7 has no TS inputs");
         assert!(matches!(err, MachineError::InvalidSnapshot { reason }
-            if reason == "unsupported snapshot version 7; expected 25"));
+            if reason == "unsupported snapshot version 7; expected 29"));
         assert_eq!(runtime.snapshot().expect("unchanged"), before);
     }
 
@@ -2233,7 +2242,7 @@ mod tests {
             .restore(&old)
             .expect_err("reject old version without payload");
         assert!(
-            matches!(err, MachineError::InvalidSnapshot { reason } if reason == "unsupported snapshot version 6; expected 25")
+            matches!(err, MachineError::InvalidSnapshot { reason } if reason == "unsupported snapshot version 6; expected 29")
         );
         assert_eq!(runtime.snapshot().expect("unchanged"), before);
     }
@@ -2385,7 +2394,7 @@ mod tests {
             .expect_err("version 5 cannot represent current read progress");
         match error {
             MachineError::InvalidSnapshot { reason } => {
-                assert_eq!(reason, "unsupported snapshot version 5; expected 25");
+                assert_eq!(reason, "unsupported snapshot version 5; expected 29");
             }
             other => panic!("expected InvalidSnapshot, got {other:?}"),
         }
@@ -2469,6 +2478,7 @@ mod tests {
     include!("snapshot/transfer_signal_tests.rs");
     include!("snapshot/read_data_tests.rs");
     include!("snapshot/write_data_search_tests.rs");
+    include!("snapshot/rotation_tests.rs");
     include!("snapshot/format_tests.rs");
     include!("snapshot/motion_tests.rs");
 }

@@ -311,6 +311,9 @@ pub trait SpectrumMachine: Serialize + for<'de> Deserialize<'de> + SpectrumDrive
         false
     }
 
+    /// Put a Read Track saved before version 29 in step with the disk.
+    fn align_plus3_read_track(&mut self) {}
+
     /// The Beta Disk spindle phase is versioned by the runtime envelope.
     fn beta_disk_index_phase(&self) -> Option<u32> {
         None

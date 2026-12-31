@@ -8,7 +8,7 @@ fn plus3_snapshot_resumes_initial_write_search_at_the_same_tick() {
         original.machine_mut().advance_tstates(checkpoint);
         assert_eq!(original.machine().fdc.read_status(), 0x30);
         let saved = original.snapshot().expect("save pending write search");
-        assert_eq!(saved[0], 25);
+        assert_eq!(saved[0], 29);
         let mut restored = SpectrumPlus3Runtime::blank();
         restored.restore(&saved).expect("restore pending write search");
         assert_eq!(restored.snapshot().expect("exact round trip"), saved);

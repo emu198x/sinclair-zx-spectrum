@@ -1426,6 +1426,10 @@ impl<V: AmstradVariant> SpectrumMachine for SpectrumAmstradClassCore<V> {
         }
     }
 
+    fn align_plus3_read_track(&mut self) {
+        self.fdc.align_read_track();
+    }
+
     fn supports_disk_slot(&self, slot: &str) -> bool {
         V::HAS_DISK_SLOT && slot == "disk-a"
     }
