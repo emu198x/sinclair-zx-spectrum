@@ -738,6 +738,9 @@ pub struct SpectrumRuntime<M: SpectrumMachine> {
     time: MachineTime,
     /// Original mounted input bytes, retained separately from mutable media.
     disk_images: Vec<DiskCacheEntry>,
+    /// The composite signal last sent to the host, kept for its memory. Stays
+    /// empty on a model that sends none.
+    signal_codes: Vec<u16>,
 }
 
 impl<M: SpectrumMachine> SpectrumRuntime<M> {
@@ -756,6 +759,7 @@ impl<M: SpectrumMachine> SpectrumRuntime<M> {
             keyboard: KeyboardMatrix::new(),
             time: MachineTime::default(),
             disk_images: Vec::new(),
+            signal_codes: Vec::new(),
         }
     }
 
@@ -1084,42 +1088,41 @@ impl<M: SpectrumMachine> SpectrumRuntime<M> {
             SpectrumMachine::run_frame(&mut self.machine);
             self.time = self.time.saturating_add(u64::from(remaining));
 
-            let codes: Vec<u16> = self
-                .machine
-                .framebuffer()
-                .iter()
-                .map(|&v| u16::from(v))
-                .collect();
-            let signal = (Model::ALL.iter().any(|model| {
+            let has_signal = Model::ALL.iter().any(|model| {
                 model.has_composite_signal()
                     && model.profile_id() == self.profile.profile_id.as_str()
             }) && self.machine.frame_halfcycles()
                 == emu198x_common_sinclair_zx_spectrum::timing::TIMING_48K.halfcycles_per_frame
-                && M::FRAME_WIDTH == 352)
-                .then_some(emu198x_shell::SignalFrame {
-                    field: None,
-                    encoding: emu198x_shell::SignalEncoding::Yuv {
-                        pal: true,
-                        separate_chroma: false,
-                    },
-                    timing: emu198x_shell::SignalTiming {
-                        pixel_hz: 7_000_000.0,
-                        carrier_hz: 4_433_618.75,
-                        line_pixels: 448,
-                        first_pixel: 412,
-                        first_line: 264,
-                        phase_cycles: ((self
-                            .time
-                            .get()
-                            .saturating_sub(u64::from(self.machine.frame_halfcycles()))
-                            as f64)
-                            * 4_433_618.75
-                            / 14_000_000.0)
-                            .fract(),
-                    },
-                    codes: &codes,
-                    levels: &*crate::signal::LEVELS,
-                });
+                && M::FRAME_WIDTH == 352;
+            if has_signal {
+                self.signal_codes.clear();
+                self.signal_codes
+                    .extend(self.machine.framebuffer().iter().map(|&v| u16::from(v)));
+            }
+            let signal = has_signal.then_some(emu198x_shell::SignalFrame {
+                field: None,
+                encoding: emu198x_shell::SignalEncoding::Yuv {
+                    pal: true,
+                    separate_chroma: false,
+                },
+                timing: emu198x_shell::SignalTiming {
+                    pixel_hz: 7_000_000.0,
+                    carrier_hz: 4_433_618.75,
+                    line_pixels: 448,
+                    first_pixel: 412,
+                    first_line: 264,
+                    phase_cycles: ((self
+                        .time
+                        .get()
+                        .saturating_sub(u64::from(self.machine.frame_halfcycles()))
+                        as f64)
+                        * 4_433_618.75
+                        / 14_000_000.0)
+                        .fract(),
+                },
+                codes: &self.signal_codes,
+                levels: &*crate::signal::LEVELS,
+            });
             host.frame_sink.push_frame(FramePacket {
                 signal,
                 timestamp: self.time,
@@ -1540,6 +1543,40 @@ mod tests {
     fn tap_blocks_to_tape_blocks_handles_empty_input() {
         let out = tap_blocks_to_tape_blocks(Vec::new());
         assert!(out.is_empty());
+    }
+
+    /// Run one frame and say where its signal codes were put, and how many
+    /// there is room for.
+    fn signal_buffer<M: SpectrumMachine>(runtime: &mut SpectrumRuntime<M>) -> (*const u16, usize) {
+        runtime
+            .run_frame(&mut HostIo {
+                input_events: &[],
+                frame_sink: &mut emu198x_shell::NullFrameSink,
+                audio_sink: &mut emu198x_shell::NullAudioSink,
+                trace_sink: &mut emu198x_shell::NullTraceSink,
+            })
+            .expect("a frame");
+        let codes = &runtime.signal_codes;
+        (codes.as_ptr(), codes.capacity())
+    }
+
+    #[test]
+    fn a_model_with_no_composite_signal_makes_no_codes() {
+        assert_eq!(signal_buffer(&mut crate::Spectrum128kRuntime::blank()).1, 0);
+        assert_eq!(
+            signal_buffer(&mut crate::SpectrumIssue2Ram48kRuntime::blank()).1,
+            0
+        );
+    }
+
+    #[test]
+    fn signal_codes_are_written_over_the_last_frames() {
+        let mut runtime = SpectrumIssue3Ram48kRuntime::blank();
+        let first = signal_buffer(&mut runtime);
+        assert!(first.1 >= runtime.machine().framebuffer().len());
+        for _ in 0..3 {
+            assert_eq!(signal_buffer(&mut runtime), first);
+        }
     }
 
     /// `MachineCore::reset` clears the runtime's keyboard cache,
