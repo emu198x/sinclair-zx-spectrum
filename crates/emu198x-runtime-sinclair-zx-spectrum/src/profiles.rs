@@ -852,10 +852,10 @@ pub fn profile_for(model: Model) -> MachineProfile {
                 FirmwareRequirement::new("pentagon-trdos-rom", "Pentagon TR-DOS ROM", true),
             ],
             media_slots: vec![tape_slot(), MediaSlot::new(
-                "disk-a", "Beta 128 Drive A: (read-only)", MediaKind::Disk, false,
+                "disk-a", "Beta 128 Drive A:", MediaKind::Disk, false,
                 WritebackPolicy::InMemoryOnly
             )],
-            capabilities: { let mut caps = ay_capabilities(); caps.insert(known_capability("cycle-profile")); caps.insert(known_capability("disk-input")); caps },
+            capabilities: { let mut caps = ay_capabilities(); caps.insert(known_capability("cycle-profile")); caps.insert(known_capability("disk-input")); caps.insert(known_capability(emu198x_shell::capability::ids::MEDIA_EXPORT)); caps },
         },
         Model::ScorpionZS256 => MachineProfile {
             machine_id: MachineId::from("sinclair-zx-spectrum"),
@@ -878,10 +878,10 @@ pub fn profile_for(model: Model) -> MachineProfile {
                 })
                 .collect(),
             media_slots: vec![tape_slot(), MediaSlot::new(
-                "disk-a", "Beta 128 Drive A: (read-only)", MediaKind::Disk, false,
+                "disk-a", "Beta 128 Drive A:", MediaKind::Disk, false,
                 WritebackPolicy::InMemoryOnly
             )],
-            capabilities: { let mut caps = ay_capabilities(); caps.insert(known_capability("cycle-profile")); caps.insert(known_capability("disk-input")); caps.insert(known_capability("disk-input")); caps },
+            capabilities: { let mut caps = ay_capabilities(); caps.insert(known_capability("cycle-profile")); caps.insert(known_capability("disk-input")); caps.insert(known_capability(emu198x_shell::capability::ids::MEDIA_EXPORT)); caps },
         },
         Model::TimexTC2048 => MachineProfile {
             machine_id: MachineId::from("sinclair-zx-spectrum"),
@@ -957,13 +957,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_plus3_advertises_live_media_export() {
+    fn machines_with_a_writable_disk_advertise_live_media_export() {
         for model in Model::ALL {
             assert_eq!(
                 profile_for(model).capabilities.contains(&known_capability(
                     emu198x_shell::capability::ids::MEDIA_EXPORT
                 )),
-                model == Model::SpectrumPlus3,
+                matches!(
+                    model,
+                    Model::SpectrumPlus3 | Model::Pentagon128 | Model::ScorpionZS256
+                ),
                 "{model:?}"
             );
         }

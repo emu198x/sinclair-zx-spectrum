@@ -140,8 +140,9 @@ fn old_interface1(save: &[u8]) -> Vec<u8> {
 }
 
 // v20 adds a physical-board enum immediately before the old machine body.
-// v21 appends the Beta spindle phase, v26 changes the empty Interface 1, and v27
-// appends the empty ROM cartridge socket. All other saved bytes remain pinned.
+// v21 appends the Beta spindle phase, v26 changes the empty Interface 1, v27
+// appends the empty ROM cartridge socket, and v28 appends the Beta write state.
+// All other saved bytes remain pinned.
 fn legacy_metadata(
     bytes: &[u8],
     runtime: &SpectrumRuntimeKind,
@@ -154,10 +155,12 @@ fn legacy_metadata(
         _ => None,
     };
     if let Some(phase) = beta_phase {
-        assert_eq!(bytes.first(), Some(&21));
-        let phase = postcard::to_allocvec(&phase).expect("saved index phase");
+        assert_eq!(bytes.first(), Some(&28));
+        // No disk may be written, and no write is under way.
+        let added = postcard::to_allocvec(&(phase, [false; 4], None::<u8>))
+            .expect("saved phase and write state");
         let mut legacy = bytes
-            .strip_suffix(phase.as_slice())
+            .strip_suffix(added.as_slice())
             .expect("Beta phase prefix boundary")
             .to_vec();
         legacy[0] = 19;

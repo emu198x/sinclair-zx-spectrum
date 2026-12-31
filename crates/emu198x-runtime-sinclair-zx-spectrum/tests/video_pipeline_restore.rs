@@ -147,7 +147,7 @@ fn legacy_v16_is_rejected_before_payload_decode_without_mutation() {
             ) {
                 18
             } else if matches!(model, Model::Pentagon128 | Model::ScorpionZS256) {
-                21
+                28
             } else {
                 27
             };

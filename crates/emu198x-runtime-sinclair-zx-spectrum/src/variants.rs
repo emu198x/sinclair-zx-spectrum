@@ -23,7 +23,7 @@ use emu198x_common_sinclair_zx_spectrum::timing::{
 use emu198x_common_sinclair_zx_spectrum_amstrad_class::{AmstradVariant, SpectrumAmstradClassCore};
 use emu198x_common_timex_2068::{TIMING_TS2068, Timex2068, TimexBoard, TimexModel};
 use emu198x_gi_ay_3_8912::Ay3_8912;
-use emu198x_machine_pentagon_128::Pentagon128;
+use emu198x_machine_pentagon_128::{BetaDisk, BetaWriteState, Pentagon128};
 use emu198x_machine_scorpion_zs256::ScorpionZS256;
 use emu198x_machine_sinclair_zx_spectrum_128k::Spectrum128K;
 use emu198x_machine_sinclair_zx_spectrum_issue1::{SpectrumIssue1With16k, SpectrumIssue1With48k};
@@ -1641,6 +1641,27 @@ impl<V: AmstradVariant> SpectrumMachine for SpectrumAmstradClassCore<V> {
 
 const BETA_DISK_SLOT: &str = "disk-a";
 
+fn check_beta_slot(slot: &str) -> Result<(), String> {
+    if slot == BETA_DISK_SLOT {
+        Ok(())
+    } else {
+        Err(format!("unknown Beta disk slot {slot}"))
+    }
+}
+
+/// The disk as a TRD, with everything the machine has written to it.
+fn export_beta_disk(beta: &BetaDisk, slot: &str, format: &str) -> Result<Vec<u8>, String> {
+    check_beta_slot(slot)?;
+    if format != "trd" {
+        return Err(format!(
+            "unsupported disk export format `{format}`; expected trd"
+        ));
+    }
+    beta.disk(0)
+        .map(<[u8]>::to_vec)
+        .ok_or_else(|| "no disk in drive A".to_owned())
+}
+
 fn validated_beta_disk(bytes: &[u8]) -> Result<Vec<u8>, String> {
     use format198x_sinclair_zx_spectrum_scl as scl;
     use format198x_sinclair_zx_spectrum_trd::{Disk, File, Geometry, pack_files};
@@ -1681,26 +1702,43 @@ impl SpectrumMachine for Pentagon128 {
         self.beta.restore_index_phase(phase)
     }
 
+    fn beta_disk_write_state(&self) -> Option<BetaWriteState> {
+        Some(self.beta.write_state())
+    }
+
+    fn restore_beta_disk_write_state(&mut self, state: BetaWriteState) -> bool {
+        self.beta.restore_write_state(state)
+    }
+
     fn supports_disk_slot(&self, slot: &str) -> bool {
         slot == BETA_DISK_SLOT
     }
 
     fn load_disk_image(&mut self, slot: &str, bytes: &[u8]) -> Result<(), String> {
-        if !self.supports_disk_slot(slot) {
-            return Err(format!("unknown Beta disk slot {slot}"));
-        }
+        self.load_disk_image_with_writable(slot, bytes, false)
+    }
+
+    fn export_disk_image(&self, slot: &str, format: &str) -> Result<Vec<u8>, String> {
+        export_beta_disk(&self.beta, slot, format)
+    }
+
+    fn load_disk_image_with_writable(
+        &mut self,
+        slot: &str,
+        bytes: &[u8],
+        writable: bool,
+    ) -> Result<(), String> {
+        check_beta_slot(slot)?;
         if !self.memory.has_trdos_rom() {
             return Err("disk-a requires a 16 KiB pentagon-trdos-rom".to_owned());
         }
         let bytes = validated_beta_disk(bytes)?;
-        self.beta.insert_disk(0, bytes);
+        self.beta.insert_disk_with_writable(0, bytes, writable);
         Ok(())
     }
 
     fn eject_disk_image(&mut self, slot: &str) -> Result<(), String> {
-        if !self.supports_disk_slot(slot) {
-            return Err(format!("unknown Beta disk slot {slot}"));
-        }
+        check_beta_slot(slot)?;
         self.beta.eject_disk(0);
         Ok(())
     }
@@ -1908,23 +1946,40 @@ impl SpectrumMachine for ScorpionZS256 {
         self.beta.restore_index_phase(phase)
     }
 
+    fn beta_disk_write_state(&self) -> Option<BetaWriteState> {
+        Some(self.beta.write_state())
+    }
+
+    fn restore_beta_disk_write_state(&mut self, state: BetaWriteState) -> bool {
+        self.beta.restore_write_state(state)
+    }
+
     fn supports_disk_slot(&self, slot: &str) -> bool {
         slot == BETA_DISK_SLOT
     }
 
     fn load_disk_image(&mut self, slot: &str, bytes: &[u8]) -> Result<(), String> {
-        if !self.supports_disk_slot(slot) {
-            return Err(format!("unknown Beta disk slot {slot}"));
-        }
+        self.load_disk_image_with_writable(slot, bytes, false)
+    }
+
+    fn export_disk_image(&self, slot: &str, format: &str) -> Result<Vec<u8>, String> {
+        export_beta_disk(&self.beta, slot, format)
+    }
+
+    fn load_disk_image_with_writable(
+        &mut self,
+        slot: &str,
+        bytes: &[u8],
+        writable: bool,
+    ) -> Result<(), String> {
+        check_beta_slot(slot)?;
         let bytes = validated_beta_disk(bytes)?;
-        self.beta.insert_disk(0, bytes);
+        self.beta.insert_disk_with_writable(0, bytes, writable);
         Ok(())
     }
 
     fn eject_disk_image(&mut self, slot: &str) -> Result<(), String> {
-        if !self.supports_disk_slot(slot) {
-            return Err(format!("unknown Beta disk slot {slot}"));
-        }
+        check_beta_slot(slot)?;
         self.beta.eject_disk(0);
         Ok(())
     }
