@@ -23,6 +23,7 @@ pub mod memory;
 pub mod memory_watch;
 pub mod palette;
 pub use emu198x_bus_sinclair_zx_spectrum::peripheral;
+pub mod rom_cartridge;
 pub mod screen_text;
 mod serde_skip_audit;
 #[cfg(feature = "sna")]
@@ -52,6 +53,7 @@ pub use memory::{Bank16K, MemoryBus, Spectrum16kMemory, Spectrum48kMemory};
 pub use memory_watch::{DEFAULT_WATCH_CAP, MemoryWriteRecord, MemoryWriteWatch};
 pub use palette::SPECTRUM_PALETTE;
 pub use peripheral::Peripheral;
+pub use rom_cartridge::{ROM_CARTRIDGE_LEN, RomCartridge, RomCartridgeError};
 pub use snapshot::{
     Paged128kMemory, SnapshotBankTarget, apply_48k_pages, apply_128k_bank_pages,
     apply_ay_registers, apply_z80_registers,

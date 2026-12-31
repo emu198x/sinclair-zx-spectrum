@@ -583,6 +583,18 @@ fn tape_slot() -> MediaSlot {
     )
 }
 
+/// The ZX Interface 2's cartridge socket, on the 48K boards, the 128K and the
+/// +2: the machines that carry the ROM select line on the expansion port.
+fn rom_cartridge_slot() -> MediaSlot {
+    MediaSlot::new(
+        crate::ROM_CARTRIDGE_SLOT,
+        "Interface 2 ROM Cartridge",
+        MediaKind::Cartridge,
+        false,
+        WritebackPolicy::InMemoryOnly,
+    )
+}
+
 /// Capability bundle for the AY-PSG-and-banked-memory Sinclair models
 /// (128K, +2). The +2A/+3 use this as a baseline and add disk-related
 /// capabilities on top.
@@ -657,7 +669,7 @@ fn classic_profile(
             "ZX Spectrum 48K ROM",
             false,
         )],
-        media_slots: vec![tape_slot()],
+        media_slots: vec![tape_slot(), rom_cartridge_slot()],
         capabilities: CapabilitySet::with_all([
             known_capability(emu198x_shell::capability::ids::AUDIO_OUTPUT),
             known_capability("cycle-profile"),
@@ -722,7 +734,7 @@ pub fn profile_for(model: Model) -> MachineProfile {
                     false,
                 ),
             ],
-            media_slots: vec![tape_slot()],
+            media_slots: vec![tape_slot(), rom_cartridge_slot()],
             capabilities: {
                 let mut caps = ay_capabilities();
                 caps.insert(known_capability("cycle-profile"));
@@ -752,7 +764,7 @@ pub fn profile_for(model: Model) -> MachineProfile {
                     false,
                 ),
             ],
-            media_slots: vec![tape_slot()],
+            media_slots: vec![tape_slot(), rom_cartridge_slot()],
             capabilities: {
                 let mut caps = ay_capabilities();
                 caps.insert(known_capability("cycle-profile"));

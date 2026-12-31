@@ -16,6 +16,7 @@ use emu198x_common_sinclair_zx_spectrum::memory::{
     MemoryBus, Spectrum16kMemory, Spectrum48kMemory,
 };
 use emu198x_common_sinclair_zx_spectrum::peripheral::{MemoryIntercept, Peripheral};
+use emu198x_common_sinclair_zx_spectrum::rom_cartridge::{RomCartridge, RomCartridgeError};
 use emu198x_common_sinclair_zx_spectrum::snapshot::{
     Snapshot, apply_48k_pages, apply_z80_registers,
 };
@@ -93,6 +94,11 @@ pub struct SpectrumMachineCore<M: MemoryBus, V: Variant48kClass> {
     /// DivMMC and its SD card. Unplugged until [`Self::attach_divmmc`]
     /// supplies its EEPROM; while paged in it overlays the bottom 16 KB.
     pub divmmc: DivMmc,
+    /// ZX Interface 2's cartridge socket; see [`Self::insert_rom_cartridge`].
+    /// The runtime's snapshot envelope saves it after the machine, so that
+    /// saves from before the socket existed still load.
+    #[serde(skip)]
+    rom_cartridge: RomCartridge,
     tape: TapePlayer,
     /// Holds the tape input for one frame after playback stops, then
     /// releases it to low, as FUSE's `tape_stop_mic_off` does.
@@ -149,6 +155,7 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
             multiface: Multiface::default(),
             interface1: Interface1::new(),
             divmmc: DivMmc::new(),
+            rom_cartridge: RomCartridge::default(),
             tape: TapePlayer::new(),
             tape_release: StopRelease::new(),
             recorder: TapeRecorder::new(),
@@ -295,6 +302,52 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
     /// Returns an error if the image is not 8 KB.
     pub fn attach_divmmc(&mut self, eeprom: &[u8]) -> Result<(), DivMmcEepromError> {
         self.divmmc.attach(eeprom)
+    }
+
+    /// Plugs a ROM cartridge into a ZX Interface 2 and restarts the machine
+    /// with the cartridge in place of the Spectrum's ROM.
+    ///
+    /// Sinclair's instructions are to change cartridges only with the
+    /// Spectrum switched off; it runs the cartridge when switched on. RAM
+    /// keeps its contents, as it does across [`Self::reset`].
+    ///
+    /// # Errors
+    ///
+    /// Returns an error, and changes nothing, if the image is not 16 KB or a
+    /// Multiface or DivMMC is plugged in. Those put their own memory in the
+    /// ROM space, and no published source says which would answer.
+    pub fn insert_rom_cartridge(&mut self, image: &[u8]) -> Result<(), RomCartridgeError> {
+        if self.multiface.is_attached() {
+            return Err(RomCartridgeError::RomSpaceTaken("Multiface"));
+        }
+        if self.divmmc.is_attached() {
+            return Err(RomCartridgeError::RomSpaceTaken("DivMMC"));
+        }
+        self.rom_cartridge.insert(image)?;
+        self.reset();
+        Ok(())
+    }
+
+    /// Takes the ROM cartridge out and restarts the machine from its own
+    /// ROM. Returns `false`, and changes nothing, with no cartridge in.
+    pub fn eject_rom_cartridge(&mut self) -> bool {
+        let ejected = self.rom_cartridge.eject();
+        if ejected {
+            self.reset();
+        }
+        ejected
+    }
+
+    /// The ZX Interface 2's cartridge socket.
+    #[must_use]
+    pub const fn rom_cartridge(&self) -> &RomCartridge {
+        &self.rom_cartridge
+    }
+
+    /// Puts back the cartridge a saved state was made with, without the
+    /// restart that [`Self::insert_rom_cartridge`] causes.
+    pub fn restore_rom_cartridge(&mut self, cartridge: RomCartridge) {
+        self.rom_cartridge = cartridge;
     }
 
     /// Plugs in an Interface 1 with its 8 KB ROM image. Its eight
@@ -661,9 +714,11 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
                     self.interface1.on_m1(addr);
                     self.divmmc.on_m1(addr);
                 }
+                // The Interface 2 switches off the Interface 1's ROM too.
                 self.z80.data_in = match self
-                    .multiface
+                    .rom_cartridge
                     .read_memory(addr)
+                    .or_else(|| self.multiface.read_memory(addr))
                     .or_else(|| self.interface1.read_memory(addr))
                     .or_else(|| self.divmmc.read_memory(addr))
                 {
@@ -957,7 +1012,9 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumDriver for SpectrumMachineCore<M,
 
 impl<M: MemoryBus, V: Variant48kClass> MemoryBus for SpectrumMachineCore<M, V> {
     fn read(&self, addr: u16) -> u8 {
-        self.memory.read(addr)
+        self.rom_cartridge
+            .read_memory(addr)
+            .unwrap_or_else(|| self.memory.read(addr))
     }
 
     fn write(&mut self, addr: u16, value: u8) {

@@ -9,6 +9,7 @@
 //! threads through the borrowed reference encoder, and a separate
 //! owned form (with `M: Deserialize<'de>`) drives the decoder.
 
+use emu198x_common_sinclair_zx_spectrum::rom_cartridge::RomCartridge;
 use emu198x_shell::{MachineCore, MachineError, MachineTime};
 use serde::{Deserialize, Serialize};
 
@@ -92,7 +93,11 @@ use crate::runtime::{DiskCacheEntry, SpectrumMachine, SpectrumRuntime};
 /// each Microdrive's own fields, from Interface 1 0.2. Versions 19 and 20 hold
 /// the old list, so they are rejected before decoding. 21 to 25 are skipped
 /// because they are the Beta Disk's and the +3's.
-const SNAPSHOT_VERSION: u32 = 26;
+/// **Version 27**: the 48K, 128K and +2 append the ROM cartridge in the
+/// Interface 2, if any. Version 26 has the same prefix and loads with the
+/// socket empty.
+const SNAPSHOT_VERSION: u32 = 27;
+const WITHOUT_ROM_CARTRIDGE_SNAPSHOT_VERSION: u32 = 26;
 // Approved physical WAIT output changes the Amstrad chip payload.
 const AMSTRAD_SNAPSHOT_VERSION: u32 = 20;
 const TIMEX_SNAPSHOT_VERSION: u32 = 18;
@@ -173,6 +178,17 @@ pub(crate) fn encode<M: SpectrumMachine>(
     .map_err(|reason| MachineError::InvalidSnapshot {
         reason: format!("encode failed: {reason}"),
     })?;
+    if version == SNAPSHOT_VERSION {
+        let image = runtime
+            .machine()
+            .rom_cartridge()
+            .and_then(RomCartridge::image);
+        encoded = postcard::to_extend(&image, encoded).map_err(|reason| {
+            MachineError::InvalidSnapshot {
+                reason: format!("encode ROM cartridge failed: {reason}"),
+            }
+        })?;
+    }
     if version == BETA_DISK_SNAPSHOT_VERSION {
         let phase = runtime.machine().beta_disk_index_phase().ok_or_else(|| {
             MachineError::InvalidSnapshot {
@@ -227,7 +243,10 @@ pub(crate) fn decode<M: SpectrumMachine>(
                 | PLUS3_INITIAL_READ_DATA_SNAPSHOT_VERSION
                 | PLUS3_READ_DATA_CONTINUATION_SNAPSHOT_VERSION
         );
+    let without_rom_cartridge =
+        expected_version == SNAPSHOT_VERSION && version == WITHOUT_ROM_CARTRIDGE_SNAPSHOT_VERSION;
     if version != expected_version
+        && !without_rom_cartridge
         && !legacy_beta
         && !legacy_plus3_without_timing
         && !legacy_plus3_with_timing
@@ -266,6 +285,22 @@ pub(crate) fn decode<M: SpectrumMachine>(
         snapshot
             .machine
             .restore_legacy_beta_firmware(runtime.machine());
+    }
+    if version == SNAPSHOT_VERSION {
+        let invalid = |reason: String| MachineError::InvalidSnapshot {
+            reason: format!("decode ROM cartridge failed: {reason}"),
+        };
+        let (image, trailing) = postcard::take_from_bytes::<Option<&[u8]>>(remaining)
+            .map_err(|reason| invalid(reason.to_string()))?;
+        let mut cartridge = RomCartridge::default();
+        if let Some(image) = image {
+            cartridge
+                .insert(image)
+                .map_err(|reason| invalid(reason.to_string()))?;
+        }
+        if !trailing.is_empty() || !snapshot.machine.restore_rom_cartridge(cartridge) {
+            return Err(invalid("unexpected data".to_owned()));
+        }
     }
     if version == BETA_DISK_SNAPSHOT_VERSION {
         let (phase, trailing) = postcard::take_from_bytes(remaining).map_err(|reason| {
@@ -424,27 +459,27 @@ mod tests {
         assert!(
             error
                 .to_string()
-                .contains("unsupported snapshot version 4; expected 26")
+                .contains("unsupported snapshot version 4; expected 27")
         );
     }
 
     #[test]
     fn saves_with_the_old_microdrive_layout_are_rejected() {
         let old = |bytes: &mut Vec<u8>, version| {
-            assert_eq!(bytes[0], 26);
+            assert_eq!(bytes[0], 27);
             bytes[0] = version;
         };
         let mut runtime = SpectrumIssue3Ram48kRuntime::blank();
         let mut bytes = runtime.snapshot().expect("a 48K save");
         old(&mut bytes, 20);
         let error = runtime.restore(&bytes).expect_err("a 48K save from v20");
-        assert!(error.to_string().contains("version 20; expected 26"));
+        assert!(error.to_string().contains("version 20; expected 27"));
 
         let mut runtime = Spectrum128kRuntime::new(Model::Spectrum128KPal, Spectrum128K::new());
         let mut bytes = runtime.snapshot().expect("a 128K save");
         old(&mut bytes, 19);
         let error = runtime.restore(&bytes).expect_err("a 128K save from v19");
-        assert!(error.to_string().contains("version 19; expected 26"));
+        assert!(error.to_string().contains("version 19; expected 27"));
     }
 
     #[test]

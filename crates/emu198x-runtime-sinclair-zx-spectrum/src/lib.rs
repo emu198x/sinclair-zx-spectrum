@@ -48,7 +48,7 @@ pub use family_runtime::{SpectrumLiveAccess, SpectrumRuntimeKind};
 pub use input::{ApplyInputEvent, ApplyKempstonEvent, NMI_KEY};
 pub use profiles::{Model, profile_for, profiles};
 pub use queries::{SpectrumBootStatus, SpectrumSessionQueryProvider};
-pub use runtime::{SD_CARD_SLOT, SpectrumMachine, SpectrumRuntime};
+pub use runtime::{ROM_CARTRIDGE_SLOT, SD_CARD_SLOT, SpectrumMachine, SpectrumRuntime};
 pub use variants::{
     Pentagon128Runtime, ScorpionZS256Runtime, Spectrum128kRuntime, SpectrumIssue1Ram16kRuntime,
     SpectrumIssue1Ram48kRuntime, SpectrumIssue2Ram16kRuntime, SpectrumIssue2Ram48kRuntime,

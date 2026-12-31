@@ -198,6 +198,47 @@ pub trait SpectrumMachine: Serialize + for<'de> Deserialize<'de> + SpectrumDrive
         None
     }
 
+    /// Plugs a 16 KB ROM cartridge into a ZX Interface 2 and restarts the
+    /// machine with it in place of the Spectrum's ROM, on the 48K- and
+    /// 128K-class machines.
+    ///
+    /// The +2A, +2B and +3 do not take one: their expansion port does not
+    /// carry the ROM select line where the Interface 2 expects it. No source
+    /// says that the clones do.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error, and changes nothing, if the image is not 16 KB, if a
+    /// Multiface or DivMMC is plugged in, or if the variant hosts no
+    /// Interface 2 (the default).
+    fn insert_rom_cartridge(&mut self, image: &[u8]) -> Result<(), String> {
+        let _ = image;
+        Err("this machine does not take ZX ROM cartridges".to_owned())
+    }
+
+    /// Takes the ROM cartridge out and restarts the machine from its own
+    /// ROM. Returns `false`, and changes nothing, with no cartridge in.
+    fn eject_rom_cartridge(&mut self) -> bool {
+        false
+    }
+
+    /// The Interface 2's cartridge socket, if the variant hosts one. Default
+    /// `None`.
+    fn rom_cartridge(
+        &self,
+    ) -> Option<&emu198x_common_sinclair_zx_spectrum::rom_cartridge::RomCartridge> {
+        None
+    }
+
+    /// Puts back the cartridge a saved state was made with, without a
+    /// restart. Returns `false` if the variant hosts no Interface 2.
+    fn restore_rom_cartridge(
+        &mut self,
+        _cartridge: emu198x_common_sinclair_zx_spectrum::rom_cartridge::RomCartridge,
+    ) -> bool {
+        false
+    }
+
     /// Loads tape blocks parsed from a `.tap` container.
     fn load_tape_blocks(&mut self, blocks: Vec<TapeBlock>);
 
@@ -1162,6 +1203,16 @@ impl<M: SpectrumMachine> MachineCore for SpectrumRuntime<M> {
                 MediaKind::Cartridge if microdrive_index(slot).is_some() => {
                     self.insert_microdrive(slot, image.bytes)?;
                 }
+                MediaKind::Cartridge
+                    if slot == ROM_CARTRIDGE_SLOT && self.machine.rom_cartridge().is_some() =>
+                {
+                    self.machine
+                        .insert_rom_cartridge(image.bytes)
+                        .map_err(|reason| MachineError::InvalidMedia {
+                            slot: slot.to_owned(),
+                            reason,
+                        })?;
+                }
                 MediaKind::Tape | MediaKind::Disk => {
                     return Err(MachineError::UnknownMediaSlot {
                         slot: slot.to_owned(),
@@ -1182,6 +1233,10 @@ impl<M: SpectrumMachine> MachineCore for SpectrumRuntime<M> {
         }
         if let Some(drive) = microdrive_index(slot) {
             self.attached_interface1_mut(slot)?.eject(drive);
+            return Ok(());
+        }
+        if slot == ROM_CARTRIDGE_SLOT && self.machine.rom_cartridge().is_some() {
+            self.machine.eject_rom_cartridge();
             return Ok(());
         }
         // Disk eject on a disk-capable variant. On a tape-only variant the
@@ -1298,6 +1353,9 @@ impl<M: SpectrumMachine> MachineCore for SpectrumRuntime<M> {
         self.profile.capabilities.clone()
     }
 }
+
+/// The ZX Interface 2's ROM cartridge slot.
+pub const ROM_CARTRIDGE_SLOT: &str = "cartridge-1";
 
 /// The DivMMC's SD card slot.
 pub const SD_CARD_SLOT: &str = "sd-card-1";
