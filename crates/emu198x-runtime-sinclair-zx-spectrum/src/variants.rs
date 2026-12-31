@@ -13,6 +13,7 @@ use emu198x_common_sinclair_zx_spectrum::audio::{AudioControls, SpeakerChannel};
 use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
 use emu198x_common_sinclair_zx_spectrum::io_trace::IoEvent as SpectrumIoEvent;
 use emu198x_common_sinclair_zx_spectrum::memory::MemoryBus;
+use emu198x_common_sinclair_zx_spectrum::rom_cartridge::RomCartridge;
 use emu198x_common_sinclair_zx_spectrum::snapshot::Snapshot;
 use emu198x_common_sinclair_zx_spectrum::tape::{TapeBlock, TapeSpan};
 use emu198x_common_sinclair_zx_spectrum::timing::{
@@ -455,6 +456,18 @@ fn paging_value(
     })
 }
 
+/// Refuses a Multiface or DivMMC while a ROM cartridge is in: see
+/// [`SpectrumMachine::insert_rom_cartridge`].
+fn rom_space_free(machine: &impl SpectrumMachine) -> Result<(), String> {
+    if machine
+        .rom_cartridge()
+        .is_some_and(RomCartridge::is_inserted)
+    {
+        return Err("a ROM cartridge is in the Interface 2; take it out first".to_owned());
+    }
+    Ok(())
+}
+
 /// The 48K's machine interface, for every board that runs the 48K's ROM and
 /// memory map: the Issue 3 `SpectrumIssue3With48k`, and the Issue 1 and Issue 2 boards,
 /// which differ only in their ULA and its wiring.
@@ -509,10 +522,24 @@ macro_rules! impl_48k_board_machine {
                 apply_mouse_button(self.kempston_mouse_mut(), button, pressed)
             }
             fn attach_multiface(&mut self, rom: &[u8]) -> Result<(), String> {
+                rom_space_free(self)?;
                 <$machine>::attach_multiface(self, rom).map_err(|err| err.to_string())
             }
             fn press_nmi_button(&mut self) -> bool {
                 <$machine>::press_nmi_button(self)
+            }
+            fn insert_rom_cartridge(&mut self, image: &[u8]) -> Result<(), String> {
+                <$machine>::insert_rom_cartridge(self, image).map_err(|err| err.to_string())
+            }
+            fn eject_rom_cartridge(&mut self) -> bool {
+                <$machine>::eject_rom_cartridge(self)
+            }
+            fn rom_cartridge(&self) -> Option<&RomCartridge> {
+                Some(<$machine>::rom_cartridge(self))
+            }
+            fn restore_rom_cartridge(&mut self, cartridge: RomCartridge) -> bool {
+                <$machine>::restore_rom_cartridge(self, cartridge);
+                true
             }
             fn attach_interface1(&mut self, rom: &[u8]) -> Result<(), String> {
                 <$machine>::attach_interface1(self, rom).map_err(|err| err.to_string())
@@ -524,6 +551,7 @@ macro_rules! impl_48k_board_machine {
                 Some(&mut self.interface1)
             }
             fn attach_divmmc(&mut self, eeprom: &[u8]) -> Result<(), String> {
+                rom_space_free(self)?;
                 <$machine>::attach_divmmc(self, eeprom).map_err(|err| err.to_string())
             }
             fn divmmc(&self) -> Option<&DivMmc> {
@@ -568,6 +596,10 @@ macro_rules! impl_48k_board_machine {
 
             fn read_byte(&self, addr: u16) -> u8 {
                 <Self as MemoryBus>::read(self, addr)
+            }
+            /// The Spectrum's own font, which a ROM cartridge covers.
+            fn glyph_byte(&self, offset: u16) -> u8 {
+                self.memory().read(0x3D00u16.wrapping_add(offset))
             }
             fn write_byte(&mut self, addr: u16, value: u8) {
                 <Self as MemoryBus>::write(self, addr, value);
@@ -790,10 +822,24 @@ impl SpectrumMachine for Spectrum128K {
         apply_mouse_button(self.kempston_mouse_mut(), button, pressed)
     }
     fn attach_multiface(&mut self, rom: &[u8]) -> Result<(), String> {
+        rom_space_free(self)?;
         Spectrum128K::attach_multiface(self, rom).map_err(|err| err.to_string())
     }
     fn press_nmi_button(&mut self) -> bool {
         Spectrum128K::press_nmi_button(self)
+    }
+    fn insert_rom_cartridge(&mut self, image: &[u8]) -> Result<(), String> {
+        Spectrum128K::insert_rom_cartridge(self, image).map_err(|err| err.to_string())
+    }
+    fn eject_rom_cartridge(&mut self) -> bool {
+        Spectrum128K::eject_rom_cartridge(self)
+    }
+    fn rom_cartridge(&self) -> Option<&RomCartridge> {
+        Some(Spectrum128K::rom_cartridge(self))
+    }
+    fn restore_rom_cartridge(&mut self, cartridge: RomCartridge) -> bool {
+        Spectrum128K::restore_rom_cartridge(self, cartridge);
+        true
     }
     fn attach_interface1(&mut self, rom: &[u8]) -> Result<(), String> {
         Spectrum128K::attach_interface1(self, rom).map_err(|err| err.to_string())
@@ -805,6 +851,7 @@ impl SpectrumMachine for Spectrum128K {
         Some(&mut self.interface1)
     }
     fn attach_divmmc(&mut self, eeprom: &[u8]) -> Result<(), String> {
+        rom_space_free(self)?;
         Spectrum128K::attach_divmmc(self, eeprom).map_err(|err| err.to_string())
     }
     fn divmmc(&self) -> Option<&DivMmc> {
@@ -852,7 +899,9 @@ impl SpectrumMachine for Spectrum128K {
     }
 
     fn read_byte(&self, addr: u16) -> u8 {
-        self.memory.read(addr)
+        self.rom_cartridge()
+            .read_memory(addr)
+            .unwrap_or_else(|| self.memory.read(addr))
     }
     fn read_ram_bank(&self, bank: u8, offset: u16) -> Option<u8> {
         (bank < 8)
@@ -1042,10 +1091,24 @@ impl SpectrumMachine for SpectrumPlus2 {
         apply_mouse_button(self.kempston_mouse_mut(), button, pressed)
     }
     fn attach_multiface(&mut self, rom: &[u8]) -> Result<(), String> {
+        rom_space_free(self)?;
         SpectrumPlus2::attach_multiface(self, rom).map_err(|err| err.to_string())
     }
     fn press_nmi_button(&mut self) -> bool {
         SpectrumPlus2::press_nmi_button(self)
+    }
+    fn insert_rom_cartridge(&mut self, image: &[u8]) -> Result<(), String> {
+        SpectrumPlus2::insert_rom_cartridge(self, image).map_err(|err| err.to_string())
+    }
+    fn eject_rom_cartridge(&mut self) -> bool {
+        SpectrumPlus2::eject_rom_cartridge(self)
+    }
+    fn rom_cartridge(&self) -> Option<&RomCartridge> {
+        Some(SpectrumPlus2::rom_cartridge(self))
+    }
+    fn restore_rom_cartridge(&mut self, cartridge: RomCartridge) -> bool {
+        SpectrumPlus2::restore_rom_cartridge(self, cartridge);
+        true
     }
     fn attach_interface1(&mut self, rom: &[u8]) -> Result<(), String> {
         SpectrumPlus2::attach_interface1(self, rom).map_err(|err| err.to_string())
@@ -1057,6 +1120,7 @@ impl SpectrumMachine for SpectrumPlus2 {
         Some(&mut self.interface1)
     }
     fn attach_divmmc(&mut self, eeprom: &[u8]) -> Result<(), String> {
+        rom_space_free(self)?;
         SpectrumPlus2::attach_divmmc(self, eeprom).map_err(|err| err.to_string())
     }
     fn divmmc(&self) -> Option<&DivMmc> {
@@ -1104,7 +1168,9 @@ impl SpectrumMachine for SpectrumPlus2 {
     }
 
     fn read_byte(&self, addr: u16) -> u8 {
-        self.memory.read(addr)
+        self.rom_cartridge()
+            .read_memory(addr)
+            .unwrap_or_else(|| self.memory.read(addr))
     }
     fn read_ram_bank(&self, bank: u8, offset: u16) -> Option<u8> {
         (bank < 8)

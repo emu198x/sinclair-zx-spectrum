@@ -55,6 +55,7 @@ macro_rules! banked_profile_machine {
             fn mapping(&self, address: u16) -> Option<ProfileMapping> {
                 let slot = (address >> 14) as u8;
                 let (memory, page) = match slot {
+                    0 if self.rom_cartridge().is_inserted() => (ProfileMemory::RomOverlay, 0),
                     0 => (ProfileMemory::Rom, self.memory.current_rom()),
                     1 => (ProfileMemory::Ram, 5),
                     2 => (ProfileMemory::Ram, 2),

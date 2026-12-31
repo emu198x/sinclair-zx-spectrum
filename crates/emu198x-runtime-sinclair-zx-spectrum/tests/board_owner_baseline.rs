@@ -140,7 +140,8 @@ fn old_interface1(save: &[u8]) -> Vec<u8> {
 }
 
 // v20 adds a physical-board enum immediately before the old machine body.
-// v21 appends the Beta spindle phase, and v26 changes the empty Interface 1. All other saved bytes remain pinned.
+// v21 appends the Beta spindle phase, v26 changes the empty Interface 1, and v27
+// appends the empty ROM cartridge socket. All other saved bytes remain pinned.
 fn legacy_metadata(
     bytes: &[u8],
     runtime: &SpectrumRuntimeKind,
@@ -164,7 +165,8 @@ fn legacy_metadata(
     }
     if model.physical_board().is_none() {
         let mut legacy = bytes.to_vec();
-        if legacy[0] == 26 {
+        if legacy[0] == 27 {
+            assert_eq!(legacy.pop(), Some(0), "no ROM cartridge");
             legacy[0] = 19;
             return old_interface1(&legacy);
         }
@@ -173,7 +175,9 @@ fn legacy_metadata(
     type Prefix = (u32, String, emu198x_shell::MachineTime, [u8; 8]);
     let ((version, profile, time, keys), body) =
         postcard::take_from_bytes::<Prefix>(bytes).expect("current envelope prefix");
-    assert_eq!(version, 26);
+    assert_eq!(version, 27);
+    let (&no_cartridge, body) = body.split_last().expect("ROM cartridge socket");
+    assert_eq!(no_cartridge, 0);
     assert_eq!(profile, model.profile_id());
     let (board, old_body) = postcard::take_from_bytes::<
         emu198x_common_sinclair_zx_spectrum_48k_class::PhysicalBoard,
