@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.10](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-common-sinclair-zx-spectrum-v0.53.9...emu198x-common-sinclair-zx-spectrum-v0.53.10) - 2026-12-31
+
+### Added
+
+- *(runtime)* play Interface 2 ROM cartridges
+
 ## [0.53.9](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-common-sinclair-zx-spectrum-v0.53.8...emu198x-common-sinclair-zx-spectrum-v0.53.9) - 2026-12-30
 
 ### Performance
