@@ -101,9 +101,12 @@ const WITHOUT_ROM_CARTRIDGE_SNAPSHOT_VERSION: u32 = 26;
 // Approved physical WAIT output changes the Amstrad chip payload.
 const AMSTRAD_SNAPSHOT_VERSION: u32 = 20;
 const TIMEX_SNAPSHOT_VERSION: u32 = 18;
-// Beta Disk snapshots append the spindle phase. The machine prefix is the
-// same as version 19, which decodes with an index phase of zero.
-const BETA_DISK_SNAPSHOT_VERSION: u32 = 21;
+// Beta Disk snapshots append the spindle phase, then the write state. The
+// machine prefix is the same in versions 19 and 21. Version 19 decodes with an
+// index phase of zero, and both with their disks write-protected, as every
+// disk was. 22 to 27 are skipped because they are other machines'.
+const BETA_DISK_SNAPSHOT_VERSION: u32 = 28;
+const BETA_DISK_WITHOUT_WRITES_SNAPSHOT_VERSION: u32 = 21;
 const BETA_DISK_WITHOUT_PHASE_SNAPSHOT_VERSION: u32 = 19;
 // +3 v25 permits a pending initial Write Data search. v24 added searches
 // after a completed Read Data sector.
@@ -195,7 +198,12 @@ pub(crate) fn encode<M: SpectrumMachine>(
                 reason: "Beta Disk phase unavailable".to_owned(),
             }
         })?;
-        encoded = postcard::to_extend(&phase, encoded).map_err(|reason| {
+        let writes = runtime.machine().beta_disk_write_state().ok_or_else(|| {
+            MachineError::InvalidSnapshot {
+                reason: "Beta Disk write state unavailable".to_owned(),
+            }
+        })?;
+        encoded = postcard::to_extend(&(phase, writes), encoded).map_err(|reason| {
             MachineError::InvalidSnapshot {
                 reason: format!("encode failed: {reason}"),
             }
@@ -232,6 +240,8 @@ pub(crate) fn decode<M: SpectrumMachine>(
     })?;
 
     let expected_version = version_for_profile(runtime.profile().profile_id.as_str());
+    let beta_without_writes = expected_version == BETA_DISK_SNAPSHOT_VERSION
+        && version == BETA_DISK_WITHOUT_WRITES_SNAPSHOT_VERSION;
     let legacy_beta = expected_version == BETA_DISK_SNAPSHOT_VERSION
         && version == BETA_DISK_WITHOUT_PHASE_SNAPSHOT_VERSION;
     let legacy_plus3_without_timing =
@@ -247,6 +257,7 @@ pub(crate) fn decode<M: SpectrumMachine>(
         expected_version == SNAPSHOT_VERSION && version == WITHOUT_ROM_CARTRIDGE_SNAPSHOT_VERSION;
     if version != expected_version
         && !without_rom_cartridge
+        && !beta_without_writes
         && !legacy_beta
         && !legacy_plus3_without_timing
         && !legacy_plus3_with_timing
@@ -302,19 +313,25 @@ pub(crate) fn decode<M: SpectrumMachine>(
             return Err(invalid("unexpected data".to_owned()));
         }
     }
-    if version == BETA_DISK_SNAPSHOT_VERSION {
-        let (phase, trailing) = postcard::take_from_bytes(remaining).map_err(|reason| {
-            MachineError::InvalidSnapshot {
-                reason: format!("decode Beta Disk phase failed: {reason}"),
-            }
-        })?;
+    if version == BETA_DISK_SNAPSHOT_VERSION || beta_without_writes {
+        let invalid = |reason: String| MachineError::InvalidSnapshot { reason };
+        let (phase, trailing) = postcard::take_from_bytes(remaining)
+            .map_err(|reason| invalid(format!("decode Beta Disk phase failed: {reason}")))?;
+        let (writes, trailing) = if beta_without_writes {
+            (None, trailing)
+        } else {
+            postcard::take_from_bytes(trailing)
+                .map(|(writes, trailing)| (Some(writes), trailing))
+                .map_err(|reason| {
+                    invalid(format!("decode Beta Disk write state failed: {reason}"))
+                })?
+        };
         if !trailing.is_empty()
             || !snapshot.disk_images.is_empty()
             || !snapshot.machine.restore_beta_disk_index_phase(phase)
+            || writes.is_some_and(|writes| !snapshot.machine.restore_beta_disk_write_state(writes))
         {
-            return Err(MachineError::InvalidSnapshot {
-                reason: "invalid Beta Disk snapshot state".to_owned(),
-            });
+            return Err(invalid("invalid Beta Disk snapshot state".to_owned()));
         }
     }
 

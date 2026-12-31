@@ -19,6 +19,7 @@ use emu198x_common_sinclair_zx_spectrum::io_trace::IoEvent as SpectrumIoEvent;
 use emu198x_common_sinclair_zx_spectrum::keyboard::KeyboardMatrix;
 use emu198x_common_sinclair_zx_spectrum::snapshot::Snapshot;
 use emu198x_common_sinclair_zx_spectrum::tape::{TapeBlock, TapeSpan};
+use emu198x_machine_pentagon_128::BetaWriteState;
 use emu198x_shell::{
     AudioPacket, CapabilitySet, ControlCommand, FramePacket, HostIo, MachineCore, MachineError,
     MachineProfile, MachineTime, MediaKind, MediaSet, MediaTransportAction, PixelFormat,
@@ -317,6 +318,17 @@ pub trait SpectrumMachine: Serialize + for<'de> Deserialize<'de> + SpectrumDrive
 
     /// Apply a phase from a versioned Beta Disk snapshot.
     fn restore_beta_disk_index_phase(&mut self, _phase: u32) -> bool {
+        false
+    }
+
+    /// Which Beta disks may be written, and any write under way. The runtime
+    /// envelope saves it beside the spindle phase.
+    fn beta_disk_write_state(&self) -> Option<BetaWriteState> {
+        None
+    }
+
+    /// Apply a write state from a versioned Beta Disk snapshot.
+    fn restore_beta_disk_write_state(&mut self, _state: BetaWriteState) -> bool {
         false
     }
 
@@ -1183,7 +1195,7 @@ impl<M: SpectrumMachine> MachineCore for SpectrumRuntime<M> {
                         })?;
                     if self.machine.beta_disk_index_phase().is_none() {
                         // The +3 retains the source separately from its live
-                        // controller image. Beta has one read-only image.
+                        // controller image. Beta's live image is the only one.
                         self.disk_images.retain(|d| d.slot != slot);
                         self.disk_images.push(DiskCacheEntry {
                             slot: slot.to_owned(),

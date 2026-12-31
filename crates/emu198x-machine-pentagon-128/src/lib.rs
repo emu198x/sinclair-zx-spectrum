@@ -32,7 +32,7 @@ use emu198x_common_sinclair_zx_spectrum::ula::Ula;
 use emu198x_gi_ay_3_8912::Ay3_8912;
 use emu198x_pentagon_ula::PentagonUla;
 use emu198x_peripheral_kempston_sinclair_zx_spectrum_joystick::KempstonJoystick;
-use emu198x_peripheral_sinclair_zx_spectrum_beta_disk::BetaDisk;
+pub use emu198x_peripheral_sinclair_zx_spectrum_beta_disk::{BetaDisk, BetaWriteState};
 use emu198x_zilog_z80::{BusOp, BusRun, Z80};
 
 use crate::memory::MemoryPentagon;
