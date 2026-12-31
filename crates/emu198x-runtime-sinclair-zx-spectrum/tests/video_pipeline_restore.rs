@@ -138,7 +138,7 @@ fn legacy_v16_is_rejected_before_payload_decode_without_mutation() {
             // Deliberately no machine payload: version rejection must come first.
             let error = r.restore(&[16]).expect_err("v16 lacks causal state");
             let expected = if model == Model::SpectrumPlus3 {
-                25
+                29
             } else if matches!(model, Model::SpectrumPlus2A | Model::SpectrumPlus2B) {
                 20
             } else if matches!(

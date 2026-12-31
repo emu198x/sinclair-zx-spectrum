@@ -47,7 +47,7 @@ where
         "immutable v19"
     );
     let expected_version = if model == Model::SpectrumPlus3 {
-        25
+        29
     } else {
         20
     };

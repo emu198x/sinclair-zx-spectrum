@@ -696,9 +696,9 @@ checksum = "487c9e06e2903e1b4aab844f5a869e9583bb740301c906c283037e3f38a61341"
 
 [[package]]
 name = "emu198x-nec-upd765a"
-version = "0.1.8"
+version = "0.1.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5cab7c48688e59ce5dda376708563f577ac26347b7b99ae576d908cd07cd62f5"
+checksum = "23fc2f2026c68178effef5e9e61417b6be00067c504dbe893377248b8cc1fcab"
 dependencies = [
  "format198x-amstrad-cpc-dsk",
  "serde",

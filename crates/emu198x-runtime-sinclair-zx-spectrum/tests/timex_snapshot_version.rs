@@ -7,13 +7,13 @@ fn check<M: MachineCore>(mut r: M, expected: u32) -> String {
     assert_eq!(version, expected, "{}", r.profile().profile_id.as_str());
     r.restore(&original).expect("matching current snapshot");
     assert_eq!(r.snapshot().expect("round trip"), original);
-    for rejected in [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]
+    for rejected in [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
         .into_iter()
         .filter(|version| {
             *version != expected
                 && !matches!(
                     (expected, *version),
-                    (28, 19 | 21) | (25, 20 | 22 | 23 | 24) | (27, 26)
+                    (28, 19 | 21) | (29, 20 | 22 | 23 | 24 | 25) | (27, 26)
                 )
         })
     {
@@ -58,7 +58,7 @@ fn every_current_profile_keeps_its_selected_save_version() {
                 check(SpectrumPlus2Runtime::blank(), 27),
                 check(SpectrumPlus2ARuntime::blank(), 20),
                 check(SpectrumPlus2BRuntime::blank(), 20),
-                check(SpectrumPlus3Runtime::blank(), 25),
+                check(SpectrumPlus3Runtime::blank(), 29),
                 check(Pentagon128Runtime::blank(), 28),
                 check(ScorpionZS256Runtime::blank(), 28),
             ];
