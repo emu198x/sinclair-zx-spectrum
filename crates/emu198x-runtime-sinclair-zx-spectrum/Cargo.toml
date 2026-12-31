@@ -5,7 +5,7 @@ edition.workspace = true
 # Published, and versioned on its own, since 2026-12-10, when its family
 # moved to its own repository
 # (decisions/workspace-shape.md, § Amendment 2026-11-02).
-version = "0.56.5"
+version = "0.56.6"
 license.workspace = true
 # Pictures of other people's programs. See docs/provenance.md.
 exclude = ["tests/physical_board_legacy/48k/goldens/btime.png", "tests/physical_board_legacy/48k/goldens/floatspy.png", "tests/physical_board_legacy/48k/goldens/ptime.png"]
