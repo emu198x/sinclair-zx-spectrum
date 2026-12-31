@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.56.5](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.56.4...emu198x-runtime-sinclair-zx-spectrum-v0.56.5) - 2026-12-31
+
+### Fixed
+
+- *(runtime)* make every +3 disk command wait for the disk to turn
+
 ## [0.56.4](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.56.3...emu198x-runtime-sinclair-zx-spectrum-v0.56.4) - 2026-12-31
 
 ### Added
