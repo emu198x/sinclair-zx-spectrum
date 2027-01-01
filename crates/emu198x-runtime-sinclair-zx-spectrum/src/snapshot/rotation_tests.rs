@@ -80,6 +80,51 @@ fn plus3_snapshot_resumes_every_wait_for_the_disk_to_turn() {
     }
 }
 
+/// Answer byte requests until `count` have been met.
+fn answer_requests(runtime: &mut SpectrumPlus3Runtime, count: usize) {
+    let machine = runtime.machine_mut();
+    let mut answered = 0;
+    for _ in 0..3_000_000 {
+        if answered == count {
+            return;
+        }
+        match machine.fdc.read_status() & 0xc0 {
+            0xc0 => _ = machine.fdc.read_data(),
+            0x80 => machine.fdc.write_data(8),
+            _ => {
+                machine.advance_tstates(1);
+                continue;
+            }
+        }
+        answered += 1;
+    }
+    panic!("only {answered} of {count} requests");
+}
+
+#[test]
+fn plus3_snapshot_resumes_the_wait_after_the_first_sector() {
+    for command in ROTATING_COMMANDS {
+        let mut live = rotating_fixture(true, command);
+        live.machine_mut().advance_tstates(200_000);
+        send_fdc_command(&mut live, command);
+        // Format asks for two IDs of four bytes, then waits for the index.
+        answer_requests(&mut live, if command[0] == 0x4d { 8 } else { 256 });
+        live.machine_mut().advance_tstates(50_000);
+        assert_eq!(live.machine().fdc.read_status(), 0x30, "{command:x?}");
+        let saved = live.snapshot().expect("save during the later wait");
+        let mut restored = SpectrumPlus3Runtime::blank();
+        restored.restore(&saved).expect("restore the later wait");
+        assert_eq!(restored.snapshot().expect("round trip"), saved);
+        let expected = finish_rotating_command(&mut live);
+        assert!(expected.0[0] > 100_000, "{command:x?} {:?}", expected.0[0]);
+        assert_eq!(finish_rotating_command(&mut restored), expected);
+        assert_eq!(
+            restored.snapshot().expect("restored state"),
+            live.snapshot().expect("live state")
+        );
+    }
+}
+
 #[test]
 fn plus3_v25_snapshot_finishes_a_transfer_that_never_waited() {
     for command in ROTATING_COMMANDS {
