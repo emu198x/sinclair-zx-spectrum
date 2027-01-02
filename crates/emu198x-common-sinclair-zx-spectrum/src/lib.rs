@@ -38,6 +38,7 @@ pub mod timing;
 pub mod tzx;
 #[cfg(feature = "z80")]
 pub mod z80;
+pub mod zx_printer;
 pub use emu198x_bus_sinclair_zx_spectrum::ula;
 pub use emu198x_sinclair_zx_spectrum_ula as ula_engine;
 
@@ -60,3 +61,4 @@ pub use snapshot::{
 };
 pub use tape::{BlockSeek, SpectrumTapePlayer, TapeBlock, TapePlayer, TapeSpan};
 pub use tape_recorder::TapeRecorder;
+pub use zx_printer::ZxPrinter;

@@ -87,18 +87,22 @@ const EXPECTED_SERDE_SKIPS: &[SerdeSkipAudit] = &[
     },
     SerdeSkipAudit {
         path: "crates/emu198x-common-sinclair-zx-spectrum-48k-class/src/core.rs",
-        expected: 4,
+        expected: 5,
         justification: "The ROM cartridge is saved after the machine, in the \
                         v27 snapshot envelope, so that v26 saves still load. \
+                        The ZX Printer follows it, in the v31 envelope, when \
+                        one is fitted. \
                         Case 1. IoTrace and the CPU bus observer belong to the host session. \
                         A restored machine starts with an empty trace and no callback. \
                         PhantomData<V> has no state. The ULA and CPU retain their timing.",
     },
     SerdeSkipAudit {
         path: "crates/emu198x-common-sinclair-zx-spectrum-128k-class/src/core.rs",
-        expected: 4,
+        expected: 5,
         justification: "The ROM cartridge is saved after the machine, in the \
                         v27 snapshot envelope, so that v26 saves still load. \
+                        The ZX Printer follows it, in the v31 envelope, when \
+                        one is fitted. \
                         An `IoTrace` capture buffer. Case 1: the default is \
                         not-tracing, which is the honest state for a \
                         machine restored from a snapshot — a debugger \
