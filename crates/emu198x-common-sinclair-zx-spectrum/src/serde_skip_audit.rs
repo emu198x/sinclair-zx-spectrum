@@ -54,7 +54,8 @@ const EXPECTED_SERDE_SKIPS: &[SerdeSkipAudit] = &[
                         UlaConfig set by the chip on load, and three snow \
                         fields that stay at their defaults in a chip that \
                         never snows. Both forms skip `ulaplus`, which the v30 \
-                        envelope saves after the machine when one is fitted. \
+                        to v32 envelopes save after the machine when one is \
+                        fitted. \
                         Snapshot v17 preserves pending fetches, output latch, \
                         VidEN and falling-edge phase/address; their defaults \
                         cannot reproduce exact continuation. See \
