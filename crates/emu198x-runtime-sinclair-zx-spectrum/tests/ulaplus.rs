@@ -5,10 +5,11 @@
 //! Media). The colour of each pixel is tested in the ULA engine's own crate.
 
 use emu198x_common_sinclair_zx_spectrum::SPECTRUM_PALETTE;
+use emu198x_common_sinclair_zx_spectrum::szx::{parse_szx, parse_szx_ulaplus};
 use emu198x_runtime_sinclair_zx_spectrum::{
     Pentagon128Runtime, ROM_CARTRIDGE_SLOT, Spectrum128kRuntime, SpectrumIssue1Ram16kRuntime,
-    SpectrumIssue3Ram48kRuntime, SpectrumMachine, SpectrumPlus2Runtime, SpectrumPlus3Runtime,
-    SpectrumRuntime, SpectrumRuntimeKind,
+    SpectrumIssue3Ram48kRuntime, SpectrumLiveAccess, SpectrumMachine, SpectrumPlus2Runtime,
+    SpectrumPlus3Runtime, SpectrumRuntime, SpectrumRuntimeKind,
 };
 use emu198x_shell::{
     CapturedFrame, HostIo, LatestFrameCapture, MachineCore, MediaImage, MediaKind, MediaSet,
@@ -264,6 +265,111 @@ fn a_reset_clears_it<M: SpectrumMachine>(blank: SpectrumRuntime<M>) {
 fn a_reset_turns_the_palette_off_and_leaves_it_fitted() {
     a_reset_clears_it(SpectrumIssue3Ram48kRuntime::blank());
     a_reset_clears_it(Spectrum128kRuntime::blank());
+}
+
+/// A `.szx` file of a machine stopped at `$8000` with a white screen and
+/// border, and a ULAplus if `palette` says whether its colours show. Entry 15
+/// is the white, and entry 63 is selected.
+fn szx(machine: u8, palette: Option<bool>) -> Vec<u8> {
+    let mut file = [&b"ZXST\x01\x05"[..], &[machine, 0]].concat();
+    let mut chunk = |id: &[u8; 4], body: &[u8]| {
+        file.extend_from_slice(id);
+        file.extend_from_slice(&(body.len() as u32).to_le_bytes());
+        file.extend_from_slice(body);
+    };
+    let mut registers = [0; 37];
+    registers[22..24].copy_from_slice(&0x8000_u16.to_le_bytes());
+    chunk(b"Z80R", &registers);
+    chunk(b"SPCR", &[7, 0, 0, 7, 0, 0, 0, 0]);
+    for bank in if machine < 2 {
+        vec![5, 2, 0]
+    } else {
+        (0..8).collect()
+    } {
+        let mut page = vec![0; 3 + 0x4000];
+        page[2] = bank;
+        match bank {
+            2 => page[3..5].copy_from_slice(&[0x18, 0xFE]), // JR to itself
+            5 => page[3 + 0x1800..][..768].fill(0x38),
+            _ => {}
+        }
+        chunk(b"RAMP", &page);
+    }
+    if let Some(on) = palette {
+        let mut body = [0; 67];
+        body[..2].copy_from_slice(&[u8::from(on), 63]);
+        (body[2 + usize::from(WHITE)], body[2 + 63]) = (FIRST, 0xA5);
+        chunk(b"PLTT", &body);
+    }
+    file
+}
+
+/// Opens the file as a host does, and gives the second frame after.
+fn open<M: SpectrumMachine>(runtime: &mut SpectrumRuntime<M>, file: &[u8]) -> CapturedFrame {
+    SpectrumLiveAccess::apply_snapshot(runtime, &parse_szx(file).expect("parses"));
+    if let Some(ulaplus) = parse_szx_ulaplus(file).expect("parses") {
+        assert!(runtime.apply_snapshot_ulaplus(&ulaplus));
+    }
+    frame(runtime);
+    frame(runtime)
+}
+
+fn a_szx_file_brings_its_own<M: SpectrumMachine>(
+    machine: u8,
+    blank: impl Fn() -> SpectrumRuntime<M>,
+) {
+    let size = |frame: &CapturedFrame| (frame.width * frame.height) as usize;
+    let mut runtime = blank();
+    let shown = open(&mut runtime, &szx(machine, Some(true)));
+    assert_eq!(runs(&shown), [(FIRST_RGB, size(&shown))]);
+    assert_eq!(runtime.machine_mut().port_read(DATA), 0xA5);
+    assert_eq!(runtime.snapshot().expect("save")[0], 30);
+
+    // One whose palette is off is there, and shows the ordinary colours.
+    let unlit = open(&mut runtime, &szx(machine, Some(false)));
+    assert_eq!(unlit.format, PixelFormat::Indexed8);
+    assert_eq!(runs(&unlit), [(ordinary_white(), size(&unlit))]);
+    assert_eq!(runtime.machine_mut().port_read(DATA), 0xA5);
+
+    // It does not outlast the snapshot it came with.
+    open(&mut runtime, &szx(machine, Some(true)));
+    let mut never = blank();
+    let plain = szx(machine, None);
+    assert_eq!(
+        open(&mut runtime, &plain).pixels,
+        open(&mut never, &plain).pixels
+    );
+    assert!(runtime.machine().ulaplus().is_none());
+    assert_eq!(runtime.snapshot().expect("save")[0], 27);
+
+    // One the host fitted does, and keeps its palette.
+    let mut hosts = run(blank(), true, true);
+    open(&mut hosts, &plain);
+    let plus = hosts.machine().ulaplus().expect("still fitted");
+    assert!(plus.palette_on());
+    assert_eq!(plus.palette()[63], 0xA5);
+    // The file's own replaces it all the same.
+    open(&mut hosts, &szx(machine, Some(false)));
+    let plus = hosts.machine().ulaplus().expect("still fitted");
+    assert!(!plus.palette_on());
+    assert_eq!(plus.palette()[usize::from(WHITE)], FIRST);
+}
+
+#[test]
+fn a_snapshot_brings_its_ulaplus_and_the_next_takes_it_away() {
+    a_szx_file_brings_its_own(1, SpectrumIssue3Ram48kRuntime::blank);
+    a_szx_file_brings_its_own(2, Spectrum128kRuntime::blank);
+    a_szx_file_brings_its_own(3, SpectrumPlus2Runtime::blank);
+}
+
+#[test]
+fn a_machine_that_hosts_none_ignores_a_snapshots() {
+    let file = szx(7, Some(true));
+    let ulaplus = parse_szx_ulaplus(&file).expect("parses").expect("has one");
+    let mut pentagon = Pentagon128Runtime::blank();
+    let before = pentagon.snapshot().expect("save");
+    assert!(!pentagon.apply_snapshot_ulaplus(&ulaplus));
+    assert_eq!(pentagon.snapshot().expect("save"), before);
 }
 
 #[test]

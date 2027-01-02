@@ -291,7 +291,7 @@ impl<M: SpectrumMachine> SpectrumLiveAccess for SpectrumRuntime<M> {
     }
 
     fn apply_snapshot(&mut self, snap: &emu198x_common_sinclair_zx_spectrum::snapshot::Snapshot) {
-        SpectrumMachine::apply_snapshot(self.machine_mut(), snap);
+        self.apply_portable_snapshot(snap);
     }
 }
 
@@ -738,6 +738,16 @@ impl SpectrumRuntimeKind {
     /// Returns an error if the variant hosts no ULAplus.
     pub fn attach_ulaplus(&mut self) -> Result<(), String> {
         match_kind!(self, |rt| rt.attach_ulaplus())
+    }
+
+    /// Puts in the ULAplus that a snapshot's machine had; see
+    /// [`SpectrumRuntime::apply_snapshot_ulaplus`]. Returns `false` if the active
+    /// variant hosts none.
+    pub fn apply_snapshot_ulaplus(
+        &mut self,
+        ulaplus: &emu198x_common_sinclair_zx_spectrum::snapshot::SnapshotUlaPlus,
+    ) -> bool {
+        match_kind!(self, |rt| rt.apply_snapshot_ulaplus(ulaplus))
     }
 
     /// Plugs a ZX Printer into the active variant. What it prints exports as

@@ -17,7 +17,7 @@ use emu198x_common_sinclair_zx_spectrum::audio::{AudioControls, SpeakerChannel};
 use emu198x_common_sinclair_zx_spectrum::driver::SpectrumDriver;
 use emu198x_common_sinclair_zx_spectrum::io_trace::IoEvent as SpectrumIoEvent;
 use emu198x_common_sinclair_zx_spectrum::keyboard::KeyboardMatrix;
-use emu198x_common_sinclair_zx_spectrum::snapshot::Snapshot;
+use emu198x_common_sinclair_zx_spectrum::snapshot::{Snapshot, SnapshotUlaPlus};
 use emu198x_common_sinclair_zx_spectrum::tape::{TapeBlock, TapeSpan};
 use emu198x_common_sinclair_zx_spectrum::ula_engine::{ULAPLUS_COLOUR, UlaPlus};
 use emu198x_common_sinclair_zx_spectrum::zx_printer::{BYTES_PER_ROW, DOTS_PER_ROW, ZxPrinter};
@@ -251,6 +251,9 @@ pub trait SpectrumMachine: Serialize + for<'de> Deserialize<'de> + SpectrumDrive
     fn attach_ulaplus(&mut self) -> Result<(), String> {
         Err("this machine does not host a ULAplus".to_owned())
     }
+
+    /// Takes the ULAplus out, if one is fitted. Default: no-op.
+    fn detach_ulaplus(&mut self) {}
 
     /// The ULAplus, if one is fitted. Default `None`.
     fn ulaplus(&self) -> Option<&UlaPlus> {
@@ -800,6 +803,9 @@ pub struct SpectrumRuntime<M: SpectrumMachine> {
     signal_codes: Vec<u16>,
     /// The last frame sent in ULAplus colours. Stays empty without them.
     ulaplus_rgba: Vec<u8>,
+    /// The host fitted a ULAplus itself, so it outlasts a snapshot of a
+    /// machine without one.
+    ulaplus_is_hosts: bool,
 }
 
 impl<M: SpectrumMachine> SpectrumRuntime<M> {
@@ -820,6 +826,7 @@ impl<M: SpectrumMachine> SpectrumRuntime<M> {
             disk_images: Vec::new(),
             signal_codes: Vec::new(),
             ulaplus_rgba: Vec::new(),
+            ulaplus_is_hosts: false,
         }
     }
 
@@ -893,7 +900,28 @@ impl<M: SpectrumMachine> SpectrumRuntime<M> {
     ///
     /// Returns an error if the variant hosts no ULAplus.
     pub fn attach_ulaplus(&mut self) -> Result<(), String> {
-        self.machine.attach_ulaplus()
+        self.machine.attach_ulaplus()?;
+        self.ulaplus_is_hosts = true;
+        Ok(())
+    }
+
+    /// Applies a portable snapshot. A ULAplus that an earlier snapshot fitted
+    /// comes out, as this one's machine may have had none. One the host fitted
+    /// stays, with its palette: loading a palette and then an ordinary game is
+    /// how to recolour it (*ULAplus FAQ*, Source Solutions, 2019).
+    pub(crate) fn apply_portable_snapshot(&mut self, snap: &Snapshot) {
+        if !self.ulaplus_is_hosts {
+            self.machine.detach_ulaplus();
+        }
+        SpectrumMachine::apply_snapshot(&mut self.machine, snap);
+    }
+
+    /// Puts in the ULAplus that a snapshot's machine had, fitting one
+    /// if there is none. Call it after the snapshot itself is applied. Returns
+    /// `false`, and changes nothing, if the variant hosts no ULAplus.
+    pub fn apply_snapshot_ulaplus(&mut self, ulaplus: &SnapshotUlaPlus) -> bool {
+        let fitted = ulaplus.fitted_to(self.machine.framebuffer());
+        self.machine.restore_ulaplus(fitted)
     }
 
     /// Plugs a ZX Printer into the machine; see
