@@ -34,6 +34,7 @@ use emu198x_common_sinclair_zx_spectrum::tape_recorder::TapeRecorder;
 use emu198x_common_sinclair_zx_spectrum::timing::{FrameTiming, TIMING_PLUS2A};
 use emu198x_common_sinclair_zx_spectrum::timing::{SCREEN_HEIGHT, SCREEN_WIDTH};
 use emu198x_common_sinclair_zx_spectrum::ula::Ula;
+use emu198x_common_sinclair_zx_spectrum::ula_engine::UlaPlus;
 use emu198x_gi_ay_3_8912::Ay3_8912;
 use emu198x_nec_upd765a::Upd765a;
 use emu198x_peripheral_romantic_robot_sinclair_zx_spectrum_multiface::{
@@ -203,6 +204,36 @@ impl<V: AmstradVariant> SpectrumAmstradClassCore<V> {
         self.multiface.attach(MultifaceModel::Three, rom)
     }
 
+    /// Fits a ULAplus, a later add-on that gives programs 64 colours of their
+    /// own choosing. It shows the ordinary picture until a program turns its
+    /// palette on. If one is fitted already, it starts afresh.
+    pub fn attach_ulaplus(&mut self) {
+        self.settle();
+        self.ula.set_ulaplus(Some(UlaPlus::new(&self.framebuffer)));
+    }
+
+    /// Takes the ULAplus out, if one is fitted.
+    pub fn detach_ulaplus(&mut self) {
+        self.settle();
+        self.ula.set_ulaplus(None);
+    }
+
+    /// The ULAplus, if one is fitted.
+    #[must_use]
+    pub fn ulaplus(&self) -> Option<&UlaPlus> {
+        self.ula.ulaplus()
+    }
+
+    /// Puts back the ULAplus a saved state was made with. Returns `false`, and
+    /// changes nothing, if its picture is not the size of this machine's.
+    pub fn restore_ulaplus(&mut self, ulaplus: UlaPlus) -> bool {
+        let fits = ulaplus.picture().len() == self.framebuffer.len();
+        if fits {
+            self.ula.set_ulaplus(Some(ulaplus));
+        }
+        fits
+    }
+
     /// Presses the Multiface's red button. Returns whether it pulled
     /// `/NMI`: it does nothing when unplugged or disarmed.
     pub fn press_nmi_button(&mut self) -> bool {
@@ -361,8 +392,12 @@ impl<V: AmstradVariant> SpectrumAmstradClassCore<V> {
     }
 
     /// Reset the CPU, paging latches, timing, and audio state. Keeps ROMs,
-    /// RAM, and any inserted disk image intact.
+    /// RAM, and any inserted disk image intact. A ULAplus stays fitted, with
+    /// its palette off and its colours cleared.
     pub fn reset(&mut self) {
+        if self.ulaplus().is_some() {
+            self.attach_ulaplus();
+        }
         self.z80 = Z80::new();
         self.memory.reset_paging();
         self.multiface.reset();
@@ -531,6 +566,11 @@ impl<V: AmstradVariant> SpectrumAmstradClassCore<V> {
             }
             return val;
         }
+        if let Some(plus) = self.ulaplus()
+            && UlaPlus::claims_read(port)
+        {
+            return plus.read();
+        }
 
         if port & 0x0001 == 0 {
             // ULA port ($FE). Bit 6 picks up the tape EAR while it plays
@@ -585,6 +625,13 @@ impl<V: AmstradVariant> SpectrumAmstradClassCore<V> {
             }
             // Fall through: paging and AY decoding live on orthogonal
             // address bits and may still match the FDC port mask.
+        }
+        if UlaPlus::claims_write(port) && self.ulaplus().is_some() {
+            // What the beam has passed keeps its colours.
+            self.settle();
+            if let Some(plus) = self.ula.ulaplus_mut() {
+                plus.write(port, data);
+            }
         }
 
         if port & 0x0001 == 0 {
