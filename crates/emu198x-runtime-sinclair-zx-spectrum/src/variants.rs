@@ -547,6 +547,9 @@ macro_rules! impl_48k_board_machine {
                 <$machine>::attach_ulaplus(self);
                 Ok(())
             }
+            fn detach_ulaplus(&mut self) {
+                <$machine>::detach_ulaplus(self);
+            }
             fn ulaplus(&self) -> Option<&UlaPlus> {
                 <$machine>::ulaplus(self)
             }
@@ -867,6 +870,9 @@ impl SpectrumMachine for Spectrum128K {
         Spectrum128K::attach_ulaplus(self);
         Ok(())
     }
+    fn detach_ulaplus(&mut self) {
+        Spectrum128K::detach_ulaplus(self);
+    }
     fn ulaplus(&self) -> Option<&UlaPlus> {
         Spectrum128K::ulaplus(self)
     }
@@ -1155,6 +1161,9 @@ impl SpectrumMachine for SpectrumPlus2 {
     fn attach_ulaplus(&mut self) -> Result<(), String> {
         SpectrumPlus2::attach_ulaplus(self);
         Ok(())
+    }
+    fn detach_ulaplus(&mut self) {
+        SpectrumPlus2::detach_ulaplus(self);
     }
     fn ulaplus(&self) -> Option<&UlaPlus> {
         SpectrumPlus2::ulaplus(self)
