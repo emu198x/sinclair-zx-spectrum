@@ -388,6 +388,12 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
         self.ula.set_ulaplus(Some(UlaPlus::new(&self.framebuffer)));
     }
 
+    /// Takes the ULAplus out, if one is fitted.
+    pub fn detach_ulaplus(&mut self) {
+        self.settle();
+        self.ula.set_ulaplus(None);
+    }
+
     /// The ULAplus, if one is fitted.
     #[must_use]
     pub fn ulaplus(&self) -> Option<&UlaPlus> {
