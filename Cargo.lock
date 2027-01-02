@@ -383,9 +383,9 @@ checksum = "edd0f118536f44f5ccd48bcb8b111bdc3de888b58c74639dfb034a357d0f206d"
 
 [[package]]
 name = "emu198x-amstrad-ula-40077"
-version = "0.3.7"
+version = "0.3.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "94afa3eb4499bcd7a63cecf892f7a511d32120b49467c09fa5c5c44234552c1d"
+checksum = "148dfc11fc173e2a8f20777b0dd389cdce358c576b5ba1594eb2cfb850fa61ab"
 dependencies = [
  "emu198x-bus-sinclair-zx-spectrum",
  "emu198x-sinclair-zx-spectrum-ula",
