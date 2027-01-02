@@ -51,6 +51,7 @@
 use emu198x_zilog_z80::Z80;
 
 use crate::memory::MemoryBus;
+use crate::ula_engine::{ULAPLUS_DATA_PORT, ULAPLUS_REGISTER_PORT, UlaPlus};
 
 /// Parsed Spectrum snapshot — machine-agnostic representation of the captured state.
 ///
@@ -96,6 +97,38 @@ pub struct Snapshot {
     /// Page numbering: 0-7 = RAM banks, 8 = ROM 0, etc.
     /// For 48K v1 snapshots: pages 5, 2, 0 (= $4000, $8000, $C000).
     pub pages: Vec<(u8, Vec<u8>)>,
+}
+
+/// The ULAplus in the machine that a snapshot was saved from. Of the
+/// formats read here, only `.szx` can hold one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct SnapshotUlaPlus {
+    /// Whether the 64 colours were showing.
+    pub palette_on: bool,
+    /// The last byte written to its register port: a palette entry, 0 to 63.
+    /// Some writers leave the mode register, 64 and up, selected here.
+    pub register: u8,
+    /// The 64 colours, each `GGGRRRBB`.
+    pub palette: [u8; 64],
+}
+
+impl SnapshotUlaPlus {
+    /// A ULAplus holding these registers, fitted to a machine showing
+    /// `framebuffer`. Its colours show from the next pixel drawn.
+    #[must_use]
+    pub fn fitted_to(&self, framebuffer: &[u8]) -> UlaPlus {
+        let mut plus = UlaPlus::new(framebuffer);
+        for (entry, &colour) in (0..).zip(&self.palette) {
+            plus.write(ULAPLUS_REGISTER_PORT, entry);
+            plus.write(ULAPLUS_DATA_PORT, colour);
+        }
+        plus.write(ULAPLUS_REGISTER_PORT, 0x40);
+        plus.write(ULAPLUS_DATA_PORT, u8::from(self.palette_on));
+        plus.write(ULAPLUS_REGISTER_PORT, 0);
+        plus.write(ULAPLUS_REGISTER_PORT, self.register);
+        plus
+    }
 }
 
 /// Which Spectrum model the snapshot targets.
@@ -348,6 +381,29 @@ mod tests {
             ay_register: 0x07,
             ay_regs: [0; 16],
             pages: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn a_fitted_ulaplus_holds_its_registers() {
+        let mut from = SnapshotUlaPlus {
+            palette_on: true,
+            register: 63,
+            palette: core::array::from_fn(|n| n as u8 * 3 + 1),
+        };
+        for (on, register, reads) in [
+            (true, 63, 190),
+            (false, 2, 7),
+            (true, 0x40, 1),
+            (false, 0x47, 0),
+            // Not a register, so the first is selected.
+            (true, 0xFF, 1),
+        ] {
+            (from.palette_on, from.register) = (on, register);
+            let plus = from.fitted_to(&[7; 4]);
+            assert_eq!(plus.palette(), &from.palette);
+            assert_eq!((plus.palette_on(), plus.read()), (on, reads));
+            assert_eq!(plus.picture(), [7; 4]);
         }
     }
 
