@@ -26,6 +26,7 @@ use emu198x_common_sinclair_zx_spectrum::timing::{
     FramePosition, FrameTiming, SCREEN_HEIGHT, SCREEN_WIDTH, TIMING_48K,
 };
 use emu198x_common_sinclair_zx_spectrum::ula::Ula;
+use emu198x_common_sinclair_zx_spectrum::ula_engine::UlaPlus;
 use emu198x_ferranti_ula_6c001e::{FerrantiUla, UlaRevision};
 use emu198x_peripheral_kempston_sinclair_zx_spectrum_joystick::KempstonJoystick;
 use emu198x_peripheral_kempston_sinclair_zx_spectrum_mouse::KempstonMouse;
@@ -350,6 +351,30 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
         self.rom_cartridge = cartridge;
     }
 
+    /// Fits a ULAplus, a later add-on that gives programs 64 colours of their
+    /// own choosing. It shows the ordinary picture until a program turns its
+    /// palette on. If one is fitted already, it starts afresh.
+    pub fn attach_ulaplus(&mut self) {
+        self.settle();
+        self.ula.set_ulaplus(Some(UlaPlus::new(&self.framebuffer)));
+    }
+
+    /// The ULAplus, if one is fitted.
+    #[must_use]
+    pub fn ulaplus(&self) -> Option<&UlaPlus> {
+        self.ula.ulaplus()
+    }
+
+    /// Puts back the ULAplus a saved state was made with. Returns `false`, and
+    /// changes nothing, if its picture is not the size of this machine's.
+    pub fn restore_ulaplus(&mut self, ulaplus: UlaPlus) -> bool {
+        let fits = ulaplus.picture().len() == self.framebuffer.len();
+        if fits {
+            self.ula.set_ulaplus(Some(ulaplus));
+        }
+        fits
+    }
+
     /// Plugs in an Interface 1 with its 8 KB ROM image. Its eight
     /// Microdrives start empty; [`Self::interface1`] holds them.
     ///
@@ -652,7 +677,9 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
     }
 
     /// Resets the pin-level CPU and ULA while keeping the loaded ROM and RAM.
+    /// A ULAplus stays fitted, with its palette off and its colours cleared.
     pub fn reset(&mut self) {
+        let ulaplus = self.ulaplus().is_some();
         self.z80 = Z80::new();
         self.ula = FerrantiUla::new(V::BOARD.ula_family());
         self.multiface.reset();
@@ -663,6 +690,9 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
         self.speaker = SpeakerMixer::default();
         self.hc = 0;
         self.framebuffer.fill(0);
+        if ulaplus {
+            self.attach_ulaplus();
+        }
         self.sync_ear_level();
     }
 
@@ -783,6 +813,7 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
             && !self.multiface.claims_port(port)
             && !self.interface1.claims_port(port)
             && !self.divmmc.claims_read(port)
+            && !(UlaPlus::claims_read(port) && self.ulaplus().is_some())
     }
 
     fn io_read_untraced(&mut self, port: u16) -> u8 {
@@ -802,6 +833,11 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
         }
         if self.kempston.claims_port(port) {
             return self.kempston.read(port);
+        }
+        if let Some(plus) = self.ulaplus()
+            && UlaPlus::claims_read(port)
+        {
+            return plus.read();
         }
         if port & 0x01 == 0 {
             self.read_fe(port)
@@ -827,6 +863,13 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
         }
         if self.interface1.claims_port(port) {
             self.interface1.write(port, data);
+        }
+        if UlaPlus::claims_write(port) && self.ulaplus().is_some() {
+            // What the beam has passed keeps its colours.
+            self.settle();
+            if let Some(plus) = self.ula.ulaplus_mut() {
+                plus.write(port, data);
+            }
         }
         if port & 0x01 == 0 {
             self.write_fe(data);
