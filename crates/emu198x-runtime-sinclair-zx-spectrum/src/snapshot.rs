@@ -103,10 +103,13 @@ use crate::runtime::{DiskCacheEntry, SpectrumMachine, SpectrumRuntime};
 /// because they are the Beta Disk's and the +3's.
 /// **Version 31**: version 27, then the ULAplus, if any, then the ZX Printer
 /// with its printout. Only a machine with a printer writes it.
+/// **Version 32**: a +2A, +2B or +3 with a ULAplus. The ULAplus follows the
+/// machine, and then comes what their own versions append.
 const SNAPSHOT_VERSION: u32 = 27;
 const WITHOUT_ROM_CARTRIDGE_SNAPSHOT_VERSION: u32 = 26;
 const ULAPLUS_SNAPSHOT_VERSION: u32 = 30;
 const ZX_PRINTER_SNAPSHOT_VERSION: u32 = 31;
+const AMSTRAD_ULAPLUS_SNAPSHOT_VERSION: u32 = 32;
 // Approved physical WAIT output changes the Amstrad chip payload.
 const AMSTRAD_SNAPSHOT_VERSION: u32 = 20;
 const TIMEX_SNAPSHOT_VERSION: u32 = 18;
@@ -185,9 +188,13 @@ pub(crate) fn encode<M: SpectrumMachine>(
 ) -> Result<Vec<u8>, MachineError> {
     let ulaplus = runtime.machine().ulaplus();
     let zx_printer = runtime.machine().zx_printer();
-    let version = match version_for_profile(runtime.profile().profile_id.as_str()) {
+    let own_version = version_for_profile(runtime.profile().profile_id.as_str());
+    let version = match own_version {
         SNAPSHOT_VERSION if zx_printer.is_some() => ZX_PRINTER_SNAPSHOT_VERSION,
         SNAPSHOT_VERSION if ulaplus.is_some() => ULAPLUS_SNAPSHOT_VERSION,
+        AMSTRAD_SNAPSHOT_VERSION | PLUS3_SNAPSHOT_VERSION if ulaplus.is_some() => {
+            AMSTRAD_ULAPLUS_SNAPSHOT_VERSION
+        }
         version => version,
     };
     let mut encoded = postcard::to_allocvec(&SpectrumRuntimeSnapshotRefV7 {
@@ -215,8 +222,10 @@ pub(crate) fn encode<M: SpectrumMachine>(
             }
         })?;
     }
-    if version == ULAPLUS_SNAPSHOT_VERSION
-        && let Some(ulaplus) = ulaplus
+    if matches!(
+        version,
+        ULAPLUS_SNAPSHOT_VERSION | AMSTRAD_ULAPLUS_SNAPSHOT_VERSION
+    ) && let Some(ulaplus) = ulaplus
     {
         encoded = postcard::to_extend(ulaplus, encoded).map_err(|reason| {
             MachineError::InvalidSnapshot {
@@ -248,7 +257,7 @@ pub(crate) fn encode<M: SpectrumMachine>(
             }
         })?;
     }
-    if version == PLUS3_SNAPSHOT_VERSION {
+    if own_version == PLUS3_SNAPSHOT_VERSION {
         let timing = runtime.machine().plus3_read_id_timing().ok_or_else(|| {
             MachineError::InvalidSnapshot {
                 reason: "floppy search timing unavailable".to_owned(),
@@ -296,11 +305,16 @@ pub(crate) fn decode<M: SpectrumMachine>(
     let without_rom_cartridge =
         expected_version == SNAPSHOT_VERSION && version == WITHOUT_ROM_CARTRIDGE_SNAPSHOT_VERSION;
     let with_ulaplus = expected_version == SNAPSHOT_VERSION && version == ULAPLUS_SNAPSHOT_VERSION;
+    let with_amstrad_ulaplus = matches!(
+        expected_version,
+        AMSTRAD_SNAPSHOT_VERSION | PLUS3_SNAPSHOT_VERSION
+    ) && version == AMSTRAD_ULAPLUS_SNAPSHOT_VERSION;
     let with_zx_printer =
         expected_version == SNAPSHOT_VERSION && version == ZX_PRINTER_SNAPSHOT_VERSION;
     if version != expected_version
         && !without_rom_cartridge
         && !with_ulaplus
+        && !with_amstrad_ulaplus
         && !with_zx_printer
         && !beta_without_writes
         && !legacy_beta
@@ -312,7 +326,7 @@ pub(crate) fn decode<M: SpectrumMachine>(
         });
     }
 
-    let (mut snapshot, remaining): (SpectrumRuntimeSnapshotV7<M>, _) =
+    let (mut snapshot, mut remaining): (SpectrumRuntimeSnapshotV7<M>, _) =
         postcard::take_from_bytes(bytes).map_err(|reason| MachineError::InvalidSnapshot {
             reason: format!("decode failed: {reason}"),
         })?;
@@ -383,6 +397,20 @@ pub(crate) fn decode<M: SpectrumMachine>(
             return Err(invalid("unexpected data".to_owned()));
         }
     }
+    if with_amstrad_ulaplus {
+        let invalid = |reason: String| MachineError::InvalidSnapshot {
+            reason: format!("decode ULAplus failed: {reason}"),
+        };
+        let (ulaplus, rest) = postcard::take_from_bytes::<UlaPlus>(remaining)
+            .map_err(|reason| invalid(reason.to_string()))?;
+        if !snapshot.machine.restore_ulaplus(ulaplus) {
+            return Err(invalid("it does not fit this machine".to_owned()));
+        }
+        if expected_version == AMSTRAD_SNAPSHOT_VERSION && !rest.is_empty() {
+            return Err(invalid("unexpected data".to_owned()));
+        }
+        remaining = rest;
+    }
     if version == BETA_DISK_SNAPSHOT_VERSION || beta_without_writes {
         let invalid = |reason: String| MachineError::InvalidSnapshot { reason };
         let (phase, trailing) = postcard::take_from_bytes(remaining)
@@ -421,7 +449,7 @@ pub(crate) fn decode<M: SpectrumMachine>(
                 reason: "invalid floppy search snapshot state".to_owned(),
             });
         }
-        if version != expected_version {
+        if version != expected_version && !with_amstrad_ulaplus {
             snapshot.machine.align_plus3_read_track();
         }
     }
