@@ -29,6 +29,7 @@ use emu198x_common_sinclair_zx_spectrum::timing::{
     FramePosition, FrameTiming, SCREEN_HEIGHT, SCREEN_WIDTH, TIMING_128K,
 };
 use emu198x_common_sinclair_zx_spectrum::ula::Ula;
+use emu198x_common_sinclair_zx_spectrum::ula_engine::UlaPlus;
 use emu198x_gi_ay_3_8912::Ay3_8912;
 use emu198x_peripheral_kempston_sinclair_zx_spectrum_joystick::KempstonJoystick;
 use emu198x_peripheral_kempston_sinclair_zx_spectrum_mouse::KempstonMouse;
@@ -373,6 +374,30 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
         self.rom_cartridge = cartridge;
     }
 
+    /// Fits a ULAplus, a later add-on that gives programs 64 colours of their
+    /// own choosing. It shows the ordinary picture until a program turns its
+    /// palette on. If one is fitted already, it starts afresh.
+    pub fn attach_ulaplus(&mut self) {
+        self.settle();
+        self.ula.set_ulaplus(Some(UlaPlus::new(&self.framebuffer)));
+    }
+
+    /// The ULAplus, if one is fitted.
+    #[must_use]
+    pub fn ulaplus(&self) -> Option<&UlaPlus> {
+        self.ula.ulaplus()
+    }
+
+    /// Puts back the ULAplus a saved state was made with. Returns `false`, and
+    /// changes nothing, if its picture is not the size of this machine's.
+    pub fn restore_ulaplus(&mut self, ulaplus: UlaPlus) -> bool {
+        let fits = ulaplus.picture().len() == self.framebuffer.len();
+        if fits {
+            self.ula.set_ulaplus(Some(ulaplus));
+        }
+        fits
+    }
+
     /// Plugs in an Interface 1 with its 8 KB ROM image. Its eight
     /// Microdrives start empty; [`Self::interface1`] holds them.
     ///
@@ -426,8 +451,12 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
     }
 
     /// Reset the CPU, paging latch and audio/timing state, keeping the
-    /// loaded ROMs and RAM contents intact.
+    /// loaded ROMs and RAM contents intact. A ULAplus stays fitted, with its
+    /// palette off and its colours cleared.
     pub fn reset(&mut self) {
+        if self.ulaplus().is_some() {
+            self.attach_ulaplus();
+        }
         self.z80 = Z80::new();
         self.memory.reset_paging();
         self.multiface.reset();
@@ -548,6 +577,7 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
             && !self.multiface.claims_port(port)
             && !self.interface1.claims_port(port)
             && !self.divmmc.claims_read(port)
+            && !(UlaPlus::claims_read(port) && self.ulaplus().is_some())
             && port & 0xc002 != 0xc000
             && port != 0x001f
     }
@@ -569,6 +599,11 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
         }
         if self.kempston.claims_port(port) {
             return self.kempston.read(port);
+        }
+        if let Some(plus) = self.ulaplus()
+            && UlaPlus::claims_read(port)
+        {
+            return plus.read();
         }
         if port & 0x0001 == 0 {
             // ULA port ($FE). Bit 6 picks up the tape EAR while it plays
@@ -622,6 +657,13 @@ impl<V: Class128kVariant> Spectrum128kClassCore<V> {
         }
         if self.interface1.claims_port(port) {
             self.interface1.write(port, data);
+        }
+        if UlaPlus::claims_write(port) && self.ulaplus().is_some() {
+            // What the beam has passed keeps its colours.
+            self.settle();
+            if let Some(plus) = self.ula.ulaplus_mut() {
+                plus.write(port, data);
+            }
         }
         if port & 0x0001 == 0 {
             if data & 0x07 != self.ula.border_color() {
