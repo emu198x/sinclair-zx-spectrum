@@ -1,4 +1,4 @@
-//! ULAplus on the 48K- and 128K-class machines, from a program's `OUT` to the
+//! ULAplus on the 48K-, 128K- and Amstrad-class machines, from a program's `OUT` to the
 //! frame the host gets.
 //!
 //! The source is the *ULAplus* specification, version 1.1e (ZX Design and
@@ -6,10 +6,16 @@
 
 use emu198x_common_sinclair_zx_spectrum::SPECTRUM_PALETTE;
 use emu198x_common_sinclair_zx_spectrum::szx::{parse_szx, parse_szx_ulaplus};
+use emu198x_common_sinclair_zx_spectrum_amstrad_class::{AmstradVariant, SpectrumAmstradClassCore};
+use emu198x_machine_sinclair_zx_spectrum_128k::Spectrum128K;
+use emu198x_machine_sinclair_zx_spectrum_issue1::SpectrumIssue1With16k;
+use emu198x_machine_sinclair_zx_spectrum_issue3::SpectrumIssue3With48k;
+use emu198x_machine_sinclair_zx_spectrum_plus2::SpectrumPlus2;
 use emu198x_runtime_sinclair_zx_spectrum::{
-    Pentagon128Runtime, ROM_CARTRIDGE_SLOT, Spectrum128kRuntime, SpectrumIssue1Ram16kRuntime,
-    SpectrumIssue3Ram48kRuntime, SpectrumLiveAccess, SpectrumMachine, SpectrumPlus2Runtime,
-    SpectrumPlus3Runtime, SpectrumRuntime, SpectrumRuntimeKind,
+    Pentagon128Runtime, ROM_CARTRIDGE_SLOT, ScorpionZS256Runtime, Spectrum128kRuntime,
+    SpectrumIssue1Ram16kRuntime, SpectrumIssue3Ram48kRuntime, SpectrumLiveAccess, SpectrumMachine,
+    SpectrumPlus2ARuntime, SpectrumPlus2BRuntime, SpectrumPlus2Runtime, SpectrumPlus3Runtime,
+    SpectrumRuntime, SpectrumRuntimeKind, TimexTC2048Runtime, TimexTC2068Runtime,
 };
 use emu198x_shell::{
     CapturedFrame, HostIo, LatestFrameCapture, MachineCore, MediaImage, MediaKind, MediaSet,
@@ -110,7 +116,35 @@ fn frame(runtime: &mut impl MachineCore) -> CapturedFrame {
     frames.frame().expect("a picture").clone()
 }
 
-fn run<M: SpectrumMachine>(
+/// How a machine is given the test's program in place of its ROM.
+trait Hosts: SpectrumMachine {
+    /// The version of its own saves, and of those with a ULAplus.
+    const SAVES: [u8; 2] = [27, 30];
+
+    fn insert(runtime: &mut SpectrumRuntime<Self>, image: &[u8]) {
+        let mut media = MediaSet::new();
+        media.push(MediaImage::new(
+            ROM_CARTRIDGE_SLOT,
+            MediaKind::Cartridge,
+            image,
+        ));
+        runtime.load_media(&media).expect("insert the cartridge");
+    }
+}
+impl Hosts for SpectrumIssue1With16k {}
+impl Hosts for SpectrumIssue3With48k {}
+impl Hosts for Spectrum128K {}
+impl Hosts for SpectrumPlus2 {}
+impl<V: AmstradVariant> Hosts for SpectrumAmstradClassCore<V> {
+    const SAVES: [u8; 2] = [if V::HAS_FDC { 29 } else { 20 }, 32];
+
+    fn insert(runtime: &mut SpectrumRuntime<Self>, image: &[u8]) {
+        let memory = &mut runtime.machine_mut().memory;
+        memory.load_roms(image, image, image, image);
+    }
+}
+
+fn run<M: Hosts>(
     mut runtime: SpectrumRuntime<M>,
     fitted: bool,
     palette: bool,
@@ -118,14 +152,7 @@ fn run<M: SpectrumMachine>(
     if fitted {
         runtime.attach_ulaplus().expect("hosts a ULAplus");
     }
-    let mut media = MediaSet::new();
-    let image = cartridge(palette);
-    media.push(MediaImage::new(
-        ROM_CARTRIDGE_SLOT,
-        MediaKind::Cartridge,
-        &image,
-    ));
-    runtime.load_media(&media).expect("insert the cartridge");
+    M::insert(&mut runtime, &cartridge(palette));
     for _ in 0..4 {
         frame(&mut runtime);
     }
@@ -157,7 +184,7 @@ fn ordinary_white() -> [u8; 4] {
     SPECTRUM_PALETTE[7].to_be_bytes()
 }
 
-fn shows_each_change_from_where_it_happens<M: SpectrumMachine>(blank: SpectrumRuntime<M>) {
+fn shows_each_change_from_where_it_happens<M: Hosts>(blank: SpectrumRuntime<M>) {
     let mut runtime = run(blank, true, true);
     assert_eq!(result(&runtime)[..2], [1, 0xA5], "the data port reads back");
     let frame = frame(&mut runtime);
@@ -183,11 +210,12 @@ fn a_program_changes_colours_part_way_down_a_frame() {
     shows_each_change_from_where_it_happens(SpectrumIssue3Ram48kRuntime::blank());
     shows_each_change_from_where_it_happens(Spectrum128kRuntime::blank());
     shows_each_change_from_where_it_happens(SpectrumPlus2Runtime::blank());
+    shows_each_change_from_where_it_happens(SpectrumPlus2ARuntime::blank());
+    shows_each_change_from_where_it_happens(SpectrumPlus2BRuntime::blank());
+    shows_each_change_from_where_it_happens(SpectrumPlus3Runtime::blank());
 }
 
-fn changes_nothing_unless_its_palette_is_on<M: SpectrumMachine>(
-    blank: impl Fn() -> SpectrumRuntime<M>,
-) {
+fn changes_nothing_unless_its_palette_is_on<M: Hosts>(blank: impl Fn() -> SpectrumRuntime<M>) {
     let mut without = run(blank(), false, true);
     let mut off = run(blank(), true, false);
     let mut on = run(blank(), true, true);
@@ -215,14 +243,16 @@ fn changes_nothing_unless_its_palette_is_on<M: SpectrumMachine>(
 fn an_unused_ulaplus_changes_nothing() {
     changes_nothing_unless_its_palette_is_on(SpectrumIssue3Ram48kRuntime::blank);
     changes_nothing_unless_its_palette_is_on(Spectrum128kRuntime::blank);
+    changes_nothing_unless_its_palette_is_on(SpectrumPlus2ARuntime::blank);
+    changes_nothing_unless_its_palette_is_on(SpectrumPlus3Runtime::blank);
 }
 
-fn a_save_carries_it<M: SpectrumMachine>(blank: impl Fn() -> SpectrumRuntime<M>) {
+fn a_save_carries_it<M: Hosts>(blank: impl Fn() -> SpectrumRuntime<M>) {
     // Half-way down a frame, with three runs of colour drawn.
     let mut runtime = run(blank(), true, true);
     runtime.machine_mut().advance_tstates(224 * 200);
     let save = runtime.snapshot().expect("save");
-    assert_eq!(save[0], 30);
+    assert_eq!(save[0], M::SAVES[1]);
 
     let mut restored = blank();
     restored.restore(&save).expect("load");
@@ -235,7 +265,7 @@ fn a_save_carries_it<M: SpectrumMachine>(blank: impl Fn() -> SpectrumRuntime<M>)
     // A save from a machine without one is as it always was, and loads as one.
     let without = run(blank(), false, true);
     let plain = without.snapshot().expect("save");
-    assert_eq!(plain[0], 27);
+    assert_eq!(plain[0], M::SAVES[0]);
     restored.restore(&plain).expect("load");
     assert!(restored.machine().ulaplus().is_none());
     assert_eq!(restored.snapshot().expect("save"), plain);
@@ -251,9 +281,11 @@ fn a_save_carries_it<M: SpectrumMachine>(blank: impl Fn() -> SpectrumRuntime<M>)
 fn a_save_carries_its_registers_and_the_picture_so_far() {
     a_save_carries_it(SpectrumIssue3Ram48kRuntime::blank);
     a_save_carries_it(Spectrum128kRuntime::blank);
+    a_save_carries_it(SpectrumPlus2ARuntime::blank);
+    a_save_carries_it(SpectrumPlus3Runtime::blank);
 }
 
-fn a_reset_clears_it<M: SpectrumMachine>(blank: SpectrumRuntime<M>) {
+fn a_reset_clears_it<M: Hosts>(blank: SpectrumRuntime<M>) {
     let mut runtime = run(blank, true, true);
     runtime.reset(ResetKind::Hard);
     let plus = runtime.machine().ulaplus().expect("still fitted");
@@ -265,6 +297,7 @@ fn a_reset_clears_it<M: SpectrumMachine>(blank: SpectrumRuntime<M>) {
 fn a_reset_turns_the_palette_off_and_leaves_it_fitted() {
     a_reset_clears_it(SpectrumIssue3Ram48kRuntime::blank());
     a_reset_clears_it(Spectrum128kRuntime::blank());
+    a_reset_clears_it(SpectrumPlus3Runtime::blank());
 }
 
 /// A `.szx` file of a machine stopped at `$8000` with a white screen and
@@ -314,16 +347,13 @@ fn open<M: SpectrumMachine>(runtime: &mut SpectrumRuntime<M>, file: &[u8]) -> Ca
     frame(runtime)
 }
 
-fn a_szx_file_brings_its_own<M: SpectrumMachine>(
-    machine: u8,
-    blank: impl Fn() -> SpectrumRuntime<M>,
-) {
+fn a_szx_file_brings_its_own<M: Hosts>(machine: u8, blank: impl Fn() -> SpectrumRuntime<M>) {
     let size = |frame: &CapturedFrame| (frame.width * frame.height) as usize;
     let mut runtime = blank();
     let shown = open(&mut runtime, &szx(machine, Some(true)));
     assert_eq!(runs(&shown), [(FIRST_RGB, size(&shown))]);
     assert_eq!(runtime.machine_mut().port_read(DATA), 0xA5);
-    assert_eq!(runtime.snapshot().expect("save")[0], 30);
+    assert_eq!(runtime.snapshot().expect("save")[0], M::SAVES[1]);
 
     // One whose palette is off is there, and shows the ordinary colours.
     let unlit = open(&mut runtime, &szx(machine, Some(false)));
@@ -340,7 +370,7 @@ fn a_szx_file_brings_its_own<M: SpectrumMachine>(
         open(&mut never, &plain).pixels
     );
     assert!(runtime.machine().ulaplus().is_none());
-    assert_eq!(runtime.snapshot().expect("save")[0], 27);
+    assert_eq!(runtime.snapshot().expect("save")[0], M::SAVES[0]);
 
     // One the host fitted does, and keeps its palette.
     let mut hosts = run(blank(), true, true);
@@ -360,6 +390,8 @@ fn a_snapshot_brings_its_ulaplus_and_the_next_takes_it_away() {
     a_szx_file_brings_its_own(1, SpectrumIssue3Ram48kRuntime::blank);
     a_szx_file_brings_its_own(2, Spectrum128kRuntime::blank);
     a_szx_file_brings_its_own(3, SpectrumPlus2Runtime::blank);
+    a_szx_file_brings_its_own(4, SpectrumPlus2ARuntime::blank);
+    a_szx_file_brings_its_own(5, SpectrumPlus3Runtime::blank);
 }
 
 #[test]
@@ -374,8 +406,15 @@ fn a_machine_that_hosts_none_ignores_a_snapshots() {
 
 #[test]
 fn the_other_machines_refuse_one() {
-    assert!(SpectrumPlus3Runtime::blank().attach_ulaplus().is_err());
-    assert!(Pentagon128Runtime::blank().attach_ulaplus().is_err());
+    for (error, why) in [
+        (Pentagon128Runtime::blank().attach_ulaplus(), "clone"),
+        (ScorpionZS256Runtime::blank().attach_ulaplus(), "clone"),
+        (TimexTC2048Runtime::blank().attach_ulaplus(), "Timex"),
+        (TimexTC2068Runtime::blank().attach_ulaplus(), "Timex"),
+    ] {
+        let error = error.expect_err("hosts none");
+        assert!(error.contains(why), "{error}");
+    }
     let mut kind =
         SpectrumRuntimeKind::Issue3Ram48k(Box::new(SpectrumIssue3Ram48kRuntime::blank()));
     kind.attach_ulaplus().expect("the 48K hosts one");

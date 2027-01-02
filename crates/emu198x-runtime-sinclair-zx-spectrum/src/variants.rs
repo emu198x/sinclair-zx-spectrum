@@ -1430,6 +1430,19 @@ impl<V: AmstradVariant> SpectrumMachine for SpectrumAmstradClassCore<V> {
     fn press_nmi_button(&mut self) -> bool {
         SpectrumAmstradClassCore::<V>::press_nmi_button(self)
     }
+    fn attach_ulaplus(&mut self) -> Result<(), String> {
+        SpectrumAmstradClassCore::attach_ulaplus(self);
+        Ok(())
+    }
+    fn detach_ulaplus(&mut self) {
+        SpectrumAmstradClassCore::detach_ulaplus(self);
+    }
+    fn ulaplus(&self) -> Option<&UlaPlus> {
+        SpectrumAmstradClassCore::ulaplus(self)
+    }
+    fn restore_ulaplus(&mut self, ulaplus: UlaPlus) -> bool {
+        SpectrumAmstradClassCore::restore_ulaplus(self, ulaplus)
+    }
     fn attach_divmmc(&mut self, eeprom: &[u8]) -> Result<(), String> {
         SpectrumAmstradClassCore::<V>::attach_divmmc(self, eeprom).map_err(|err| err.to_string())
     }
@@ -1764,7 +1777,19 @@ fn validated_beta_disk(bytes: &[u8]) -> Result<Vec<u8>, String> {
     Ok(disk.image().as_bytes().to_vec())
 }
 
+/// The *ULAplus FAQ* (Source Solutions, 2019) names three add-ons for real
+/// machines: two replace a Sinclair ULA, and the third, the ZX-HD, plugs into
+/// any Spectrum. It names none for these clones.
+const NO_CLONE_ULAPLUS: &str =
+    "this machine does not host a ULAplus: we know of none that fits this clone";
+const NO_TIMEX_ULAPLUS: &str = "this machine does not host a ULAplus: \
+     its colours in the Timex screen modes are not modelled";
+
 impl SpectrumMachine for Pentagon128 {
+    fn attach_ulaplus(&mut self) -> Result<(), String> {
+        Err(NO_CLONE_ULAPLUS.to_owned())
+    }
+
     fn restore_legacy_beta_firmware(&mut self, live: &Self) {
         self.memory.retain_trdos_rom_from(&live.memory);
     }
@@ -2013,6 +2038,10 @@ impl SpectrumMachine for Pentagon128 {
 }
 
 impl SpectrumMachine for ScorpionZS256 {
+    fn attach_ulaplus(&mut self) -> Result<(), String> {
+        Err(NO_CLONE_ULAPLUS.to_owned())
+    }
+
     fn beta_disk_index_phase(&self) -> Option<u32> {
         Some(self.beta.index_phase())
     }
@@ -2227,6 +2256,10 @@ impl SpectrumMachine for ScorpionZS256 {
 }
 
 impl SpectrumMachine for TimexTC2048 {
+    fn attach_ulaplus(&mut self) -> Result<(), String> {
+        Err(NO_TIMEX_ULAPLUS.to_owned())
+    }
+
     fn capture_cycle_counts(
         &mut self,
         ticks: u32,
@@ -2383,6 +2416,10 @@ impl SpectrumMachine for TimexTC2048 {
 }
 
 impl<B: TimexBoard> SpectrumMachine for Timex2068<B> {
+    fn attach_ulaplus(&mut self) -> Result<(), String> {
+        Err(NO_TIMEX_ULAPLUS.to_owned())
+    }
+
     const FIXED_MODEL: Option<Model> = Some(match B::MODEL {
         TimexModel::TC2068 => Model::TimexTC2068,
         TimexModel::TS2068 => Model::TimexTS2068,

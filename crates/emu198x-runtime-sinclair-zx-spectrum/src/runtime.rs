@@ -243,7 +243,7 @@ pub trait SpectrumMachine: Serialize + for<'de> Deserialize<'de> + SpectrumDrive
     }
 
     /// Fits a ULAplus, which gives programs 64 colours of their own choosing,
-    /// on the 48K- and 128K-class machines.
+    /// on the 48K-, 128K- and Amstrad-class machines.
     ///
     /// # Errors
     ///
