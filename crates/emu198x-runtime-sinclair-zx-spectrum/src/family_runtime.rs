@@ -740,6 +740,16 @@ impl SpectrumRuntimeKind {
         match_kind!(self, |rt| rt.attach_ulaplus())
     }
 
+    /// Plugs a ZX Printer into the active variant. What it prints exports as
+    /// a `png` from the [`crate::PRINTER_SLOT`] slot.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the variant hosts no ZX Printer.
+    pub fn attach_zx_printer(&mut self) -> Result<(), String> {
+        match_kind!(self, |rt| rt.attach_zx_printer())
+    }
+
     /// Plugs a DivMMC into the active variant with its 8 KB EEPROM image.
     /// An SD card image then loads into the `sd-card-1` slot as
     /// [`emu198x_shell::MediaKind::Disk`].

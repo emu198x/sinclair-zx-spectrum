@@ -21,6 +21,7 @@ use emu198x_common_sinclair_zx_spectrum::timing::{
     TIMING_PLUS2A, TIMING_SCORPION,
 };
 use emu198x_common_sinclair_zx_spectrum::ula_engine::UlaPlus;
+use emu198x_common_sinclair_zx_spectrum::zx_printer::ZxPrinter;
 use emu198x_common_sinclair_zx_spectrum_amstrad_class::{AmstradVariant, SpectrumAmstradClassCore};
 use emu198x_common_timex_2068::{TIMING_TS2068, Timex2068, TimexBoard, TimexModel};
 use emu198x_gi_ay_3_8912::Ay3_8912;
@@ -552,6 +553,16 @@ macro_rules! impl_48k_board_machine {
             fn restore_ulaplus(&mut self, ulaplus: UlaPlus) -> bool {
                 <$machine>::restore_ulaplus(self, ulaplus)
             }
+            fn attach_zx_printer(&mut self) -> Result<(), String> {
+                <$machine>::attach_zx_printer(self);
+                Ok(())
+            }
+            fn zx_printer(&self) -> Option<&ZxPrinter> {
+                <$machine>::zx_printer(self)
+            }
+            fn restore_zx_printer(&mut self, printer: ZxPrinter) -> bool {
+                <$machine>::restore_zx_printer(self, printer)
+            }
             fn attach_interface1(&mut self, rom: &[u8]) -> Result<(), String> {
                 <$machine>::attach_interface1(self, rom).map_err(|err| err.to_string())
             }
@@ -862,6 +873,16 @@ impl SpectrumMachine for Spectrum128K {
     fn restore_ulaplus(&mut self, ulaplus: UlaPlus) -> bool {
         Spectrum128K::restore_ulaplus(self, ulaplus)
     }
+    fn attach_zx_printer(&mut self) -> Result<(), String> {
+        Spectrum128K::attach_zx_printer(self);
+        Ok(())
+    }
+    fn zx_printer(&self) -> Option<&ZxPrinter> {
+        Spectrum128K::zx_printer(self)
+    }
+    fn restore_zx_printer(&mut self, printer: ZxPrinter) -> bool {
+        Spectrum128K::restore_zx_printer(self, printer)
+    }
     fn attach_interface1(&mut self, rom: &[u8]) -> Result<(), String> {
         Spectrum128K::attach_interface1(self, rom).map_err(|err| err.to_string())
     }
@@ -1140,6 +1161,16 @@ impl SpectrumMachine for SpectrumPlus2 {
     }
     fn restore_ulaplus(&mut self, ulaplus: UlaPlus) -> bool {
         SpectrumPlus2::restore_ulaplus(self, ulaplus)
+    }
+    fn attach_zx_printer(&mut self) -> Result<(), String> {
+        SpectrumPlus2::attach_zx_printer(self);
+        Ok(())
+    }
+    fn zx_printer(&self) -> Option<&ZxPrinter> {
+        SpectrumPlus2::zx_printer(self)
+    }
+    fn restore_zx_printer(&mut self, printer: ZxPrinter) -> bool {
+        SpectrumPlus2::restore_zx_printer(self, printer)
     }
     fn attach_interface1(&mut self, rom: &[u8]) -> Result<(), String> {
         SpectrumPlus2::attach_interface1(self, rom).map_err(|err| err.to_string())

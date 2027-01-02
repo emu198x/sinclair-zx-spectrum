@@ -20,11 +20,12 @@ use emu198x_common_sinclair_zx_spectrum::keyboard::KeyboardMatrix;
 use emu198x_common_sinclair_zx_spectrum::snapshot::Snapshot;
 use emu198x_common_sinclair_zx_spectrum::tape::{TapeBlock, TapeSpan};
 use emu198x_common_sinclair_zx_spectrum::ula_engine::{ULAPLUS_COLOUR, UlaPlus};
+use emu198x_common_sinclair_zx_spectrum::zx_printer::{BYTES_PER_ROW, DOTS_PER_ROW, ZxPrinter};
 use emu198x_machine_pentagon_128::BetaWriteState;
 use emu198x_shell::{
-    AudioPacket, CapabilitySet, ControlCommand, FramePacket, HostIo, MachineCore, MachineError,
-    MachineProfile, MachineTime, MediaKind, MediaSet, MediaTransportAction, PixelFormat,
-    QueryError, QueryResult, ResetKind, RunResult, StopReason,
+    AudioPacket, CapabilitySet, CapturedFrame, ControlCommand, FramePacket, HostIo, MachineCore,
+    MachineError, MachineProfile, MachineTime, MediaKind, MediaSet, MediaTransportAction,
+    PixelFormat, QueryError, QueryResult, ResetKind, RunResult, StopReason, known_capability,
 };
 use serde::{Deserialize, Serialize};
 
@@ -259,6 +260,27 @@ pub trait SpectrumMachine: Serialize + for<'de> Deserialize<'de> + SpectrumDrive
     /// Puts back the ULAplus a saved state was made with. Returns `false` if
     /// it does not belong on this variant.
     fn restore_ulaplus(&mut self, _ulaplus: UlaPlus) -> bool {
+        false
+    }
+
+    /// Plugs in a ZX Printer, on the 48K- and 128K-class machines. A 128K or
+    /// +2 prints to it only from 48 BASIC.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the variant hosts no ZX Printer (the default).
+    fn attach_zx_printer(&mut self) -> Result<(), String> {
+        Err("this machine does not host a ZX Printer".to_owned())
+    }
+
+    /// The ZX Printer, if one is plugged in. Default `None`.
+    fn zx_printer(&self) -> Option<&ZxPrinter> {
+        None
+    }
+
+    /// Puts back the ZX Printer a saved state was made with. Returns `false`
+    /// if it does not belong on this variant.
+    fn restore_zx_printer(&mut self, _printer: ZxPrinter) -> bool {
         false
     }
 
@@ -874,6 +896,67 @@ impl<M: SpectrumMachine> SpectrumRuntime<M> {
         self.machine.attach_ulaplus()
     }
 
+    /// Plugs a ZX Printer into the machine; see
+    /// [`SpectrumMachine::attach_zx_printer`]. What it prints exports as a
+    /// `png` from the [`PRINTER_SLOT`] slot.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the variant hosts no ZX Printer.
+    pub fn attach_zx_printer(&mut self) -> Result<(), String> {
+        self.machine.attach_zx_printer()?;
+        self.declare_printer_export();
+        Ok(())
+    }
+
+    /// Lets the host export media while a ZX Printer is plugged in. Without
+    /// one, the profile is the variant's own.
+    pub(crate) fn declare_printer_export(&mut self) {
+        let export = known_capability(emu198x_shell::capability::ids::MEDIA_EXPORT);
+        let fitted = self.machine.zx_printer().is_some();
+        if self.profile.capabilities.contains(&export) == fitted {
+            return;
+        }
+        if let Some(model) = Model::ALL
+            .into_iter()
+            .find(|model| model.profile_id() == self.profile.profile_id.as_str())
+        {
+            self.profile.capabilities = profile_for(model).capabilities;
+        }
+        if fitted {
+            self.profile.capabilities.insert(export);
+        }
+    }
+
+    /// The printout as a PNG, a pixel to a dot.
+    fn export_printout(&self, format: &str) -> Result<Vec<u8>, String> {
+        let printer = self
+            .machine
+            .zx_printer()
+            .ok_or("no ZX Printer is plugged in")?;
+        if format != "png" {
+            return Err(format!("a printout exports as png, not {format}"));
+        }
+        let rows = printer.printout();
+        if rows.is_empty() {
+            return Err("the ZX Printer has printed nothing".to_owned());
+        }
+        CapturedFrame {
+            timestamp: self.time,
+            signal: None,
+            format: PixelFormat::Indexed8,
+            width: DOTS_PER_ROW as u32,
+            height: (rows.len() / BYTES_PER_ROW) as u32,
+            palette: Some(vec![0xFFFF_FFFF, 0x0000_00FF]),
+            pixels: rows
+                .iter()
+                .flat_map(|byte| (0..8).rev().map(move |bit| byte >> bit & 1))
+                .collect(),
+        }
+        .png_bytes()
+        .map_err(|err| err.to_string())
+    }
+
     fn attached_interface1_mut(
         &mut self,
         slot: &str,
@@ -1383,6 +1466,14 @@ impl<M: SpectrumMachine> MachineCore for SpectrumRuntime<M> {
                     reason: "no cartridge in this Microdrive".to_owned(),
                 });
         }
+        if slot == PRINTER_SLOT {
+            return self
+                .export_printout(format)
+                .map_err(|reason| MachineError::InvalidMedia {
+                    slot: slot.to_owned(),
+                    reason,
+                });
+        }
         self.machine
             .export_disk_image(slot, format)
             .map_err(|reason| MachineError::InvalidMedia {
@@ -1446,6 +1537,9 @@ pub const ROM_CARTRIDGE_SLOT: &str = "cartridge-1";
 
 /// The DivMMC's SD card slot.
 pub const SD_CARD_SLOT: &str = "sd-card-1";
+
+/// The slot that a ZX Printer's printout exports from, as a `png`.
+pub const PRINTER_SLOT: &str = "printer";
 
 /// The `.mdr` image of a Microdrive tape: its sectors and its
 /// write-protect byte. The Interface 1 keeps a tape at the length it was
