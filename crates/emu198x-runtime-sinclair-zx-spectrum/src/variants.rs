@@ -20,6 +20,7 @@ use emu198x_common_sinclair_zx_spectrum::timing::{
     SCREEN_HEIGHT, SCREEN_WIDTH, SCREEN_WIDTH_HIRES, TIMING_48K, TIMING_128K, TIMING_PENTAGON,
     TIMING_PLUS2A, TIMING_SCORPION,
 };
+use emu198x_common_sinclair_zx_spectrum::ula_engine::UlaPlus;
 use emu198x_common_sinclair_zx_spectrum_amstrad_class::{AmstradVariant, SpectrumAmstradClassCore};
 use emu198x_common_timex_2068::{TIMING_TS2068, Timex2068, TimexBoard, TimexModel};
 use emu198x_gi_ay_3_8912::Ay3_8912;
@@ -541,6 +542,16 @@ macro_rules! impl_48k_board_machine {
                 <$machine>::restore_rom_cartridge(self, cartridge);
                 true
             }
+            fn attach_ulaplus(&mut self) -> Result<(), String> {
+                <$machine>::attach_ulaplus(self);
+                Ok(())
+            }
+            fn ulaplus(&self) -> Option<&UlaPlus> {
+                <$machine>::ulaplus(self)
+            }
+            fn restore_ulaplus(&mut self, ulaplus: UlaPlus) -> bool {
+                <$machine>::restore_ulaplus(self, ulaplus)
+            }
             fn attach_interface1(&mut self, rom: &[u8]) -> Result<(), String> {
                 <$machine>::attach_interface1(self, rom).map_err(|err| err.to_string())
             }
@@ -841,6 +852,16 @@ impl SpectrumMachine for Spectrum128K {
         Spectrum128K::restore_rom_cartridge(self, cartridge);
         true
     }
+    fn attach_ulaplus(&mut self) -> Result<(), String> {
+        Spectrum128K::attach_ulaplus(self);
+        Ok(())
+    }
+    fn ulaplus(&self) -> Option<&UlaPlus> {
+        Spectrum128K::ulaplus(self)
+    }
+    fn restore_ulaplus(&mut self, ulaplus: UlaPlus) -> bool {
+        Spectrum128K::restore_ulaplus(self, ulaplus)
+    }
     fn attach_interface1(&mut self, rom: &[u8]) -> Result<(), String> {
         Spectrum128K::attach_interface1(self, rom).map_err(|err| err.to_string())
     }
@@ -1109,6 +1130,16 @@ impl SpectrumMachine for SpectrumPlus2 {
     fn restore_rom_cartridge(&mut self, cartridge: RomCartridge) -> bool {
         SpectrumPlus2::restore_rom_cartridge(self, cartridge);
         true
+    }
+    fn attach_ulaplus(&mut self) -> Result<(), String> {
+        SpectrumPlus2::attach_ulaplus(self);
+        Ok(())
+    }
+    fn ulaplus(&self) -> Option<&UlaPlus> {
+        SpectrumPlus2::ulaplus(self)
+    }
+    fn restore_ulaplus(&mut self, ulaplus: UlaPlus) -> bool {
+        SpectrumPlus2::restore_ulaplus(self, ulaplus)
     }
     fn attach_interface1(&mut self, rom: &[u8]) -> Result<(), String> {
         SpectrumPlus2::attach_interface1(self, rom).map_err(|err| err.to_string())

@@ -10,6 +10,7 @@
 //! owned form (with `M: Deserialize<'de>`) drives the decoder.
 
 use emu198x_common_sinclair_zx_spectrum::rom_cartridge::RomCartridge;
+use emu198x_common_sinclair_zx_spectrum::ula_engine::UlaPlus;
 use emu198x_shell::{MachineCore, MachineError, MachineTime};
 use serde::{Deserialize, Serialize};
 
@@ -96,8 +97,12 @@ use crate::runtime::{DiskCacheEntry, SpectrumMachine, SpectrumRuntime};
 /// **Version 27**: the 48K, 128K and +2 append the ROM cartridge in the
 /// Interface 2, if any. Version 26 has the same prefix and loads with the
 /// socket empty.
+/// **Version 30**: version 27, then the ULAplus. Only a machine that has one
+/// writes it, so every other save stays at version 27. 28 and 29 are skipped
+/// because they are the Beta Disk's and the +3's.
 const SNAPSHOT_VERSION: u32 = 27;
 const WITHOUT_ROM_CARTRIDGE_SNAPSHOT_VERSION: u32 = 26;
+const ULAPLUS_SNAPSHOT_VERSION: u32 = 30;
 // Approved physical WAIT output changes the Amstrad chip payload.
 const AMSTRAD_SNAPSHOT_VERSION: u32 = 20;
 const TIMEX_SNAPSHOT_VERSION: u32 = 18;
@@ -174,7 +179,11 @@ struct SpectrumRuntimeSnapshotV7<M> {
 pub(crate) fn encode<M: SpectrumMachine>(
     runtime: &SpectrumRuntime<M>,
 ) -> Result<Vec<u8>, MachineError> {
-    let version = version_for_profile(runtime.profile().profile_id.as_str());
+    let ulaplus = runtime.machine().ulaplus();
+    let version = match version_for_profile(runtime.profile().profile_id.as_str()) {
+        SNAPSHOT_VERSION if ulaplus.is_some() => ULAPLUS_SNAPSHOT_VERSION,
+        version => version,
+    };
     let mut encoded = postcard::to_allocvec(&SpectrumRuntimeSnapshotRefV7 {
         version,
         profile_id: runtime.profile().profile_id.as_str(),
@@ -186,7 +195,7 @@ pub(crate) fn encode<M: SpectrumMachine>(
     .map_err(|reason| MachineError::InvalidSnapshot {
         reason: format!("encode failed: {reason}"),
     })?;
-    if version == SNAPSHOT_VERSION {
+    if matches!(version, SNAPSHOT_VERSION | ULAPLUS_SNAPSHOT_VERSION) {
         let image = runtime
             .machine()
             .rom_cartridge()
@@ -194,6 +203,15 @@ pub(crate) fn encode<M: SpectrumMachine>(
         encoded = postcard::to_extend(&image, encoded).map_err(|reason| {
             MachineError::InvalidSnapshot {
                 reason: format!("encode ROM cartridge failed: {reason}"),
+            }
+        })?;
+    }
+    if version == ULAPLUS_SNAPSHOT_VERSION
+        && let Some(ulaplus) = ulaplus
+    {
+        encoded = postcard::to_extend(ulaplus, encoded).map_err(|reason| {
+            MachineError::InvalidSnapshot {
+                reason: format!("encode ULAplus failed: {reason}"),
             }
         })?;
     }
@@ -261,8 +279,10 @@ pub(crate) fn decode<M: SpectrumMachine>(
         );
     let without_rom_cartridge =
         expected_version == SNAPSHOT_VERSION && version == WITHOUT_ROM_CARTRIDGE_SNAPSHOT_VERSION;
+    let with_ulaplus = expected_version == SNAPSHOT_VERSION && version == ULAPLUS_SNAPSHOT_VERSION;
     if version != expected_version
         && !without_rom_cartridge
+        && !with_ulaplus
         && !beta_without_writes
         && !legacy_beta
         && !legacy_plus3_without_timing
@@ -303,17 +323,28 @@ pub(crate) fn decode<M: SpectrumMachine>(
             .machine
             .restore_legacy_beta_firmware(runtime.machine());
     }
-    if version == SNAPSHOT_VERSION {
+    if version == SNAPSHOT_VERSION || with_ulaplus {
         let invalid = |reason: String| MachineError::InvalidSnapshot {
             reason: format!("decode ROM cartridge failed: {reason}"),
         };
-        let (image, trailing) = postcard::take_from_bytes::<Option<&[u8]>>(remaining)
+        let (image, mut trailing) = postcard::take_from_bytes::<Option<&[u8]>>(remaining)
             .map_err(|reason| invalid(reason.to_string()))?;
         let mut cartridge = RomCartridge::default();
         if let Some(image) = image {
             cartridge
                 .insert(image)
                 .map_err(|reason| invalid(reason.to_string()))?;
+        }
+        if with_ulaplus {
+            let invalid = |reason: String| MachineError::InvalidSnapshot {
+                reason: format!("decode ULAplus failed: {reason}"),
+            };
+            let (ulaplus, rest) = postcard::take_from_bytes::<UlaPlus>(trailing)
+                .map_err(|reason| invalid(reason.to_string()))?;
+            if !snapshot.machine.restore_ulaplus(ulaplus) {
+                return Err(invalid("it does not fit this machine".to_owned()));
+            }
+            trailing = rest;
         }
         if !trailing.is_empty() || !snapshot.machine.restore_rom_cartridge(cartridge) {
             return Err(invalid("unexpected data".to_owned()));
