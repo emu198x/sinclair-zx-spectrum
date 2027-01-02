@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.4](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-common-sinclair-zx-spectrum-128k-class-v0.54.3...emu198x-common-sinclair-zx-spectrum-128k-class-v0.54.4) - 2027-01-02
+
+### Added
+
+- *(128k-class)* fit a ULAplus to the 128K and +2
+
 ## [0.54.3](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-common-sinclair-zx-spectrum-128k-class-v0.54.2...emu198x-common-sinclair-zx-spectrum-128k-class-v0.54.3) - 2026-12-31
 
 ### Added
