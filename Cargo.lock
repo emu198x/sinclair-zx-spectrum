@@ -480,9 +480,9 @@ dependencies = [
 
 [[package]]
 name = "emu198x-ferranti-ula-6c001e"
-version = "0.3.5"
+version = "0.3.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72df022b90f889d8de394a59fdbbd85f4f49cd00613199e825d1c24b3b999a72"
+checksum = "e3f3d9a604f4919843c3e637056626e3d211aa469008c7b8833ede7ded77b7e4"
 dependencies = [
  "emu198x-bus-sinclair-zx-spectrum",
  "emu198x-sinclair-zx-spectrum-ula",
@@ -859,9 +859,9 @@ dependencies = [
 
 [[package]]
 name = "emu198x-sinclair-ula-7k010e"
-version = "0.3.4"
+version = "0.3.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3883e9b2047a07f2ea175619ec80109a79576ed55353436d9b61b3863d482c55"
+checksum = "6e18a1636f73ddc220221464bf62d4225ad8cd53012c6e1fbdc56709a6e6fde9"
 dependencies = [
  "emu198x-bus-sinclair-zx-spectrum",
  "emu198x-sinclair-zx-spectrum-ula",
@@ -870,9 +870,9 @@ dependencies = [
 
 [[package]]
 name = "emu198x-sinclair-zx-spectrum-ula"
-version = "0.3.8"
+version = "0.3.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7146e5dd62ffca784c259addafef9cd3888870277fa6f21ea2a1e7e42f1444b9"
+checksum = "b9a23e14b1234e213bfa4b706b628cdc5ea01940db330e9dc904392ac0e8e856"
 dependencies = [
  "emu198x-bus-sinclair-zx-spectrum",
  "serde",
