@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.56.8](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.56.7...emu198x-runtime-sinclair-zx-spectrum-v0.56.8) - 2027-01-02
+
+### Added
+
+- *(runtime-sinclair-zx-spectrum)* print LPRINT, LLIST and COPY to a PNG
+
 ## [0.56.7](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-runtime-sinclair-zx-spectrum-v0.56.6...emu198x-runtime-sinclair-zx-spectrum-v0.56.7) - 2027-01-02
 
 ### Added
