@@ -11,6 +11,7 @@
 
 use emu198x_common_sinclair_zx_spectrum::rom_cartridge::RomCartridge;
 use emu198x_common_sinclair_zx_spectrum::ula_engine::UlaPlus;
+use emu198x_common_sinclair_zx_spectrum::zx_printer::ZxPrinter;
 use emu198x_shell::{MachineCore, MachineError, MachineTime};
 use serde::{Deserialize, Serialize};
 
@@ -100,9 +101,12 @@ use crate::runtime::{DiskCacheEntry, SpectrumMachine, SpectrumRuntime};
 /// **Version 30**: version 27, then the ULAplus. Only a machine that has one
 /// writes it, so every other save stays at version 27. 28 and 29 are skipped
 /// because they are the Beta Disk's and the +3's.
+/// **Version 31**: version 27, then the ULAplus, if any, then the ZX Printer
+/// with its printout. Only a machine with a printer writes it.
 const SNAPSHOT_VERSION: u32 = 27;
 const WITHOUT_ROM_CARTRIDGE_SNAPSHOT_VERSION: u32 = 26;
 const ULAPLUS_SNAPSHOT_VERSION: u32 = 30;
+const ZX_PRINTER_SNAPSHOT_VERSION: u32 = 31;
 // Approved physical WAIT output changes the Amstrad chip payload.
 const AMSTRAD_SNAPSHOT_VERSION: u32 = 20;
 const TIMEX_SNAPSHOT_VERSION: u32 = 18;
@@ -180,7 +184,9 @@ pub(crate) fn encode<M: SpectrumMachine>(
     runtime: &SpectrumRuntime<M>,
 ) -> Result<Vec<u8>, MachineError> {
     let ulaplus = runtime.machine().ulaplus();
+    let zx_printer = runtime.machine().zx_printer();
     let version = match version_for_profile(runtime.profile().profile_id.as_str()) {
+        SNAPSHOT_VERSION if zx_printer.is_some() => ZX_PRINTER_SNAPSHOT_VERSION,
         SNAPSHOT_VERSION if ulaplus.is_some() => ULAPLUS_SNAPSHOT_VERSION,
         version => version,
     };
@@ -195,7 +201,10 @@ pub(crate) fn encode<M: SpectrumMachine>(
     .map_err(|reason| MachineError::InvalidSnapshot {
         reason: format!("encode failed: {reason}"),
     })?;
-    if matches!(version, SNAPSHOT_VERSION | ULAPLUS_SNAPSHOT_VERSION) {
+    if matches!(
+        version,
+        SNAPSHOT_VERSION | ULAPLUS_SNAPSHOT_VERSION | ZX_PRINTER_SNAPSHOT_VERSION
+    ) {
         let image = runtime
             .machine()
             .rom_cartridge()
@@ -212,6 +221,13 @@ pub(crate) fn encode<M: SpectrumMachine>(
         encoded = postcard::to_extend(ulaplus, encoded).map_err(|reason| {
             MachineError::InvalidSnapshot {
                 reason: format!("encode ULAplus failed: {reason}"),
+            }
+        })?;
+    }
+    if version == ZX_PRINTER_SNAPSHOT_VERSION {
+        encoded = postcard::to_extend(&(ulaplus, zx_printer), encoded).map_err(|reason| {
+            MachineError::InvalidSnapshot {
+                reason: format!("encode ZX Printer failed: {reason}"),
             }
         })?;
     }
@@ -280,9 +296,12 @@ pub(crate) fn decode<M: SpectrumMachine>(
     let without_rom_cartridge =
         expected_version == SNAPSHOT_VERSION && version == WITHOUT_ROM_CARTRIDGE_SNAPSHOT_VERSION;
     let with_ulaplus = expected_version == SNAPSHOT_VERSION && version == ULAPLUS_SNAPSHOT_VERSION;
+    let with_zx_printer =
+        expected_version == SNAPSHOT_VERSION && version == ZX_PRINTER_SNAPSHOT_VERSION;
     if version != expected_version
         && !without_rom_cartridge
         && !with_ulaplus
+        && !with_zx_printer
         && !beta_without_writes
         && !legacy_beta
         && !legacy_plus3_without_timing
@@ -323,7 +342,7 @@ pub(crate) fn decode<M: SpectrumMachine>(
             .machine
             .restore_legacy_beta_firmware(runtime.machine());
     }
-    if version == SNAPSHOT_VERSION || with_ulaplus {
+    if version == SNAPSHOT_VERSION || with_ulaplus || with_zx_printer {
         let invalid = |reason: String| MachineError::InvalidSnapshot {
             reason: format!("decode ROM cartridge failed: {reason}"),
         };
@@ -342,6 +361,20 @@ pub(crate) fn decode<M: SpectrumMachine>(
             let (ulaplus, rest) = postcard::take_from_bytes::<UlaPlus>(trailing)
                 .map_err(|reason| invalid(reason.to_string()))?;
             if !snapshot.machine.restore_ulaplus(ulaplus) {
+                return Err(invalid("it does not fit this machine".to_owned()));
+            }
+            trailing = rest;
+        }
+        if with_zx_printer {
+            let invalid = |reason: String| MachineError::InvalidSnapshot {
+                reason: format!("decode ZX Printer failed: {reason}"),
+            };
+            let ((ulaplus, printer), rest) =
+                postcard::take_from_bytes::<(Option<UlaPlus>, Option<ZxPrinter>)>(trailing)
+                    .map_err(|reason| invalid(reason.to_string()))?;
+            let fits = ulaplus.is_none_or(|plus| snapshot.machine.restore_ulaplus(plus))
+                && printer.is_some_and(|printer| snapshot.machine.restore_zx_printer(printer));
+            if !fits {
                 return Err(invalid("it does not fit this machine".to_owned()));
             }
             trailing = rest;
@@ -401,6 +434,7 @@ pub(crate) fn decode<M: SpectrumMachine>(
     if let (Some(card), Some(divmmc)) = (card, runtime.machine_mut().divmmc_mut()) {
         divmmc.card.restore_contents(card);
     }
+    runtime.declare_printer_export();
     runtime.set_time(snapshot.time);
     runtime.set_keyboard_rows(snapshot.keyboard_rows);
     let rows = *runtime.keyboard_rows();
