@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.55.4](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-machine-sinclair-zx-spectrum-128k-v0.55.3...emu198x-machine-sinclair-zx-spectrum-128k-v0.55.4) - 2027-01-02
+
+### Dependencies
+
+- updated the following local packages: emu198x-common-sinclair-zx-spectrum-128k-class
+
 ## [0.55.3](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-machine-sinclair-zx-spectrum-128k-v0.55.2...emu198x-machine-sinclair-zx-spectrum-128k-v0.55.3) - 2026-12-31
 
 ### Dependencies
