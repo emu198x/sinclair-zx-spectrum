@@ -995,6 +995,23 @@ const SYMBOL_LEGENDS: &[(char, &str)] = &[
     (':', "Z"),
 ];
 
+impl SpectrumRuntimeKind {
+    /// Whether this machine starts at the 128's menu, whose BASIC has its own
+    /// editor, rather than in 48K BASIC.
+    const fn starts_in_128k_menu(&self) -> bool {
+        matches!(
+            self,
+            Self::Spectrum128K(_)
+                | Self::SpectrumPlus2(_)
+                | Self::SpectrumPlus2A(_)
+                | Self::SpectrumPlus2B(_)
+                | Self::SpectrumPlus3(_)
+                | Self::Pentagon128(_)
+                | Self::ScorpionZS256(_)
+        )
+    }
+}
+
 impl emu198x_shell::KeyboardTarget for SpectrumRuntimeKind {
     fn key_name_is_valid(&self, name: &str) -> bool {
         emu198x_common_sinclair_zx_spectrum::keyboard::SpectrumKey::from_name(name).is_some()
@@ -1039,6 +1056,30 @@ impl emu198x_shell::KeyboardTarget for SpectrumRuntimeKind {
             inter_key_settle_frames: 1,
             repeat_settle_frames: 3,
             default_type_settle_frames: 10,
+        }
+    }
+
+    /// How long after `ch` the ROM next looks for a key. BASIC reads the
+    /// keyboard only while it waits for one, so a key pressed while it checks
+    /// and stores a line is lost.
+    ///
+    /// Storing takes longer for a longer line, and for a bigger program. With 32
+    /// KB of program the 48K needs up to 30 frames for a short line and 45 for a
+    /// 108-character one. The 128 BASIC editor is slower: 80 and 100 frames with
+    /// 27 KB. Replacing a line moves the program twice, which the figures allow
+    /// for.
+    ///
+    /// The ROM also falls behind on the keys of a line: past 90 characters on a
+    /// Timex 2068, 110 on the 48K, and as few as 30 in the 128's editor. Three
+    /// more frames are enough at 200 characters. One or two more are worse than
+    /// none, and lose keys on shorter lines too.
+    fn catch_up_frames(&self, ch: char, line_length: u32) -> u32 {
+        let editor_128k = self.starts_in_128k_menu();
+        match ch {
+            '\n' | '\r' if editor_128k => 110 + line_length / 2,
+            '\n' | '\r' => 55 + line_length / 4,
+            _ if editor_128k || line_length >= 60 => 4 + line_length / 100,
+            _ => 0,
         }
     }
 
@@ -1322,6 +1363,24 @@ mod tests {
         // Reset is a no-op-ish call but must not panic across the
         // dispatch boundary.
         kind.reset(ResetKind::Hard);
+    }
+
+    /// The times come from the real ROMs; `tests/typed_program.rs` checks them.
+    #[test]
+    fn typed_text_waits_for_the_rom() {
+        use emu198x_shell::KeyboardTarget;
+        let basic_48k =
+            SpectrumRuntimeKind::Issue3Ram48k(Box::new(SpectrumIssue3Ram48kRuntime::blank()));
+        assert_eq!(basic_48k.catch_up_frames('A', 40), 0);
+        assert!(basic_48k.catch_up_frames('A', 90) >= 3);
+        assert!(basic_48k.catch_up_frames('A', 200) >= 3);
+        assert!(basic_48k.catch_up_frames('\n', 8) >= 30);
+        assert!(basic_48k.catch_up_frames('\n', 108) >= 45);
+        let editor_128k =
+            SpectrumRuntimeKind::SpectrumPlus2A(Box::new(SpectrumPlus2ARuntime::blank()));
+        assert!(editor_128k.catch_up_frames('A', 20) >= 3);
+        assert!(editor_128k.catch_up_frames('\n', 20) >= 80);
+        assert!(editor_128k.catch_up_frames('\n', 110) >= 100);
     }
 
     #[test]
