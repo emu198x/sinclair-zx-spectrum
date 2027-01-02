@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.5](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-common-sinclair-zx-spectrum-48k-class-v0.54.4...emu198x-common-sinclair-zx-spectrum-48k-class-v0.54.5) - 2027-01-02
+
+### Added
+
+- *(common-sinclair-zx-spectrum-48k-class)* plug a ZX Printer into the 16K and 48K
+
 ## [0.54.4](https://github.com/emu198x/sinclair-zx-spectrum/compare/emu198x-common-sinclair-zx-spectrum-48k-class-v0.54.3...emu198x-common-sinclair-zx-spectrum-48k-class-v0.54.4) - 2027-01-02
 
 ### Added
