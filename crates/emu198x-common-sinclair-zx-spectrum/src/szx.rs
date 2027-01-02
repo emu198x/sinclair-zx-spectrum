@@ -26,9 +26,9 @@
 //! Chunks may appear in any order and unknown ones are skipped by design —
 //! the format is extensible, and a reader that rejected what it did not
 //! recognise would break on every snapshot carrying a peripheral it has
-//! never heard of. This parser reads the four that describe machine state
-//! and ignores the rest, which is why a file with `MFCE` (Multiface) or
-//! `PLTT` (palette) in it loads without complaint.
+//! never heard of. [`parse_szx`] reads the four that describe machine state
+//! and ignores the rest, which is why a file with `MFCE` (Multiface) in it
+//! loads without complaint. [`parse_szx_ulaplus`] reads a fifth, `PLTT`.
 //!
 //! | chunk | carries |
 //! |---|---|
@@ -36,13 +36,14 @@
 //! | `SPCR` | border, `$7FFD`, `$1FFD`/`EFF7`, last `$FE` |
 //! | `RAMP` | one 16 KiB RAM page, optionally zlib-compressed |
 //! | `AY\0\0` | AY-3-8912 selected register and the sixteen registers |
+//! | `PLTT` | a ULAplus: its 64 colours, and whether they show |
 //!
 //! Deliberately not read: `ROM ` (custom ROM images — the machine crates
 //! load their own, and honouring a snapshot's ROM would silently swap the
 //! firmware under a test), `TAPE`, `KEYB`, `CRTR`, and the peripheral
 //! chunks. `DSK`/`+3` disk state has no home in `Snapshot` either.
 
-use crate::snapshot::{Snapshot, SnapshotModel};
+use crate::snapshot::{Snapshot, SnapshotModel, SnapshotUlaPlus};
 use format198x_sinclair_zx_spectrum_szx::Szx;
 
 /// Parse a `.szx` file into machine state.
@@ -115,6 +116,34 @@ pub fn parse_szx(data: &[u8]) -> Result<Snapshot, String> {
         return Err("SZX has no RAMP chunks, so it carries no memory".to_string());
     }
     Ok(snap)
+}
+
+/// Read the ULAplus from a `.szx` file, or `None` if its machine had none.
+///
+/// The `PLTT` chunk is an extension to SZX that the *ULAplus* specification,
+/// version 1.1e (ZX Design and Media), defines. It is 67 bytes, or 66 from
+/// before version 1.1a. The last byte is the Timex screen mode, which is not
+/// read: no machine here shows a Timex mode through a ULAplus.
+///
+/// # Errors
+///
+/// Returns an error for a damaged file, or a `PLTT` chunk of another size.
+pub fn parse_szx_ulaplus(data: &[u8]) -> Result<Option<SnapshotUlaPlus>, String> {
+    let szx = Szx::parse(data).map_err(|error| error.to_string())?;
+    let Some(chunk) = szx.chunk(*b"PLTT") else {
+        return Ok(None);
+    };
+    match chunk.data.split_first_chunk::<66>() {
+        Some(([flags, register, palette @ ..], [] | [_])) => Ok(Some(SnapshotUlaPlus {
+            palette_on: flags & 1 != 0,
+            register: *register,
+            palette: *palette,
+        })),
+        _ => Err(format!(
+            "SZX chunk PLTT is {} bytes, the wrong size",
+            chunk.data.len()
+        )),
+    }
 }
 
 /// Translate an SZX RAM **bank** number into the page number
@@ -272,6 +301,30 @@ mod tests {
         ay.extend_from_slice(&(0..16u8).collect::<Vec<_>>());
         f.extend_from_slice(&chunk(b"AY\0\0", &ay));
         f
+    }
+
+    /// The chunk as the specification lays it out, with and without the Timex
+    /// byte that version 1.1a added.
+    #[test]
+    fn reads_a_ulaplus() {
+        assert_eq!(parse_szx_ulaplus(&minimal_128k(true)), Ok(None));
+        let mut body = vec![1, 17];
+        body.extend((0..64).map(|n| n * 3 + 1));
+        let file = |body: &[u8]| [minimal_128k(true), chunk(b"PLTT", body)].concat();
+        for timex in [&[][..], &[0x3E]] {
+            let file = file(&[&body, timex].concat());
+            let read = parse_szx_ulaplus(&file).expect("parse").expect("a chunk");
+            assert!(read.palette_on);
+            assert_eq!(read.register, 17);
+            assert_eq!(read.palette[..], body[2..]);
+            assert_eq!(parse_szx(&file).expect("parse").af, 0x1234);
+        }
+        for len in [0, 65, 68] {
+            let mut wrong = body.clone();
+            wrong.resize(len, 0);
+            let error = parse_szx_ulaplus(&file(&wrong)).expect_err("the wrong size");
+            assert!(error.contains(&format!("PLTT is {len} bytes")), "{error}");
+        }
     }
 
     #[test]
