@@ -731,6 +731,15 @@ impl SpectrumRuntimeKind {
         match_kind!(self, |rt| rt.attach_interface1(rom))
     }
 
+    /// Fits a ULAplus to the active variant.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the variant hosts no ULAplus.
+    pub fn attach_ulaplus(&mut self) -> Result<(), String> {
+        match_kind!(self, |rt| rt.attach_ulaplus())
+    }
+
     /// Plugs a DivMMC into the active variant with its 8 KB EEPROM image.
     /// An SD card image then loads into the `sd-card-1` slot as
     /// [`emu198x_shell::MediaKind::Disk`].

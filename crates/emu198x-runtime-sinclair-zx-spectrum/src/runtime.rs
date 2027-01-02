@@ -19,6 +19,7 @@ use emu198x_common_sinclair_zx_spectrum::io_trace::IoEvent as SpectrumIoEvent;
 use emu198x_common_sinclair_zx_spectrum::keyboard::KeyboardMatrix;
 use emu198x_common_sinclair_zx_spectrum::snapshot::Snapshot;
 use emu198x_common_sinclair_zx_spectrum::tape::{TapeBlock, TapeSpan};
+use emu198x_common_sinclair_zx_spectrum::ula_engine::{ULAPLUS_COLOUR, UlaPlus};
 use emu198x_machine_pentagon_128::BetaWriteState;
 use emu198x_shell::{
     AudioPacket, CapabilitySet, ControlCommand, FramePacket, HostIo, MachineCore, MachineError,
@@ -237,6 +238,27 @@ pub trait SpectrumMachine: Serialize + for<'de> Deserialize<'de> + SpectrumDrive
         &mut self,
         _cartridge: emu198x_common_sinclair_zx_spectrum::rom_cartridge::RomCartridge,
     ) -> bool {
+        false
+    }
+
+    /// Fits a ULAplus, which gives programs 64 colours of their own choosing,
+    /// on the 48K- and 128K-class machines.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the variant hosts no ULAplus (the default).
+    fn attach_ulaplus(&mut self) -> Result<(), String> {
+        Err("this machine does not host a ULAplus".to_owned())
+    }
+
+    /// The ULAplus, if one is fitted. Default `None`.
+    fn ulaplus(&self) -> Option<&UlaPlus> {
+        None
+    }
+
+    /// Puts back the ULAplus a saved state was made with. Returns `false` if
+    /// it does not belong on this variant.
+    fn restore_ulaplus(&mut self, _ulaplus: UlaPlus) -> bool {
         false
     }
 
@@ -730,6 +752,19 @@ pub(crate) struct DiskCacheEntry {
     pub(crate) bytes: Vec<u8>,
 }
 
+/// Turns a ULAplus picture into RGBA bytes.
+fn ulaplus_rgba(picture: &[u16], rgba: &mut Vec<u8>) {
+    rgba.clear();
+    rgba.extend(picture.iter().flat_map(|&pixel| {
+        if pixel >= ULAPLUS_COLOUR {
+            let [red, green, blue] = UlaPlus::rgb(pixel as u8);
+            [red, green, blue, 0xFF]
+        } else {
+            SPECTRUM_PALETTE[usize::from(pixel & 0x0F)].to_be_bytes()
+        }
+    }));
+}
+
 /// Generic `MachineCore` runtime wrapper for Spectrum-family variants.
 pub struct SpectrumRuntime<M: SpectrumMachine> {
     profile: MachineProfile,
@@ -741,6 +776,8 @@ pub struct SpectrumRuntime<M: SpectrumMachine> {
     /// The composite signal last sent to the host, kept for its memory. Stays
     /// empty on a model that sends none.
     signal_codes: Vec<u16>,
+    /// The last frame sent in ULAplus colours. Stays empty without them.
+    ulaplus_rgba: Vec<u8>,
 }
 
 impl<M: SpectrumMachine> SpectrumRuntime<M> {
@@ -760,6 +797,7 @@ impl<M: SpectrumMachine> SpectrumRuntime<M> {
             time: MachineTime::default(),
             disk_images: Vec::new(),
             signal_codes: Vec::new(),
+            ulaplus_rgba: Vec::new(),
         }
     }
 
@@ -824,6 +862,16 @@ impl<M: SpectrumMachine> SpectrumRuntime<M> {
     /// Interface 1.
     pub fn attach_interface1(&mut self, rom: &[u8]) -> Result<(), String> {
         self.machine.attach_interface1(rom)
+    }
+
+    /// Fits a ULAplus to the machine; see
+    /// [`SpectrumMachine::attach_ulaplus`].
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the variant hosts no ULAplus.
+    pub fn attach_ulaplus(&mut self) -> Result<(), String> {
+        self.machine.attach_ulaplus()
     }
 
     fn attached_interface1_mut(
@@ -1088,11 +1136,24 @@ impl<M: SpectrumMachine> SpectrumRuntime<M> {
             SpectrumMachine::run_frame(&mut self.machine);
             self.time = self.time.saturating_add(u64::from(remaining));
 
-            let has_signal = Model::ALL.iter().any(|model| {
-                model.has_composite_signal()
-                    && model.profile_id() == self.profile.profile_id.as_str()
-            }) && self.machine.frame_halfcycles()
-                == emu198x_common_sinclair_zx_spectrum::timing::TIMING_48K.halfcycles_per_frame
+            // Frames without ULAplus colours go out as they always have.
+            let in_ulaplus = self.machine.ulaplus().is_some_and(|plus| {
+                let picture = plus.picture();
+                let shown = picture.iter().any(|&pixel| pixel >= ULAPLUS_COLOUR);
+                if shown {
+                    ulaplus_rgba(picture, &mut self.ulaplus_rgba);
+                }
+                shown
+            });
+            // The composite signal is worked out from the ULA's own 16 colours,
+            // so a picture with others in it has none.
+            let has_signal = !in_ulaplus
+                && Model::ALL.iter().any(|model| {
+                    model.has_composite_signal()
+                        && model.profile_id() == self.profile.profile_id.as_str()
+                })
+                && self.machine.frame_halfcycles()
+                    == emu198x_common_sinclair_zx_spectrum::timing::TIMING_48K.halfcycles_per_frame
                 && M::FRAME_WIDTH == 352;
             if has_signal {
                 self.signal_codes.clear();
@@ -1126,11 +1187,19 @@ impl<M: SpectrumMachine> SpectrumRuntime<M> {
             host.frame_sink.push_frame(FramePacket {
                 signal,
                 timestamp: self.time,
-                format: PixelFormat::Indexed8,
+                format: if in_ulaplus {
+                    PixelFormat::Rgba8888
+                } else {
+                    PixelFormat::Indexed8
+                },
                 width: M::FRAME_WIDTH,
                 height: M::FRAME_HEIGHT,
-                palette: Some(&SPECTRUM_PALETTE),
-                pixels: self.machine.framebuffer(),
+                palette: (!in_ulaplus).then_some(&SPECTRUM_PALETTE),
+                pixels: if in_ulaplus {
+                    &self.ulaplus_rgba
+                } else {
+                    self.machine.framebuffer()
+                },
             })?;
 
             host.audio_sink.push_audio(AudioPacket {
