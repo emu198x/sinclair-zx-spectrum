@@ -23,10 +23,11 @@ use emu198x_common_sinclair_zx_spectrum::snapshot::{
 use emu198x_common_sinclair_zx_spectrum::tape::{StopRelease, TapeBlock, TapePlayer, TapeSpan};
 use emu198x_common_sinclair_zx_spectrum::tape_recorder::TapeRecorder;
 use emu198x_common_sinclair_zx_spectrum::timing::{
-    FramePosition, FrameTiming, SCREEN_HEIGHT, SCREEN_WIDTH, TIMING_48K,
+    CPU_HZ_48K, FramePosition, FrameTiming, SCREEN_HEIGHT, SCREEN_WIDTH, TIMING_48K,
 };
 use emu198x_common_sinclair_zx_spectrum::ula::Ula;
 use emu198x_common_sinclair_zx_spectrum::ula_engine::UlaPlus;
+use emu198x_common_sinclair_zx_spectrum::zx_printer::ZxPrinter;
 use emu198x_ferranti_ula_6c001e::{FerrantiUla, UlaRevision};
 use emu198x_peripheral_kempston_sinclair_zx_spectrum_joystick::KempstonJoystick;
 use emu198x_peripheral_kempston_sinclair_zx_spectrum_mouse::KempstonMouse;
@@ -100,6 +101,10 @@ pub struct SpectrumMachineCore<M: MemoryBus, V: Variant48kClass> {
     /// saves from before the socket existed still load.
     #[serde(skip)]
     rom_cartridge: RomCartridge,
+    /// The ZX Printer, if one is fitted. Saved after the machine, as the ROM
+    /// cartridge is.
+    #[serde(skip)]
+    zx_printer: Option<Box<ZxPrinter>>,
     tape: TapePlayer,
     /// Holds the tape input for one frame after playback stops, then
     /// releases it to low, as FUSE's `tape_stop_mic_off` does.
@@ -157,6 +162,7 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
             interface1: Interface1::new(),
             divmmc: DivMmc::new(),
             rom_cartridge: RomCartridge::default(),
+            zx_printer: None,
             tape: TapePlayer::new(),
             tape_release: StopRelease::new(),
             recorder: TapeRecorder::new(),
@@ -373,6 +379,47 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
             self.ula.set_ulaplus(Some(ulaplus));
         }
         fits
+    }
+
+    /// Plugs in a ZX Printer. If one is plugged in already, this is a new one
+    /// with no printout.
+    pub fn attach_zx_printer(&mut self) {
+        self.zx_printer = Some(Box::new(ZxPrinter::new(CPU_HZ_48K, self.tstates())));
+    }
+
+    /// The ZX Printer, if one is plugged in.
+    #[must_use]
+    pub fn zx_printer(&self) -> Option<&ZxPrinter> {
+        self.zx_printer.as_deref()
+    }
+
+    /// Puts back the ZX Printer a saved state was made with. Returns `false`,
+    /// and changes nothing, if it can't belong to this machine.
+    pub fn restore_zx_printer(&mut self, printer: ZxPrinter) -> bool {
+        let valid = printer.is_valid(CPU_HZ_48K);
+        if valid {
+            self.zx_printer = Some(Box::new(printer));
+        }
+        valid
+    }
+
+    /// T-states since the frame began.
+    fn tstates(&self) -> u32 {
+        TIMING_48K.hc_to_tstates(self.hc)
+    }
+
+    /// What a read of `port` gives when only the ULA and a ZX Printer can
+    /// answer it, and the ULA gives `ula`.
+    ///
+    /// The ULA reaches the data bus through resistors (*ZX Spectrum Service
+    /// Manual*, R1 to R8), so the printer wins the bits it drives.
+    #[inline]
+    fn read_zx_printer(&mut self, port: u16, ula: u8) -> u8 {
+        let now = self.tstates();
+        match &mut self.zx_printer {
+            Some(printer) if ZxPrinter::claims_port(port) => printer.read(now, ula),
+            _ => ula,
+        }
     }
 
     /// Plugs in an Interface 1 with its 8 KB ROM image. Its eight
@@ -678,6 +725,7 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
 
     /// Resets the pin-level CPU and ULA while keeping the loaded ROM and RAM.
     /// A ULAplus stays fitted, with its palette off and its colours cleared.
+    /// A ZX Printer stops, and keeps what it has printed.
     pub fn reset(&mut self) {
         let ulaplus = self.ulaplus().is_some();
         self.z80 = Z80::new();
@@ -688,6 +736,10 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
         self.audio = make_audio();
         self.audio_frame.fill(0.0);
         self.speaker = SpeakerMixer::default();
+        let now = self.tstates();
+        if let Some(printer) = &mut self.zx_printer {
+            printer.restart(now);
+        }
         self.hc = 0;
         self.framebuffer.fill(0);
         if ulaplus {
@@ -784,7 +836,8 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
                     // This value can change before the CPU latches it. Record
                     // the completed read in tick_cpu_and_bus, not this edge.
                     self.settle();
-                    self.ula.floating_bus()
+                    let bus = self.ula.floating_bus();
+                    self.read_zx_printer(self.z80.addr, bus)
                 } else {
                     self.io_read(self.z80.addr)
                 };
@@ -840,10 +893,12 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
             return plus.read();
         }
         if port & 0x01 == 0 {
-            self.read_fe(port)
+            let ula = self.read_fe(port);
+            self.read_zx_printer(port, ula)
         } else {
             self.settle();
-            self.ula.floating_bus()
+            let bus = self.ula.floating_bus();
+            self.read_zx_printer(port, bus)
         }
     }
 
@@ -869,6 +924,14 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumMachineCore<M, V> {
             self.settle();
             if let Some(plus) = self.ula.ulaplus_mut() {
                 plus.write(port, data);
+            }
+        }
+        // It decodes so little that it hears what was meant for a ULAplus or
+        // a DivMMC as well.
+        if ZxPrinter::claims_port(port) {
+            let now = self.tstates();
+            if let Some(printer) = &mut self.zx_printer {
+                printer.write(now, data);
             }
         }
         if port & 0x01 == 0 {
@@ -957,7 +1020,8 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumDriver for SpectrumMachineCore<M,
             // ULA has ticked on this master edge. Supply its current pins
             // before the CPU can latch them, including after contention.
             self.settle();
-            self.z80.data_in = self.ula.floating_bus();
+            let bus = self.ula.floating_bus();
+            self.z80.data_in = self.read_zx_printer(self.z80.addr, bus);
         }
         let read_data = self.z80.data_in;
         self.z80.tick();
@@ -1049,6 +1113,9 @@ impl<M: MemoryBus, V: Variant48kClass> SpectrumDriver for SpectrumMachineCore<M,
 
     #[inline(always)]
     fn on_end_frame(&mut self) {
+        if let Some(printer) = &mut self.zx_printer {
+            printer.end_frame(TIMING_48K.tstates_per_frame);
+        }
         self.audio.end_frame(&mut self.audio_frame);
     }
 }
