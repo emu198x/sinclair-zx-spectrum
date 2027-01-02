@@ -44,16 +44,17 @@ struct SerdeSkipAudit {
 const EXPECTED_SERDE_SKIPS: &[SerdeSkipAudit] = &[
     SerdeSkipAudit {
         path: "crates/emu198x-sinclair-zx-spectrum-ula/src/lib.rs",
-        expected: 7,
+        expected: 9,
         justification: "UlaEngine skips its immutable UlaConfig reference, \
                         reattached by the owning machine before stepping, and \
                         `owed`, which is always 0 in a saved state because \
                         machines settle their drawing before they return. The \
-                        other five are in EngineWithoutSnow, the saved form of \
-                        the 40077, Pentagon and Scorpion: the same two, with \
+                        other skips are in EngineWithoutSnow, the saved form of \
+                        the 40077, Pentagon and Scorpion: the same, with \
                         UlaConfig set by the chip on load, and three snow \
                         fields that stay at their defaults in a chip that \
-                        never snows. \
+                        never snows. Both forms skip `ulaplus`, which the v30 \
+                        envelope saves after the machine when one is fitted. \
                         Snapshot v17 preserves pending fetches, output latch, \
                         VidEN and falling-edge phase/address; their defaults \
                         cannot reproduce exact continuation. See \
